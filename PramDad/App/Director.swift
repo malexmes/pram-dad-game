@@ -69,6 +69,8 @@ final class Director: ObservableObject {
         clock = Timer.publish(every: 0.25, on: .main, in: .common).autoconnect()
     private var held = Date.distantPast
     var dice = Dice(UInt64.random(in: 1...UInt64.max))
+    /// Something to stop for, kept until the pram is off the road.
+    var later: (what: () -> Void, since: Date)?
     private var bag: Any?, beat = 0, sinceTalk = 0, after: (() -> Void)?
     private var waiting: Departure?
     @Published var errand: Stop?
@@ -253,6 +255,7 @@ final class Director: ObservableObject {
     }
     /// The next screen comes first. The old street is cleared away behind it.
     func close() {
+        later = nil
         guard let old = world else { return }
         old.stop()
         world = nil
@@ -354,6 +357,7 @@ final class Director: ObservableObject {
 
     // MARK: trouble
     func spring(_ s: Spanner) {
+        if across({ [weak self] in self?.spring(s) }) { return }
         flush()
         day?.hit(s)
         save()
@@ -491,6 +495,7 @@ final class Director: ObservableObject {
         bot?.tick()
         guard let w = world, w.ready else { return }
         beat += 1
+        if later != nil { offTheRoad() }
         sinceTalk += 1
         if beat % 40 == 0 { tell { $0.note { $0.spent(10) } } }
         left = w.trail.flatMap { $0.left(w.at) } ?? left

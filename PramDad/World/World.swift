@@ -375,6 +375,10 @@ final class World: NSObject {
     }
 
     /// Whether a place is in the part of a street where the cars go.
+    /// The pram, or Dad behind it, is in the road.
+    var inRoad: Bool {
+        ready && (onRoad(at, 0) || onRoad(Spot(at.x - Double(sinf(heading)), at.z - Double(cosf(heading))), 0))
+    }
     private func onRoad(_ p: Spot, _ inside: Float) -> Bool {
         let q = SIMD2(Float(p.x), Float(p.z))
         for s in city.streets where s.points.count > 1 && s.width >= 5.5 {

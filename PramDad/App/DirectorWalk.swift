@@ -2,6 +2,30 @@ import SwiftUI
 
 /// Going fast, and going at the speed of very small feet.
 extension Director {
+    // MARK: never stop in the road
+
+    /// Nothing is dealt with while the pram is in the road. It waits, a few steps, for the pavement. True when it has to wait.
+    func across(_ what: @escaping () -> Void) -> Bool {
+        guard let w = world, w.inRoad, later.map({ Date().timeIntervalSince($0.since) < 20 }) ?? true else { return false }
+        if later == nil {  // the first to ask is the first in the queue
+            later = (what, Date())
+            say("Dad", fresh(Words.across), hold: 2)
+        }
+        return true
+    }
+    /// Four times a second while something waits. After twenty seconds the map is wrong about the road, and it stops waiting.
+    func offTheRoad() {
+        guard let l = later else { return }
+        let age = Date().timeIntervalSince(l.since)
+        guard let w = world, age < 30 else {
+            later = nil
+            return
+        }
+        guard sheet == nil, !w.paused, !w.inRoad || age > 20 else { return }
+        l.what()
+        later = nil
+    }
+
     // MARK: days with no plan
     func roam(_ s: Spot, face: Spot? = nil) {
         tap()

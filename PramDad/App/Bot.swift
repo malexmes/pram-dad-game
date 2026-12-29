@@ -113,7 +113,7 @@ import SwiftUI
                 }
                 if let r = g.rush, let m = r.phone ?? r.pram {
                     later += 1
-                    if later > (rushes == 0 ? 34 : 14) {  // slowly the first time, so that they pile up
+                    if later > (rushes == 0 ? 34 : 14), !w.inRoad {  // slowly the first time, so that they pile up
                         later = 0
                         note("RUSH \(m.rawValue) calm \(Int(r.calm)) open \(r.open.count)")
                         w.stick = .zero
@@ -121,7 +121,7 @@ import SwiftUI
                         return g.answer(m)
                     }
                 }
-                if let d = g.day, d.needs[d.worst, default: 50] < 34, d.can(cure(d.worst)) == nil {
+                if let d = g.day, d.needs[d.worst, default: 50] < 34, d.can(cure(d.worst)) == nil, !w.inRoad {
                     w.stick = .zero
                     g.openCare()
                     wait = 8

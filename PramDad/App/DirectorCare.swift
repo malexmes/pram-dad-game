@@ -3,6 +3,7 @@ import SwiftUI
 extension Director {
     // MARK: looking after everybody
     func openCare() {
+        if across({ [weak self] in self?.openCare() }) { return }
         flush()
         tap()
         sheet = .care

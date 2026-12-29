@@ -57,14 +57,20 @@ extension Director {
             Sound.shared.play(.pop)
         case .pile:
             Buzz.thud()
-            sheet = .moment(.pile)
+            pile()
             return
         }
         Buzz.tap()
         if let l = Rush.mutters[m] { say("Dad", fresh(l)) }
     }
+    private func pile() {
+        guard sheet == nil else { return }
+        if across({ [weak self] in self?.pile() }) { return }
+        sheet = .moment(.pile)
+    }
     func answer(_ m: Rush.Moment) {
         guard sheet == nil, rush?.open.contains(m) == true else { return }
+        if across({ [weak self] in self?.answer(m) }) { return }
         tap()
         bubble = nil
         sheet = .moment(m)

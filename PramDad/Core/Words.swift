@@ -69,6 +69,11 @@ public enum Words {
         "Oops, sorry! Lovely shoes.",
         "After you. No, after you. We could be here till Tuesday.", "Thank you! You're my favourite person since breakfast."
     ]
+    /// Something wants him, and he is in the road.
+    public static let across = [
+        "Over the road first. Then the world.", "Pavement first. Everything else second.",
+        "Across we go. It can wait. It's never waited, but it can."
+    ]
     /// Going fast.
     public static let whee = [
         "(giggles)", "(giggles so hard she gets hiccups)", "Eeeeee!", "(giggles, then looks round to check you're still there)",

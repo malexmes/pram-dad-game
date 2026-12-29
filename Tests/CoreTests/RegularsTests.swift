@@ -7,7 +7,7 @@ final class RegularsTests: XCTestCase {
         let lists: [[String]] = [
             Words.nigel, Words.fundraiser, Words.pushing, Words.tired, Words.wired, Words.anxious, Words.challenge,
             Words.racing, Words.won, Words.lost, [3, 5, 10, 20].compactMap(Words.goes), Words.whee, Words.puffed, Words.hush,
-            Words.legs, Words.down, Words.upYouCome, Rush.muted, Rush.overheard, Words.crossing, Words.bumpInto
+            Words.legs, Words.down, Words.upYouCome, Rush.muted, Rush.overheard, Words.crossing, Words.bumpInto, Words.across
         ]
         var lines: [String] = lists.flatMap { $0 }
         lines += Words.nearly.flatMap { $0 }
