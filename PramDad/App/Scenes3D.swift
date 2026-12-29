@@ -8,11 +8,19 @@ struct Set3D: UIViewRepresentable {  // a small set with Dad in it
     final class Keep: NSObject, SCNSceneRendererDelegate {
         var s: Stage?
         weak var sign: UILabel?
-        private var seen = false
+        private var began = false, seen = false
+        /// iOS is making the first picture. That can take a while, and whoever touches the set has to wait for it.
+        private(set) var busy = false
+        func renderer(_ r: SCNSceneRenderer, updateAtTime time: TimeInterval) {
+            guard !began else { return }
+            began = true
+            DispatchQueue.main.async { [weak self] in self?.busy = true }
+        }
         func renderer(_ r: SCNSceneRenderer, didRenderScene scene: SCNScene, atTime time: TimeInterval) {
             guard !seen else { return }
             seen = true
             DispatchQueue.main.async { [weak self] in
+                self?.busy = false
                 self?.sign?.removeFromSuperview()
                 self?.s?.run()
             }
@@ -47,8 +55,7 @@ struct Set3D: UIViewRepresentable {  // a small set with Dad in it
     func updateUIView(_ v: SCNView, context: Context) { context.coordinator.s?.cue(cue) }
     static func dismantleUIView(_ v: SCNView, coordinator c: Keep) {
         c.s?.stop()
-        c.s = nil
-        v.letGoLater()
+        v.letGoLater(c)
     }
 }
 
@@ -75,8 +82,12 @@ struct City3D: UIViewRepresentable {
 
 extension SCNView {
     /// Keeps the last picture until the next screen is up, so that there is no blank moment between the two.
-    fileprivate func letGoLater() {
+    fileprivate func letGoLater(_ c: Set3D.Keep? = nil, tries: Int = 40) {
         rendersContinuously = false
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { self.scene = nil }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+            if tries > 0, c?.busy == true { return self.letGoLater(c, tries: tries - 1) }
+            self.scene = nil
+            c?.s = nil
+        }
     }
 }
