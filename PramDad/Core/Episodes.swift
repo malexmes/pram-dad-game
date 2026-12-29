@@ -144,7 +144,7 @@ public enum Story {
                     done: "All of London behind her. She looked at the camera. Then she held out her hand.", km: 2.6)
             ], start: 675, bath: 1050,
             decay: [.food: 0.24, .happiness: 0.20, .comfort: 0.12, .rest: 0.14, .cleanliness: 0.12, .warmth: 0.06, .fun: 0.24],
-            weather: [.sun, .cold, .rain], outfit: "The gilet has retired. The gilet has un-retired.",
+            weather: [.sun, .cold, .cloud], outfit: "The gilet has retired. The gilet has un-retired.",
             finale: "She walked the last bit home. He pushed an empty pram, and did not say anything for a while.", slots: 7)
     ]
     /// Small errands for the days with no plan. Each is one place and one little game.

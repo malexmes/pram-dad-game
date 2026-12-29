@@ -79,7 +79,7 @@ final class Crowd {
             let a = Float.random(in: near ? 0...6.28 : heading - 1.0...heading + 1.0)
             let r = Float.random(in: near ? 7...46 : 34...52)
             let p = Spot(at.x + Double(sinf(a) * r), at.z + Double(cosf(a) * r))
-            guard !city.walls.slide(p, radius: 0.9).1, !city.inRoad(p) else { continue }
+            guard !city.walls.slide(p, radius: 0.9).1, !city.inRoad(p), !city.wet(p) else { continue }
             w.at = [Float(p.x), Float(p.z)]
             w.way = Float.random(in: 0...6.28)
             w.stop = Int.random(in: 0..<6) == 0 ? 8 : 0

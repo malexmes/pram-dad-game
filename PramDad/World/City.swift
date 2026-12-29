@@ -58,6 +58,19 @@ final class City {
         return tiles.values.contains { close($0, at, 12) && $0.benches.contains { simd_distance($0, p) < 5 } }
     }
 
+    /// True over a pond or the river.
+    func wet(_ p: Spot) -> Bool {
+        let q = SIMD2(Float(p.x), Float(p.z))
+        func side(_ a: SIMD2<Float>, _ b: SIMD2<Float>) -> Bool { (b.x - a.x) * (q.y - a.y) - (b.y - a.y) * (q.x - a.x) > 0 }
+        for tile in tiles.values where close(tile, p, 40) {
+            for k in stride(from: 0, to: tile.water.count - 2, by: 3) {
+                let (a, b, c) = (tile.water[k], tile.water[k + 1], tile.water[k + 2])
+                if side(a, b) == side(b, c), side(b, c) == side(c, a) { return true }
+            }
+        }
+        return false
+    }
+
     func inRoad(_ p: Spot) -> Bool {
         let q = SIMD2(Float(p.x), Float(p.z))
         for tile in tiles.values where close(tile, p, 70) {

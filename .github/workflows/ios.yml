@@ -8,7 +8,7 @@ jobs:
     container: swift:6.0
     steps:
       - uses: actions/checkout@v4
-      - run: python3 tools/walls.py && swift test 2>&1 | tail -40
+      - run: apt-get -qq update && apt-get -qq install -y python3-pil > /dev/null && python3 tools/walls.py && swift test 2>&1 | tail -40
         shell: bash -o pipefail {0}
   clean:
     runs-on: ubuntu-latest

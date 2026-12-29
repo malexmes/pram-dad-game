@@ -82,7 +82,7 @@ struct Stamp {
 
 final class Tile {
     let i: Int, j: Int
-    var node = SCNNode(), segs: [Float] = [], streets: [Street] = [], benches: [SIMD2<Float>] = [], trees: [Tree] = []
+    var node = SCNNode(), segs: [Float] = [], streets: [Street] = [], benches: [SIMD2<Float>] = [], water: [SIMD2<Float>] = [], trees: [Tree] = []
     init(_ i: Int, _ j: Int) {
         self.i = i
         self.j = j
@@ -129,6 +129,7 @@ enum TileReader {
                 for k in 0..<c { m.groups[g].append(b.loadUnaligned(fromByteOffset: o + k * 4, as: UInt32.self)) }
                 o += c * 4
             }
+            for k in m.groups[4] where Int(k) < n { t.water.append([m.v[Int(k) * 11] + ox, m.v[Int(k) * 11 + 2] + oz]) }
             t.segs.reserveCapacity(ns * 4 + np * 4)
             for k in 0..<(ns * 4) {
                 t.segs.append(Float(b.loadUnaligned(fromByteOffset: o + k * 2, as: Int16.self)) / 100 + (k % 2 == 0 ? ox : oz))

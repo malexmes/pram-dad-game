@@ -20,7 +20,7 @@ def tile(i, j):
     return s
 RAIL = (141, 130, 115)
 def outside(gx, gz, size=560, c=1.5, half=420):
-    """A map of 1s: open ground, not water, not rails, not under a roof. Squares match those in Core/Nav.swift."""
+    """1 is open ground and 2 is ground under an arch or a roof. 0 is water, rails or nothing at all. Squares match those in Core/Nav.swift."""
     from PIL import Image, ImageDraw
     ground, roof = Image.new("1", (size, size)), Image.new("1", (size, size)); G, R = ImageDraw.Draw(ground), ImageDraw.Draw(roof); rails = []
     for i in range(math.floor((gx - half) / 256), math.floor((gx + half) / 256) + 1):
@@ -37,7 +37,7 @@ def outside(gx, gz, size=560, c=1.5, half=420):
                 if low > 180: R.polygon(p, fill=1)
                 elif 0 <= low and top <= 14: (rails.append(p) if t[0][4] == RAIL else G.polygon(p, fill=1))
     for p in rails: G.polygon(p, fill=0)
-    return bytes(a and not b for a, b in zip(ground.convert("L").tobytes(), roof.convert("L").tobytes()))
+    return bytes(0 if not a else 2 if b else 1 for a, b in zip(ground.convert("L").tobytes(), roof.convert("L").tobytes()))
 def standing(mask, x, z, gx, gz, size=560, c=1.5, half=420): return mask[round((z - gz + half) / c) * size + round((x - gx + half) / c)] == 1
 if __name__ == "__main__":
   bad = []
@@ -47,7 +47,7 @@ if __name__ == "__main__":
     for name, s in stops.items():
         ci, cj = math.floor(s["sx"] / 256), math.floor(s["sz"] / 256); w = [v for i in range(ci - 2, ci + 3) for j in range(cj - 2, cj + 3) for v in tile(i, j)]
         b = name.encode(); f.write(struct.pack("<I", len(b)) + b + struct.pack("<4d", s["sx"], s["sz"], s["x"], s["z"]) + struct.pack("<I", len(w)) + struct.pack(f"<{len(w)}f", *w))
-        mask = outside(s["x"], s["z"])
+        mask = outside(s["x"], s["z"]); f.write(mask)
         for what, x, z in (("start", s["sx"], s["sz"]), ("finish", s["x"], s["z"])):
             if not standing(mask, x, z, s["x"], s["z"]): bad.append(f"{name}: the {what} is in a building, in water or on the rails")
   print(len(stops), "stops"); print("\n".join(bad)); sys.exit(bool(bad))

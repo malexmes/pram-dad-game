@@ -8,7 +8,7 @@ C, N = 1.5, 560; H = 420
 data = json.loads(F.read_text()); d = (ROOT / ".build/walls.bin").read_bytes(); o = 4
 for _ in range(struct.unpack_from("<I", d)[0]):
     l, = struct.unpack_from("<I", d, o); name = d[o + 4:o + 4 + l].decode(); o += 4 + l
-    sx, sz, gx, gz = struct.unpack_from("<4d", d, o); m, = struct.unpack_from("<I", d, o + 32); w = struct.unpack_from(f"<{m}f", d, o + 36); o += 36 + m * 4
+    sx, sz, gx, gz = struct.unpack_from("<4d", d, o); m, = struct.unpack_from("<I", d, o + 32); w = struct.unpack_from(f"<{m}f", d, o + 36); o += 36 + m * 4 + N * N   # the ground map at the end is not needed here
     ox, oz = gx - H, gz - H
     def grid(r):
         shut = bytearray(N * N)
@@ -22,7 +22,7 @@ for _ in range(struct.unpack_from("<I", d)[0]):
                 for b in range(math.ceil((z - r) / C), int((z + r) // C) + 1):
                     for a in range(math.ceil((x - r) / C), int((x + r) // C) + 1): shut[b * N + a] = 1
         return shut
-    open_ = outside(gx, gz); shut = bytearray(a or not b for a, b in zip(grid(1.3), open_))   # roomier than the game asks for, so nobody has to squeeze
+    open_ = outside(gx, gz); shut = bytearray(a or b != 1 for a, b in zip(grid(1.3), open_))   # roomier than the game asks for, so nobody has to squeeze
     def flood(k):
         D = {k: 0}; q = deque([k])
         while q:
