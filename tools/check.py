@@ -20,7 +20,8 @@ rule("No em dashes in the words", find("\u2014", code))
 rule("No unkind words", find(r"\b(stupid|idiot|ugly|hate|kill|damn|hell|bloody|crap|fat|dumb|drunk|beer|wine|pint|cigarette|gamble|casino)\b", {p: t for p, t in code.items() if p.parent.name == "Core"}))
 
 # 2. nothing that should not be in the app
-rule("No web view, network, location, camera, contacts, adverts or tracking", find(r"\b(WebKit|WKWebView|UIWebView|URLSession|NWConnection|CLLocation\w*|AVCapture\w*|CNContact\w*|ATTracking\w*|AdSupport|ASIdentifierManager|GKLocalPlayer|https?://\S+)", flags=0))
+rule("No web view, network, location, camera, contacts, adverts or tracking", find(r"\b(WebKit|WKWebView|UIWebView|URLSession|NWConnection|CLLocation\w*|AVCapture\w*|CNContact\w*|ATTracking\w*|AdSupport|ASIdentifierManager|GKLocalPlayer|https?://(?!github\.com/malexmes/pram-dad-game/blob/main/docs/PRIVACY\.md\")\S+)", flags=0))
+rule("Only the optional sign-in may reach CloudKit, and only when it is switched on", (str(rel(p)) for p, t in code.items() if "CloudKit" in re.sub(r"//.*", "", t) and not (p.name == "CloudDesk.swift" and t.startswith("#if ACCOUNT"))))
 rule("No calls that need a declared reason", find(r"\b(UserDefaults|systemUptime|mach_absolute_time|volumeAvailableCapacity\w*|creationDate|modificationDate|activeInputModes|statfs)\b", flags=0))
 rule("No outside packages", (str(rel(p)) for p in ROOT.rglob("Package.resolved") if ".build" not in p.parts))
 rule("No force tries, forced casts or deliberate stops", find(r"(\btry!|\bas!|\bfatalError\(|\bpreconditionFailure\()", flags=0))
@@ -46,6 +47,8 @@ rule(f"The app's own files are under 200 MB ({size:.0f} MB)", [size] if size > 2
 # 5. what the store insists on
 icon = (APP / "Assets.xcassets/AppIcon.appiconset/icon.png").read_bytes(); w, h, _, kind = struct.unpack(">IIBB", icon[16:26])
 rule("The icon is 1024 by 1024 with no see-through parts", [] if (w, h) == (1024, 1024) and kind in (0, 2) else [f"{w}x{h}, type {kind}"])
-privacy = (APP / "PrivacyInfo.xcprivacy").read_text(); rule("The privacy file says nothing is collected or tracked", [] if "<key>NSPrivacyTracking</key><false/>" in privacy and "<key>NSPrivacyCollectedDataTypes</key><array/>" in privacy else ["PrivacyInfo.xcprivacy"])
+privacy = (APP / "PrivacyInfo.xcprivacy").read_text(); nothing = "<key>NSPrivacyCollectedDataTypes</key><array/>" in privacy
+on = "ACCOUNT" in (ROOT / "PramDad.xcodeproj" / "project.pbxproj").read_text()  # the optional sign-in, docs/ACCOUNT.md
+rule("The privacy file says there is no tracking, and is true about what is collected", [] if "<key>NSPrivacyTracking</key><false/>" in privacy and nothing != on else ["PrivacyInfo.xcprivacy"])
 words = " ".join(code.values()); rule("Credits, disclaimer and map notice are in the app", (n for n in ["OpenStreetMap contributors", "Open Government Licence", "not connected with", "Overture Maps", "Open Font Licence", "PROVIDED"] if n not in words))
 sys.exit(1 if bad else 0)

@@ -75,6 +75,7 @@ struct Results: View {
                                     .foregroundStyle(Ink.grey)
                             }
                         }
+                        Laughed()
                         ForEach(g.badges) { b in
                             Card(tilt: 0.8, hole: false) {
                                 HStack(spacing: 14) {

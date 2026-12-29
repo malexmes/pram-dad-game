@@ -12,6 +12,7 @@ extension Director {
         sheet = nil
         let r = Rush(seed: UInt64.random(in: 1...UInt64.max))
         rush = r
+        tell { $0.note { $0.began("all at once") } }
         guard let p = Places.all.stops[r.place] else { return leave() }
         screen = .wander
         let w = open()
@@ -129,6 +130,7 @@ extension Director {
                 Sound.shared.play(.good)
                 Buzz.good()
                 self.world?.baby.mood = .happy
+                self.tell { $0.note { $0.finished(t) } }
                 self.sheet = .rushed
             }
         }

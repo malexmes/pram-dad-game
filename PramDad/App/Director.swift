@@ -10,7 +10,7 @@ enum Screen: Equatable {
     case plan(Int)
     case stride(Int)
     case street(Int)
-    case extra, result, notebook, settings, credits, pick, wander, rush
+    case extra, result, notebook, settings, join, credits, pick, wander, rush
 }
 struct Trial {
     let game: Game, title: String
@@ -108,6 +108,7 @@ final class Director: ObservableObject {
     }
     func wake() {
         Sound.shared.start()
+        tell { $0.woke() }
         if screen == .title { Sound.shared.tune("street") }
         world?.run()
     }
@@ -116,11 +117,17 @@ final class Director: ObservableObject {
         flush()
         save()
         world?.stop()
+        tell { $0.slept() }
         Sound.shared.pause()
     }
     func tap() {
         Sound.shared.play(.tap, 0.5)
         Buzz.tap()
+    }
+    /// The account takes no notice of any of this unless the player has joined in.
+    func tell(_ f: @escaping @MainActor (Account) -> Void) {
+        guard Account.offered else { return }
+        Task { @MainActor in f(Account.shared) }
     }
     func go(_ s: Screen) {
         tap()
@@ -136,6 +143,7 @@ final class Director: ObservableObject {
         route = nil
         result = nil
         save()
+        tell { $0.note { $0.began("day \(n)") } }
         screen = .bag
     }
     func pack(_ i: [Item]) {
@@ -258,6 +266,7 @@ final class Director: ObservableObject {
         day = nil
         episode = 1
         errand = s
+        tell { $0.note { $0.began("mission \(s.id)") } }
         screen = .wander
         open().go(to: Spot(p.sx, p.sz), goal: Spot(p.x, p.z))
     }
@@ -269,6 +278,7 @@ final class Director: ObservableObject {
                 self.me.errands.insert(s.id)
                 self.save()
                 self.errand = nil
+                self.tell { $0.note { $0.finished(100) } }
                 self.over("Stamped in the notebook", s.done, true)
             })
     }
@@ -438,6 +448,7 @@ final class Director: ObservableObject {
         day = nil
         episode = r.episode
         save()
+        tell { $0.note { $0.finished(r.total) } }
         Sound.shared.tune("lullaby")
         Sound.shared.play(.good)
         Buzz.good()
@@ -497,6 +508,7 @@ final class Director: ObservableObject {
         guard let w = world, w.ready else { return }
         beat += 1
         sinceTalk += 1
+        if beat % 40 == 0 { tell { $0.note { $0.spent(10) } } }
         left = w.trail.flatMap { $0.left(w.at) } ?? left
         if rush != nil { return rushTick(w, beat) }
         if sheet == nil, let was = day {

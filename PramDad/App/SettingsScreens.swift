@@ -32,9 +32,17 @@ struct SettingsView: View {
             Button("Change Dad, baby or pram") { g.go(.dress) }.buttonStyle(BigButton(fill: Ink.paper, ink: Ink.ink))
             Button("Move house") { g.go(.homes) }.buttonStyle(BigButton(fill: Ink.paper, ink: Ink.ink))
             Button("Credits and licences") { g.go(.credits) }.buttonStyle(BigButton(fill: Ink.paper, ink: Ink.ink))
+            if Account.offered {
+                Button(Account.shared.member == nil ? "Sign in (only if you'd like to)" : "My account") {
+                    g.go(.join)
+                }
+                .buttonStyle(BigButton(fill: Ink.green))
+            }
             Card(hole: false) {
                 Text(
-                    "Privacy: everything stays on this phone. No account, no adverts, no tracking and no location. Pram Dad never goes online."
+                    Account.offered
+                        ? "Privacy: no adverts, no tracking and no location. Everything stays on this phone, unless you choose to sign in."
+                        : "Privacy: everything stays on this phone. No account, no adverts, no tracking and no location. Pram Dad never goes online."
                 ).font(.text(16)).fixedSize(horizontal: false, vertical: true)
             }
             Button("Start all over again") { sure = true }.font(.text(16, bold: true)).foregroundStyle(Ink.red).frame(

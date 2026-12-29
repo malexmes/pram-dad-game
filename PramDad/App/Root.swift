@@ -21,6 +21,7 @@ struct Root: View {
             case .result: Results()
             case .notebook: Notebook()
             case .settings: SettingsView()
+            case .join: Join()
             case .credits: Credits()
             case .pick: Pick()
             case .rush: RushIntro()

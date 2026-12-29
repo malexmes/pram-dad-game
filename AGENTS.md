@@ -38,7 +38,7 @@ People find it funny, relatable and enjoyable enough to play again and tell a fr
 18. Never destroy the original repository.
 19. Do not submit to Apple without the owner's explicit approval.
 20. Do not collect precise GPS information unless there is a clearly justified and separately approved feature.
-21. No purchases, adverts or accounts until the owner agrees to a proposal.
+21. No purchases or adverts until the owner agrees to a proposal. The owner asked for an optional sign-in on 29 December 2026: light, never required, and switched off until [docs/ACCOUNT.md](docs/ACCOUNT.md) is done.
 22. The owner, creator, author and committer is always Andrew Jude Rajanathan. Set `git config user.name "Andrew Jude Rajanathan"` and `git config user.email "malexmes@users.noreply.github.com"` before the first commit. No co-author lines and no tool names in commits.
 
 British English. Short sentences. No Oxford comma and no em dashes.
