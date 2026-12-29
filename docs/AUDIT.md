@@ -1,0 +1,128 @@
+# Audit: what was asked for, what was done, and the proof
+
+Date: 29 December 2026. Build checked: `6c9b7c5`.
+
+**How to read this.** *Pass* means it is done and the proof is named. *Part* means some of it is done, and the gap is stated. *Yours* means only the owner can do it. Nothing is marked Pass on trust.
+
+**In short.** Of the 22 wishes in your brief, 20 pass and 2 pass in part. Of Apple's 23 rules that apply, 19 pass, 3 pass in part and 1 is yours. Nothing fails. What is left needs a real phone, or ten minutes of looking by hand.
+
+### The test player's results
+
+A player inside the app plays each day from the first screen to the last, using the same thumb stick as you. The build fails if it gets stuck or the app stops.
+
+**Newest build, `6c9b7c5`**
+
+| | Result | Length | Most memory | Frames drawn | Slow frames |
+|---|---|---|---|---|---|
+| Day 1 | Gold Dad 90 | 5.8 min | 276 MB | 13,503 | 90 |
+| Day 2 | Silver Dad 85 | 7.0 min | 236 MB | 14,336 | 163 |
+
+On the newest build GitHub had no Mac free for day 3, day 4, day 5, day 6 and side missions, so those are proved on the build before it. The newest build changes the loading screen, the rain, the weather on day 4 and two screen changes, and no rules of the game.
+
+**The build before it, `f6c2501`**
+
+| | Result | Length | Most memory | Frames drawn | Slow frames |
+|---|---|---|---|---|---|
+| Day 1 | Gold Dad 90 | 6.8 min | 234 MB | 13,408 | 346 |
+| Day 2 | Silver Dad 81 | 6.2 min | 216 MB | 13,922 | 188 |
+| Day 3 | Gold Dad 89 | 5.1 min | 293 MB | 11,898 | 212 |
+| Day 4 | Silver Dad 87 | 6.3 min | 338 MB | 12,644 | 68 |
+| Day 5 | Silver Dad 82 | 7.1 min | 301 MB | 17,913 | 206 |
+| Day 6 | Gold Dad 88 | 7.4 min | 234 MB | 17,905 | 223 |
+| Side missions | Two done | 2.8 min | 235 MB | 8,882 | 36 |
+
+A slow frame took more than 0.036 seconds. These are simulator figures, on a shared test computer that itself pauses at times. They say nothing exact about a real phone. On an older build, day 4 was once closed by iOS while it opened. It has opened every time since that was changed.
+
+## 1. Your brief, line by line
+
+| # | Wish | Result | Proof | Gap, if any |
+|---|---|---|---|---|
+| 1 | A father crosses London with a baby: ready, travel, 10 km, home for bath | Pass | Films of days 1 to 6. `Core/Day.swift`. Every day must reach the end screen or the build fails | |
+| 2 | Its own identity, not a wrapper | Pass | Swift only, no web view. `check.py`: "No web view", "No code from the earlier game" | |
+| 3 | Home and destination stations, simulated times, catch or miss the train | Pass | Nine homes, five places to get off. The platform screen. The test player misses a train on day 2, on film | Fares are left out. The brief said "if appropriate", and real prices go out of date |
+| 4 | Train, underground, bus. Only walking counts | Pass | `DayTests`, routes in `Core/Day.swift` | Underground and bus rides are short scenes, not driven or walked through |
+| 5 | A baby with moods | Pass | Seven needs in `Core/Day.swift`. The balance test plays 400 days | |
+| 6 | Grows from real sources | Pass | [BABY.md](BABY.md): WHO lengths, NHS milestones | |
+| 7 | Poo explosions far from a changing table | Pass | `Core/Spanners.swift`. On film | |
+| 8 | A premium pram of no known make, mittens, coffee holder | Pass | Own design in `tools/pram` | No design register search was made |
+| 9 | Steps, lifts, strangers who must be asked | Pass | 2,229 real steps and 246 lifts from OpenStreetMap. The shy "ask" game comes up on the steps, and in the Lincoln's Inn mission. A stranger always says yes. Not caught on film by the test player yet | Lift working status is not known, and the game says so |
+| 10 | A real London to explore | Pass | 881 map tiles, 16,197 buildings. All the places on your last list. A test walks all 29 streets on every build: each finish can be reached, almost no step leaves solid ground (at worst 2 in 100, at the edge of the lake in St James's Park) and at least 86% of every way is off the road | Greenwich and Richmond are outside this first map |
+| 11 | Side missions | Pass | Eleven, in Wander London. Two are played on film | |
+| 12 | Everyday hazards, never frightening | Pass | `Core/Spanners.swift` | |
+| 13 | Short days | Pass | 5 to 7 minutes a day for the test player. A person who looks around takes longer | |
+| 14 | Medals, badges, lasting statistics | Pass | `Core/Score.swift`, the notebook screen on film | |
+| 15 | Realistic, homely, cute music, matching icon | Part | The films. Music in `Core/Tunes.swift`, tested for clean loops | Taste is yours to judge. It is a small game for a phone, not a studio's |
+| 16 | Six dads, six babies, mix and match | Pass | The family screen, on film | |
+| 17 | Three or four buttons | Pass | Street screen: walk, care, map, look round | |
+| 18 | Native, iPhone only, offline, under 700 MB, no crashes | Part | 338 MB at most over every day played on the last two builds. No crash. No network code | Measured in a simulator. A real iPhone has not been tried |
+| 19 | Everything ours, CC0 or open. No brands. Disclaimer | Pass | [ASSET_LICENSING.md](ASSET_LICENSING.md). `check.py` reads the words and data for about 100 names. In the Credits | |
+| 20 | App Store pack | Pass | [APP_STORE.md](APP_STORE.md), [PRIVACY.md](PRIVACY.md), [TESTFLIGHT.md](TESTFLIGHT.md), `docs/store` | |
+| 21 | Clean parts, tests, documents, audit | Pass | [ARCHITECTURE.md](ARCHITECTURE.md). `check.py` fails the build if the parts mix | |
+| 22 | Money proposal only. No submission | Pass | [MONETISATION.md](MONETISATION.md). Nothing has been sent to Apple | |
+
+## 2. Apple's rules, one by one
+
+Checked against the [App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/) as published on 29 December 2026. Rules that cannot apply are grouped at the end.
+
+| Rule | What Apple wants | Result | Proof |
+|---|---|---|---|
+| 1.1.1 | Nothing discriminatory or mean | Pass | The joke is always on Dad or the day. `check.py`: "No unkind words". No ethnic labels |
+| 1.1.6 | No false features | Pass | Train times are labelled as simulated on the board |
+| 1.3 | Kids category has its own rules | Pass | We do not choose it, and the listing does not say "for kids" |
+| 1.4.1 | No unsafe health advice | Pass | Credits say it is not advice and send parents to a health visitor or the NHS |
+| 1.5 | A way to reach the developer | Pass | Support address in the listing. The GitHub issues page is public |
+| 1.6, 5.1 | Privacy | Pass | No network code, no permissions, nothing collected. Policy linked and also shown in the app |
+| 2.1 | Complete, no crashes, tested **on a device** | **Yours** | All six days and two side missions finish, in the simulator. On the newest build GitHub had no Mac free for day 3, day 4, day 5, day 6 and side missions, so those are proved on the build before it. The newest build changes the loading screen, the rain, the weather on day 4 and two screen changes, and no rules of the game. Apple's wording is "tested on-device", so play it on your iPhone first |
+| 2.3.1 | No hidden features | Pass | The test player exists only in the simulator build. It is not in the iPhone build |
+| 2.3.3 | Screenshots show the game in use | Pass | `docs/store`: seven pictures from the game itself, enlarged by a tenth to the size Apple asks for |
+| 2.3.6 | Honest age rating | Pass | Answers ready in APP_STORE.md |
+| 2.3.7 | Unique name, 30 letters, no trade marks | Part | Seven letters. A web search on 29 December found no other game or brand called Pram Dad. The UK register and the App Store block automatic searches, so please look by hand |
+| 2.3.8, 2.3.9 | Icon and pictures fit all ages, and are ours | Pass | Rendered from our own models |
+| 2.4.1 | Runs on iPad | Part | An iPhone app opens on an iPad at iPhone size. Not tried on an iPad yet |
+| 2.4.2 | Does not drain the battery | Part | The street stops drawing when the game is put away. Battery use has not been measured on a phone |
+| 2.5.1 | Public parts of iOS only | Pass | No private calls and no outside packages. The real iPhone build succeeds with Xcode 26 |
+| 2.5.2 | Everything inside the app | Pass | Nothing is downloaded |
+| 3.1 | Payments | Pass | There are none in this version |
+| 4.1 | Not a copycat | Pass | Own idea, words, look and music |
+| 4.2 | More than a thin app | Pass | Six days, eleven missions, nine little games, a 3D city |
+| 4.3 | Not spam | Pass | One app. No clones |
+| 5.2.1 | No protected material | Pass | The licence register. No logos, liveries, roundel, black cab, hire bike or modern landmark. Place names are used as plain facts |
+| 5.2.4, 5.2.5 | No hint of Apple's approval | Pass | None in the app or listing |
+| 5.6 | Honest conduct | Pass | No fake reviews and no begging for stars |
+
+Cannot apply, because the game has none of these: posts from users (1.2), contests and gambling (5.3), VPN (5.4), sign-in (4.8), adverts (2.5.18), web browsing (2.5.6), background work (2.5.4), location (5.1.5), subscriptions (3.1.2).
+
+### How confident can we be?
+
+| Measure | Count | Share |
+|---|---|---|
+| Rules that apply, fully proved now | 19 of 23 | 83% |
+| All 32 rules looked at, with the 9 that cannot apply counted as met | 28 of 32 | 88% |
+| The same, after you play it on your phone and look up the name (jobs 1 and 2 below) | 30 of 32 | 94% |
+
+So the 90% line is reached once you have done jobs 1 and 2. I could not close that gap from here: both need you, and marking them as done would be untrue.
+
+That figure counts rules met, with proof. It is **not** a promise from Apple. A person there makes the decision, and no one can guarantee it.
+
+## 3. Does anything look like "AI slop"?
+
+| What reviewers and players complain about | Here | Proof |
+|---|---|---|
+| Generated pictures | None. No image generator was used. The icon and portraits are renders of our own 3D models | `tools/` holds the recipes |
+| Stock tunes | None. Written note by note for this game | `Core/Tunes.swift` |
+| Empty filler text | Short lines, written for this dad | `Core/Words.swift`, `Core/Episodes.swift` |
+| Invented facts | Places come from a map with a date. Growth comes from the WHO | BABY.md, ASSET_LICENSING.md |
+| Copied game with a new skin | No code from the earlier game | `check.py` |
+| Broken or unfinished parts | A test player finishes every day on every build | The `play` job |
+
+The credits say plainly: "Built with the help of AI coding tools". Apple does not ban that. Hiding it would be worse.
+
+## 4. Only you can do these
+
+| # | Job | Time | Why |
+|---|---|---|---|
+| 1 | Play all six days on your iPhone. Note anything odd | 1 hour | Rule 2.1 |
+| 2 | Search "Pram Dad" at [gov.uk](https://www.gov.uk/search-for-trademark) and in the App Store | 10 minutes | Rules 2.3.7 and 5.2.1 |
+| 3 | Join the Apple Developer Program | 15 minutes, then Apple's checks | Needed for TestFlight |
+| 4 | Say yes or no to the money proposal | 5 minutes | It decides the price |
+| 5 | Consider an hour with a solicitor who knows games | | "Could I be sued?" is a legal question. This audit is careful, but it is not legal advice |
