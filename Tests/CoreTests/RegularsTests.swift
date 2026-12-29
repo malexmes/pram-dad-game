@@ -4,12 +4,14 @@ import XCTest
 
 final class RegularsTests: XCTestCase {
     func testEverythingSaidInTheStreetFitsItsBubble() {
-        let lines =
-            Words.nearly.flatMap { $0 } + Words.nigel + Words.fundraiser + Words.pushing + Words.tired + Words.wired
-            + Words.anxious
-            + Words.challenge + Words.racing + Words.won + Words.lost + [3, 5, 10, 20].compactMap(Words.goes) + Words.whee
-            + Words.puffed + Words.hush + Words.legs + Words.down + Words.upYouCome + Rush.muted + Rush.overheard
-            + Words.crossing + Words.bumpInto + Words.sights.flatMap { $0 }
+        let lists: [[String]] = [
+            Words.nigel, Words.fundraiser, Words.pushing, Words.tired, Words.wired, Words.anxious, Words.challenge,
+            Words.racing, Words.won, Words.lost, [3, 5, 10, 20].compactMap(Words.goes), Words.whee, Words.puffed, Words.hush,
+            Words.legs, Words.down, Words.upYouCome, Rush.muted, Rush.overheard, Words.crossing, Words.bumpInto
+        ]
+        var lines: [String] = lists.flatMap { $0 }
+        lines += Words.nearly.flatMap { $0 }
+        lines += Words.sights.flatMap { $0 }
         for l in lines { XCTAssertLessThanOrEqual(l.count, 66, l) }
         XCTAssertEqual(Words.nearly.count, 8)
     }
