@@ -4,7 +4,7 @@ Date: 29 December 2026. Build checked: `c4370aa`.
 
 **How to read this.** *Pass* means it is done and the proof is named. *Part* means some of it is done, and the gap is stated. *Yours* means only the owner can do it. Nothing is marked Pass on trust.
 
-**In short.** Of the 22 wishes in your brief, 20 pass and 2 pass in part. Of Apple's 23 rules that apply, 20 pass, 2 pass in part and 1 is yours. Nothing fails. What is left needs a real phone, or ten minutes of looking by hand.
+**In short.** Of the 22 wishes in your brief, 20 pass and 2 pass in part. Of Apple's 23 rules that apply, 21 pass, 1 passes in part and 1 is yours. Nothing fails. What is left needs a real phone.
 
 ### The test player's results
 
@@ -95,7 +95,7 @@ Checked against the [App Review Guidelines](https://developer.apple.com/app-stor
 | 2.3.1 | No hidden features | Pass | The test player exists only in the simulator build. It is not in the iPhone build |
 | 2.3.3 | Screenshots show the game in use | Pass | `docs/store`: seven pictures from the game itself, enlarged by a tenth to the size Apple asks for |
 | 2.3.6 | Honest age rating | Pass | Answers ready in APP_STORE.md |
-| 2.3.7 | Unique name, 30 letters, no trade marks | Part | Seven letters. A web search on 29 December found no other game or brand called Pram Dad. The owner searched the UK register by hand the same day, for similar marks with all words of "Pram dad": "No trade marks matching your search criteria were found". The App Store still needs a look by hand |
+| 2.3.7 | Unique name, 30 letters, no trade marks | Pass | Seven letters. A web search on 29 December found no other game or brand called Pram Dad. The owner searched the UK register by hand the same day, for similar marks with all words of "Pram dad": "No trade marks matching your search criteria were found". The owner also searched the App Store by hand at 10:26. The first results were an advert for a pregnancy app and a speedometer, and no Pram Dad was on that screen. Apple makes the final check when the name is reserved |
 | 2.3.8, 2.3.9 | Icon and pictures fit all ages, and are ours | Pass | Rendered from our own models |
 | 2.4.1 | Runs on iPad | Pass | Two side missions were played to the end on an iPad in the simulator |
 | 2.4.2 | Does not drain the battery | Part | The street stops drawing when the game is put away. Battery use has not been measured on a phone |
@@ -115,11 +115,11 @@ Cannot apply, because the game has none of these: posts from users (1.2), contes
 
 | Measure | Count | Share |
 |---|---|---|
-| Rules that apply, fully proved now | 20 of 23 | 87% |
-| All 32 rules looked at, with the 9 that cannot apply counted as met | 29 of 32 | 91% |
-| The same, after you play it on your phone and look up the name (jobs 1 and 2 below) | 31 of 32 | 97% |
+| Rules that apply, fully proved now | 21 of 23 | 91% |
+| All 32 rules looked at, with the 9 that cannot apply counted as met | 30 of 32 | 94% |
+| The same, after you play it on your phone (job 1 below) | 31 of 32 | 97% |
 
-The fairest single number is the first one: 87% proved, and 96% (22 of 23) after jobs 1 and 2. I could not close that gap from here. Both jobs need you, and marking them as done would be untrue.
+The fairest single number is the first one: 91% proved, and 96% (22 of 23) after job 1. The last one, battery use, is measured on the phone as well.
 
 That figure counts rules met, with proof. It is **not** a promise from Apple. A person there makes the decision, and no one can guarantee it.
 
@@ -141,7 +141,7 @@ The credits say plainly: "Built with the help of AI coding tools". Apple does no
 | # | Job | Time | Why |
 |---|---|---|---|
 | 1 | Play all six days on your iPhone. Note anything odd | 1 hour | Rule 2.1 |
-| 2 | Search "Pram Dad" in the App Store. The UK register is done: nothing found | 2 minutes | Rule 2.3.7 |
+| 2 | Done: the name was searched in the UK trade mark register and the App Store | | Rule 2.3.7 |
 | 3 | Join the Apple Developer Program | 15 minutes, then Apple's checks | Needed for TestFlight |
 | 4 | Say yes or no to the money proposal | 5 minutes | It decides the price |
 | 5 | Consider an hour with a solicitor who knows games | | "Could I be sued?" is a legal question. This audit is careful, but it is not legal advice |
