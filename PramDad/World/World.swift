@@ -185,7 +185,7 @@ final class World: NSObject {
                 events(dt)
             }
             personWait -= dt
-            if crowd.tick(dt, me: at, heading: heading, speed: speed) && personWait < 0 && !paused {
+            if crowd.tick(dt, me: at, heading: heading, speed: speed, eye: chase.node.simdPosition) && personWait < 0 && !paused {
                 personWait = 5
                 dad.startled = 0.5
                 onEvent?(.person)

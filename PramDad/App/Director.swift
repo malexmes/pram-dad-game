@@ -54,6 +54,7 @@ final class Director: ObservableObject {
     @Published var me = Profile()
     @Published var day: Day?
     @Published var bubble: Bubble?
+    private var heard: [String] = []
     @Published var loading = false
     @Published var result: Result?
     @Published var badges: [Badge] = []
@@ -230,9 +231,12 @@ final class Director: ObservableObject {
         objectWillChange.send()
         return w
     }
+    /// The next screen comes first. The old street is cleared away behind it.
     func close() {
-        world?.letGo()
+        guard let old = world else { return }
+        old.stop()
         world = nil
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { old.letGo() }
     }
     func roam(_ s: Spot, face: Spot? = nil) {
         tap()
@@ -300,17 +304,17 @@ final class Director: ObservableObject {
                 Sound.shared.play(.chime, 0.6)
                 sheet = .cafe
             }
-        case .sight:
+        case .sight(let kind):
             day?.sight()
             Sound.shared.play(.pop)
             Buzz.tap()
-            say("Dad", dice.pick(Words.sights))
+            say("Dad", fresh(Words.sights[abs(kind) % Words.sights.count]))
         case .bump:
             day?.bump()
             Sound.shared.play(.poor, 0.25)
             Buzz.thud()
-            say("Dad", dice.pick(Words.bumpInto))
-        case .person: say("Dad", dice.pick(Words.bumpInto))
+            say("Dad", fresh(Words.bumpInto))
+        case .person: say("Dad", fresh(Words.bumpInto))
         case .mark(let m):
             if let i = Places.marks.firstIndex(where: { $0.id == m.id }) {
                 let new = me.found.insert(i).inserted
@@ -321,6 +325,14 @@ final class Director: ObservableObject {
                 say(new ? "New in the notebook" : "Dad", new ? m.name : "\(m.name). Still there.")
             }
         }
+    }
+    /// A line that has not been heard lately.
+    private func fresh(_ list: [String]) -> String {
+        let new = list.filter { !heard.contains($0) }
+        let line = dice.pick(new.isEmpty ? list : new)
+        heard.append(line)
+        if heard.count > 24 { heard.removeFirst() }
+        return line
     }
     func say(_ who: String, _ t: String) {
         guard me.settings.captions || who != "Dad" else { return }
@@ -518,12 +530,12 @@ final class Director: ObservableObject {
             let d = day
             let p = dice.unit()
             if p < 0.3 {
-                say(me.look.babyName, dice.pick(Words.baby[min(5, max(0, (d?.episode ?? 1) - 1))]))
+                say(me.look.babyName, fresh(Words.baby[min(5, max(0, (d?.episode ?? 1) - 1))]))
                 Sound.shared.play(.coo, 0.4)
             } else {
                 say(
                     "Dad",
-                    dice.pick(
+                    fresh(
                         (d?.wired ?? 0) > 20
                             ? Words.wired : (d?.energy ?? 80) < 35 ? Words.tired : p < 0.45 ? Words.anxious : Words.pushing))
             }

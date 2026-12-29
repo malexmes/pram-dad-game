@@ -12,7 +12,7 @@ final class ChaseCamera {
     var over = false
     /// For people who feel sick when the view swings: it cuts instead.
     var calm = false
-    private var was = false
+    private var was = false, side: Float = 0.55
     private var at = SIMD3<Float>(0, 4, 8), aim = SIMD3<Float>(0, 1, 0)
 
     init() {
@@ -38,8 +38,10 @@ final class ChaseCamera {
         var to: SIMD3<Float>
         var k: Float
         if close {
-            let y = heading + (over ? 0.8 : 0.55)
-            want = p + SIMD3(sinf(y), 0, cosf(y)) * (over ? 2.95 : 2.7) + [0, over ? 2.4 : 1.62, 0]
+            let far: Float = over ? 2.95 : 2.7
+            if !was { side = clear(p, heading, far, walls) }
+            let y = heading + side
+            want = p + SIMD3(sinf(y), 0, cosf(y)) * far + [0, over ? 2.4 : 1.62, 0]
             to = p + SIMD3(sinf(heading), 0, cosf(heading)) * (over ? -0.3 : -0.45) + [0, over ? 0.62 : 1.12, 0]
             k = 3.2
         } else {
@@ -56,6 +58,19 @@ final class ChaseCamera {
         aim += (to - aim) * (cut ? 1 : min(1, dt * (k + 2.4)))
         if moving { look *= max(0, 1 - dt * 1.4) }
         show()
+    }
+
+    /// The nearest angle to his face with nothing in the way.
+    private func clear(_ p: SIMD3<Float>, _ heading: Float, _ far: Float, _ walls: Walls) -> Float {
+        let best: Float = over ? 0.8 : 0.55
+        for turn in [best, -best, 0.1, 1.2, -1.2, 1.7, -1.7] {
+            let f = SIMD3<Float>(sinf(heading + turn), 0, cosf(heading + turn))
+            let free = stride(from: Float(0.8), through: far + 0.8, by: 0.4).allSatisfy {
+                !walls.slide(Spot(Double(p.x + f.x * $0), Double(p.z + f.z * $0)), radius: 0.35).1
+            }
+            if free { return turn }
+        }
+        return best
     }
 
     private func room(_ p: SIMD3<Float>, _ f: SIMD3<Float>, _ walls: Walls) -> Float {

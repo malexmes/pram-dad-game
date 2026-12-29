@@ -3,7 +3,7 @@ import SceneKit
 /// What the game adds to a street: the goal, the arrows on the pavement, the coffee cart and things worth pointing at.
 final class StreetSet {
     private let root: SCNNode
-    private var beacon: SCNNode?, arrows: [SCNNode] = [], sights: [(node: SCNNode, at: Spot)] = [], frame: Float = 0
+    private var beacon: SCNNode?, arrows: [SCNNode] = [], sights: [(node: SCNNode, at: Spot, kind: Int)] = [], frame: Float = 0
     private(set) var cart: Spot?
     private var cartNode: SCNNode?
 
@@ -33,10 +33,11 @@ final class StreetSet {
         (cart, cartNode) = (p, n)
         for (i, q) in [0.14, 0.27, 0.55, 0.68, 0.80, 0.90].enumerated() {
             let (g, turn) = beside(way, q, i % 2 == 0 ? 3.2 : -3.2, 0.6, walls)
-            let node = Props.sight(i + abs(Int(trail.goal.z)))
+            let kind = (i + abs(Int(trail.goal.z))) % 4
+            let node = Props.sight(kind)
             put(node, g)
             node.simdEulerAngles.y = turn
-            sights.append((node, g))
+            sights.append((node, g, kind))
         }
     }
 
@@ -61,13 +62,14 @@ final class StreetSet {
         for (i, s) in sights.enumerated() { s.node.simdPosition.y = 0.12 + abs(sinf(frame * 0.05 + Float(i))) * 0.03 }
     }
 
-    /// Takes away a sight that has been seen, and says which one it was.
+    /// Takes away a sight that has been seen, and says what kind it was.
     func spotted(_ at: Spot) -> Int? {
         guard let i = sights.firstIndex(where: { $0.at.far(at) < 3.4 }) else { return nil }
-        let n = sights.remove(at: i).node
+        let sight = sights.remove(at: i)
+        let n = sight.node
         let up = SCNAction.moveBy(x: 0, y: 1.6, z: 0, duration: 0.6)
         n.runAction(.sequence([.group([up, .fadeOut(duration: 0.6)]), .removeFromParentNode()]))
-        return i
+        return sight.kind
     }
 
     /// Lays the arrows along the next few metres of the way.

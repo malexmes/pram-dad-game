@@ -32,7 +32,7 @@ final class Crowd {
     }
 
     /// Returns true when Dad has just walked into somebody.
-    func tick(_ dt: Float, me at: Spot, heading: Float, speed: Float) -> Bool {
+    func tick(_ dt: Float, me at: Spot, heading: Float, speed: Float, eye: SIMD3<Float>) -> Bool {
         frame += 1
         let me = SIMD2(Float(at.x), Float(at.z))
         var bumped = false
@@ -54,6 +54,8 @@ final class Crowd {
                     bumped = true
                 }
             }
+            // nobody stands in front of the camera
+            w.root.isHidden = simd_distance(w.at, SIMD2(eye.x, eye.z)) < 1.7
             w.tick(dt)
         }
         return bumped

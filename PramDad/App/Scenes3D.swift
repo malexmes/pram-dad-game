@@ -4,7 +4,17 @@ import SwiftUI
 struct Set3D: UIViewRepresentable {  // a small set with Dad in it
     var cue = 0
     let make: () -> Stage
-    final class Keep { var s: Stage? }
+    /// Holds the set, and a small sign that shows until its first picture is ready.
+    final class Keep: NSObject, SCNSceneRendererDelegate {
+        var s: Stage?
+        weak var sign: UILabel?
+        private var seen = false
+        func renderer(_ r: SCNSceneRenderer, didRenderScene scene: SCNScene, atTime time: TimeInterval) {
+            guard !seen else { return }
+            seen = true
+            DispatchQueue.main.async { [weak self] in self?.sign?.removeFromSuperview() }
+        }
+    }
     func makeCoordinator() -> Keep { Keep() }
     func makeUIView(context c: Context) -> SCNView {
         let v = SCNView()
@@ -18,6 +28,16 @@ struct Set3D: UIViewRepresentable {  // a small set with Dad in it
         v.isPlaying = true
         v.isUserInteractionEnabled = false
         v.isAccessibilityElement = false
+        v.delegate = c.coordinator
+        let sign = UILabel()
+        sign.text = "One moment. Finding a shoe."
+        sign.textColor = UIColor(Ink.biro)
+        sign.font = UIFont(name: "PatrickHand-Regular", size: 21) ?? .systemFont(ofSize: 19)
+        sign.textAlignment = .center
+        sign.frame = v.bounds
+        sign.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        v.addSubview(sign)
+        c.coordinator.sign = sign
         return v
     }
     func updateUIView(_ v: SCNView, context: Context) { context.coordinator.s?.cue(cue) }

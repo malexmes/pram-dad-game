@@ -18,7 +18,7 @@ for _ in range(struct.unpack_from("<I", d)[0]):
             st = int(math.hypot(x2 - x1, z2 - z1) / .7) + 1
             for k in range(st + 1):
                 x, z = x1 + (x2 - x1) * k / st - ox, z1 + (z2 - z1) * k / st - oz
-                if x < 2 or z < 2 or x > 2 * H - 4 or z > 2 * H - 4: continue
+                if min(x, z) < r + 2 or max(x, z) > 2 * H - r - 4: continue
                 for b in range(math.ceil((z - r) / C), int((z + r) // C) + 1):
                     for a in range(math.ceil((x - r) / C), int((x + r) // C) + 1): shut[b * N + a] = 1
         return shut
@@ -40,6 +40,8 @@ for _ in range(struct.unpack_from("<I", d)[0]):
     if D is None: print("NO GROUND", name); continue
     pos = lambda k: (round(ox + k % N * C, 1), round(oz + k // N * C, 1))
     far = lambda k: math.hypot(pos(k)[0] - sx, pos(k)[1] - sz)
+    wide = grid(4.5); g = next((k for _, k in near if k in D and not wide[k]), g); q = g != mid   # room to come round to Dad's face
+    D = flood(g)
     start = min((k for k, v in D.items() if 200 < v * C * .85 < 245), key=far)
     x, z = pos(g) if q else (gx, gz); s = pos(start); walk = round(D[start] * C * .85)
     print(f"{name:14} finish moved {math.hypot(x - gx, z - gz):4.0f} m, start moved {far(start):4.0f} m, walk {walk} m")
