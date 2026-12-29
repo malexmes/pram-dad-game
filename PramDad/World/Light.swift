@@ -13,7 +13,7 @@ enum Light {
         case .cloud: return Mood(sky: "sky-morning.jpg", sun: 700, warm: day, fill: 1.2, fog: 0xcfd2d3, soft: 0.4)
         default:
             return late
-                ? Mood(sky: "sky-golden.jpg", sun: 1150, warm: gold, fill: 1.0, fog: 0xe0cdb2, soft: 0.6)
+                ? Mood(sky: "sky-golden.jpg", sun: 1250, warm: gold, fill: 1.45, fog: 0xe0cdb2, soft: 0.6)
                 : Mood(sky: "sky-noon.jpg", sun: 1250, warm: day, fill: 1.05, fog: 0xd3dbe0, soft: 0.6)
         }
     }

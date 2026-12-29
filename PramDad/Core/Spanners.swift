@@ -45,7 +45,7 @@ public enum Trouble {
     /// The star of the show. It happens once every day, and never near a changing table.
     public static func poo(table: Int, episode: Int) -> Spanner {
         let scale = [
-            "a warning shot", "a statement", "a landslide", "a great escape", "a two-shoe incident",
+            "a warning shot", "a statement", "a landslide", "a breakout", "a two-shoe incident",
             "announced, in public, by name"
         ][max(0, min(5, episode - 1))]
         return Spanner(
@@ -108,7 +108,7 @@ public enum Trouble {
                     good: "From the pocket, without looking. Like a magician."),
                 Choice(
                     "chase", "Chase the original", game: .grip, min: 3, [.comfort: 18], mood: 1,
-                    good: "Retrieved, wiped, returned. The pigeon let go first.",
+                    good: "Retrieved, rinsed, returned. The pigeon let go first.",
                     bad: "Retrieved. Eventually. You and the pigeon are not on terms."),
                 Choice(
                     "sing", "Sing instead", game: .rock, min: 3, [.comfort: 14, .fun: 8], mood: 2,
@@ -228,7 +228,7 @@ public enum Trouble {
             hurt: [.comfort: 6], place: .walk, from: 1, to: 6,
             choices: [
                 Choice(
-                    "squeeze", "Thread the needle", game: .bump, min: 3, [.fun: 8], mood: 3,
+                    "squeeze", "Thread the needle", game: .dash, min: 3, [.fun: 8], mood: 3,
                     good: "A finger's width either side. The builders clapped.", bad: "You are now wearing a cone."),
                 Choice("around", "Go round", min: 8, [.rest: 6], mood: 0, good: "A whole new street. It has a very good door.")
             ]),

@@ -11,6 +11,12 @@ struct SettingsView: View {
                     Toggle("Music", isOn: $g.me.settings.music)
                     Toggle("Taps and rumbles", isOn: $g.me.settings.haptics)
                     Toggle("Dad's running commentary", isOn: $g.me.settings.captions)
+                    Toggle(isOn: $g.me.settings.calmMotion) {
+                        VStack(alignment: .leading) {
+                            Text("Steadier camera")
+                            Text("The view cuts. It does not swing.").font(.text(14)).foregroundStyle(Ink.grey)
+                        }
+                    }
                     Toggle(isOn: $g.me.settings.gentle) {
                         VStack(alignment: .leading) {
                             Text("Gentle mode")

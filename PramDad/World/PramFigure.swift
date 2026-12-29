@@ -8,9 +8,17 @@ final class PramFigure {
     private var wheels: [(SCNNode, Float)] = [], roll: Float = 0, bounce: Float = 0
     let ahead: Bool, cot: Bool
     var tilt: Float = 0
+    /// Folds the hood of the carrycot down, so that everybody can see her.
+    var open = false {
+        didSet {
+            hoods.forEach { $0.isHidden = open }
+            folded.forEach { $0.isHidden = !open }
+        }
+    }
+    private var hoods: [SCNNode] = [], folded: [SCNNode] = []
     private struct Piece {
         let set: Int, geometry: SCNGeometry, dye: Int, rough: Float, metal: Float, colour: SIMD3<Float>, pivot: SIMD3<Float>,
-            radius: Float
+            radius: Float, fold: SCNGeometry?
     }
     private static var kept: [String: [Piece]] = [:]
     init(look: Look, episode: Int) {
@@ -36,6 +44,14 @@ final class PramFigure {
             let n = SCNNode(geometry: g)
             if p.set < 2 {
                 body.addChildNode(n)
+                if let f = p.fold?.copy() as? SCNGeometry {
+                    f.materials = [m]
+                    let low = SCNNode(geometry: f)
+                    low.isHidden = true
+                    body.addChildNode(low)
+                    hoods.append(n)
+                    folded.append(low)
+                }
             } else {
                 n.simdPosition = p.pivot
                 flip.addChildNode(n)
@@ -74,25 +90,42 @@ final class PramFigure {
             let ni = d.u32(o + 48)
             let v = d.subdata(in: (o + 52)..<(o + 52 + nv * 24))
             let i = d.subdata(in: (o + 52 + nv * 24)..<(o + 52 + nv * 24 + ni * 4))
-            func s(_ sem: SCNGeometrySource.Semantic, _ at: Int) -> SCNGeometrySource {
+            func s(_ sem: SCNGeometrySource.Semantic, _ at: Int, _ from: Data) -> SCNGeometrySource {
                 SCNGeometrySource(
-                    data: v, semantic: sem, vectorCount: nv, usesFloatComponents: true, componentsPerVector: 3,
+                    data: from, semantic: sem, vectorCount: nv, usesFloatComponents: true, componentsPerVector: 3,
                     bytesPerComponent: 4, dataOffset: at, dataStride: 24)
+            }
+            func shape(_ from: Data) -> SCNGeometry {
+                SCNGeometry(
+                    sources: [s(.vertex, 0, from), s(.normal, 12, from)],
+                    elements: [
+                        SCNGeometryElement(data: i, primitiveType: .triangles, primitiveCount: ni / 3, bytesPerIndex: 4)
+                    ])
             }
             out.append(
                 Piece(
-                    set: d.u32(o),
-                    geometry: SCNGeometry(
-                        sources: [s(.vertex, 0), s(.normal, 12)],
-                        elements: [
-                            SCNGeometryElement(data: i, primitiveType: .triangles, primitiveCount: ni / 3, bytesPerIndex: 4)
-                        ]), dye: d.u32(o + 4), rough: d.f32(o + 8), metal: d.f32(o + 12),
+                    set: d.u32(o), geometry: shape(v), dye: d.u32(o + 4), rough: d.f32(o + 8), metal: d.f32(o + 12),
                     colour: [d.f32(o + 16), d.f32(o + 20), d.f32(o + 24)], pivot: [d.f32(o + 28), d.f32(o + 32), d.f32(o + 36)],
-                    radius: d.f32(o + 40)))
+                    radius: d.f32(o + 40), fold: name == "cot" ? fold(v, nv).map(shape) : nil))
             o += 52 + nv * 24 + ni * 4
         }
         kept[name] = out
         return out
+    }
+    /// The same cloth with the hood gathered at the far end. Nothing for the parts that are not hood.
+    private static func fold(_ v: Data, _ n: Int) -> Data? {
+        var p = (0..<(n * 6)).map { v.f32($0 * 4) }
+        let top = (0..<n).map { p[$0 * 6 + 1] }.max() ?? 0
+        let wide = (0..<n).map { p[$0 * 6] }.max() ?? 0
+        guard top > 1.08, wide < 0.22 else { return nil }
+        for k in 0..<n where p[k * 6 + 1] > 0.84 && p[k * 6 + 2] < 0.1 {
+            let y = p[k * 6 + 1]
+            let z = p[k * 6 + 2]
+            let much = min(1, (y - 0.84) / 0.05)
+            p[k * 6 + 2] = z + (-0.44 + (z + 0.46) * 0.16 - z) * much
+            p[k * 6 + 1] = 0.84 + (y - 0.84) * 0.34
+        }
+        return p.withUnsafeBytes { Data($0) }
     }
     /// Puts her where her age says she goes: flat in the cot, then sitting up, facing Dad or facing London.
     func put(_ b: BabyFigure, episode: Int) {

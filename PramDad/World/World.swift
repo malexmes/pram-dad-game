@@ -24,7 +24,10 @@ final class World: NSObject {
     }
     var close: Bool {
         get { chase.close }
-        set { chase.close = newValue }
+        set {
+            chase.close = newValue
+            pram.open = newValue
+        }
     }
 
     // where everybody is
@@ -55,6 +58,7 @@ final class World: NSObject {
         sun.light = Light.sun(34)
         sun.simdEulerAngles = [-0.86, 0.75, 0]
         root.add(rig, chase.node, sun)
+        chase.over = pram.cot
         weather(.sun)
     }
 
@@ -147,10 +151,12 @@ final class World: NSObject {
         l.preferredFrameRateRange = CAFrameRateRange(minimum: 30, maximum: 60, preferred: 60)
         l.add(to: .main, forMode: .common)
         link = l
+        view?.rendersContinuously = true
     }
     func stop() {
         link?.invalidate()
         link = nil
+        view?.rendersContinuously = false  // no drawing, and no battery, while nobody is looking
     }
 
     @objc private func step(_ l: CADisplayLink) {

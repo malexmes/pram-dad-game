@@ -20,7 +20,9 @@ final class Stage {
         self.kind = kind
         dad = DadFigure(look: look, kit: episode - 1, stains: stains)
         baby = BabyFigure(look: look, months: Story.episode(episode).months)
-        pram = PramFigure(look: look, episode: episode)
+        var seen = look
+        if kind == .cover { seen.ahead = true }  // on the title page she looks at you
+        pram = PramFigure(look: seen, episode: episode)
         switch kind {
         case .cover: set = ParkSet()
         case .home: set = HallSet()
@@ -31,6 +33,12 @@ final class Stage {
         }
         pram.put(baby, episode: episode)
         baby.mood = mood
+        if pram.cot && kind != .steps {
+            pram.open = true
+            set.turn += 0.5
+            set.eye.y += 0.62
+            set.aim.y -= 0.04
+        }
         dad.tired = tired
         cast.add(dad.root, pram.root)
         dad.root.simdPosition = [0, 0, PramFigure.reach]
@@ -64,7 +72,7 @@ final class Stage {
         sun.simdLook(at: [0, 0.5, 0], up: [0, 1, 0], localFront: [0, 0, -1])
         fill.light = SCNLight()
         fill.light?.type = .directional
-        fill.light?.intensity = 420
+        fill.light?.intensity = kind == .cover ? 900 : 480
         fill.light?.color = UIColor(red: 1, green: 0.95, blue: 0.89, alpha: 1)
         fill.simdPosition = [3, 2.4, 9]
         fill.simdLook(at: [0, 1, 0], up: [0, 1, 0], localFront: [0, 0, -1])

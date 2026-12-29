@@ -92,6 +92,9 @@ final class Director: ObservableObject {
         Sound.shared.on = me.settings.sound
         Sound.shared.music = me.settings.music
         Buzz.on = me.settings.haptics
+        // always called on the main thread: from a screen, or when the street opens
+        let still = MainActor.assumeIsolated { UIAccessibility.isReduceMotionEnabled }
+        world?.chase.calm = me.settings.calmMotion || still
     }
     func save() {
         me.today = day
@@ -100,7 +103,7 @@ final class Director: ObservableObject {
         disk.async { s.save(p) }
     }
     func wake() {
-        Sound.shared.start()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { Sound.shared.start() }  // never in the way of opening
         if screen == .title { Sound.shared.tune("street") }
         world?.run()
     }
@@ -222,6 +225,7 @@ final class Director: ObservableObject {
         let w = World(look: me.look, episode: day?.episode ?? min(6, max(1, episode)), stains: day?.stains ?? [])
         w.onEvent = { [weak self] in self?.hear($0) }
         world = w
+        apply()
         w.run()
         objectWillChange.send()
         return w

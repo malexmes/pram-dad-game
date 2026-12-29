@@ -35,8 +35,8 @@ final class ParkSet: SetPiece {
 
     override init() {
         super.init()
-        eye = [0.62, 1.42, 4.3]
-        aim = [0.02, 1.12, 0]
+        eye = [0.62, 1.5, 4.7]
+        aim = [0.02, 1.36, 0]
         lens = 46
         pace = 1.25
         turn = 0
@@ -158,10 +158,22 @@ final class PlatformSet: SetPiece {
             root.add(
                 Shape.box([0.16, 3.4, 0.16], 0x2f5a50, [x + 2, 1.7, 3.4]),
                 Shape.box([1.3, 0.9, 0.05], 0xf1ece1, [x, 1.75, -6.34], round: 0.02))
+            poster(x, i)
         }
         carriages()
         root.addChildNode(train)
         train.simdPosition = [at, 0, -2.75]
+    }
+
+    /// Holiday posters for nowhere in particular: a hill, a sun and the sea.
+    private func poster(_ x: Float, _ i: Int) {
+        let sky = [0x9cc7c9, 0xf0c98a, 0xe8a58c][i % 3]
+        let hill = [0x5f8a5a, 0x3f7078, 0x7a5a6a][i % 3]
+        root.add(
+            Shape.box([1.18, 0.78, 0.02], sky, [x, 1.75, -6.31], round: 0),
+            Shape.box([1.18, 0.20, 0.02], hill, [x, 1.46, -6.295], round: 0),
+            Shape.ball([0.12, 0.12, 0.01], 0xfff1cf, [x + 0.26, 1.93, -6.295]),
+            Shape.ball([0.42, 0.20, 0.01], hill, [x - 0.12, 1.56, -6.295]))
     }
 
     /// Two carriages of our own: pale, with a dark window band and teal doors.

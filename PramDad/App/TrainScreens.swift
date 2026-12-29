@@ -19,14 +19,13 @@ struct Board: View {
             }
             if !home, let d {
                 Card(tilt: 0.4, hole: false) {
-                    HStack {
+                    VStack(alignment: .leading, spacing: 0) {
                         Text("Get off at").font(.text(17, bold: true))
-                        Spacer()
                         Picker("Get off at", selection: Binding(get: { d.arrival }, set: { g.day?.arrival = $0 })) {
                             ForEach(Railway.arrivals.filter { $0 != d.home }, id: \.self) { a in
                                 Text(a == Railway.arrival(d.story, from: d.home) ? "\(a) (nearest)" : a).tag(a)
                             }
-                        }.tint(Ink.biro)
+                        }.tint(Ink.biro).fixedSize().padding(.leading, -10)
                     }
                 }
             }

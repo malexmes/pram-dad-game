@@ -31,6 +31,7 @@ jobs:
           xcodebuild -project PramDad.xcodeproj -target PramDad -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO SYMROOT=$PWD/phone build > phone.log 2>&1 || { grep -E "error:" phone.log | sort -u | head -40; exit 1; }
           du -sh phone/Release-iphoneos/PramDad.app; nm -u phone/Release-iphoneos/PramDad.app/PramDad | grep -iE "NSURLSession|CLLocation|WKWebView|ASIdentifier|systemUptime|NSUserDefaults" || echo "No network, location, web view, advertising or required-reason calls"
   older:   # the same code with the Xcode before, so that either works for the owner
+    if: github.event_name == 'workflow_dispatch'  # on request: GitHub has few of these Macs
     runs-on: macos-15
     timeout-minutes: 30
     steps:

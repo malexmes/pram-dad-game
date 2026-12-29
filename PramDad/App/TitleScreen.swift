@@ -2,10 +2,14 @@ import SwiftUI
 
 struct Title: View {
     @EnvironmentObject var g: Director
+    /// The first picture is up before the park is built, so the app opens at once even on a slow phone.
+    @State private var open = false
     var body: some View {
         ZStack {
             Ink.yellow.ignoresSafeArea()
-            Set3D { Stage(.cover, look: g.me.look, episode: 1) }.ignoresSafeArea().accessibilityHidden(true)
+            if open {
+                Set3D { Stage(.cover, look: g.me.look, episode: 3) }.ignoresSafeArea().accessibilityHidden(true)
+            }
             VStack(spacing: 0) {
                 VStack(spacing: -14) {
                     ForEach(["PRAM", "DAD"], id: \.self) { w in
@@ -15,8 +19,9 @@ struct Title: View {
                         }.font(.loud(78))
                     }
                 }.rotationEffect(.degrees(-3)).padding(.top, 14).accessibilityElement().accessibilityLabel("Pram Dad")
-                Text("London is hard enough.\nTry doing it with a baby.").font(.biro(23)).multilineTextAlignment(.center).padding(
-                    .top, 8)
+                Text("London is hard enough.\nTry doing it with a baby.").font(.biro(23)).foregroundStyle(Ink.paper)
+                    .shadow(color: Ink.ink, radius: 3, y: 1).shadow(color: Ink.ink.opacity(0.6), radius: 9)
+                    .multilineTextAlignment(.center).padding(.top, 8)
                 Spacer()
                 VStack(spacing: 14) {
                     if g.me.today != nil { Button("Carry on") { g.resume() }.buttonStyle(BigButton()) }
@@ -37,6 +42,9 @@ struct Title: View {
                     }
                 }.padding(.horizontal, 24).padding(.bottom, 18)
             }
-        }.onAppear { Sound.shared.tune("street") }
+        }.onAppear { Sound.shared.tune("street") }.task {
+            try? await Task.sleep(for: .milliseconds(120))
+            open = true
+        }
     }
 }

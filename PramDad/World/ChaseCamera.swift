@@ -1,12 +1,27 @@
 import SceneKit
+import UIKit
 
 /// Follows Dad from behind, comes round to his face for the talking, and never looks through a house.
 final class ChaseCamera {
     let node = SCNNode()
-    var look: Float = 0, close = false
+    private let lamp = SCNLight()
+    var look: Float = 0
+    /// Close enough to see his face, with a little light on it.
+    var close = false { didSet { lamp.intensity = close ? 520 : 0 } }
+    /// She is lying down, so look from higher up.
+    var over = false
+    /// For people who feel sick when the view swings: it cuts instead.
+    var calm = false
+    private var was = false
     private var at = SIMD3<Float>(0, 4, 8), aim = SIMD3<Float>(0, 1, 0)
 
-    init() { node.camera = Light.camera(50, near: 0.2, far: 1500) }
+    init() {
+        node.camera = Light.camera(50, near: 0.2, far: 1500)
+        lamp.type = .directional
+        lamp.intensity = 0
+        lamp.color = UIColor(red: 1, green: 0.94, blue: 0.87, alpha: 1)
+        node.light = lamp
+    }
 
     /// Which way "up" on the thumb stick is.
     var bearing: Float { atan2f(aim.x - at.x, aim.z - at.z) }
@@ -23,9 +38,9 @@ final class ChaseCamera {
         var to: SIMD3<Float>
         var k: Float
         if close {
-            let y = heading + 0.55
-            want = p + SIMD3(sinf(y), 0, cosf(y)) * 2.7 + [0, 1.62, 0]
-            to = p + SIMD3(sinf(heading), 0, cosf(heading)) * -0.45 + [0, 1.12, 0]
+            let y = heading + (over ? 0.98 : 0.55)
+            want = p + SIMD3(sinf(y), 0, cosf(y)) * (over ? 2.35 : 2.7) + [0, over ? 2.05 : 1.62, 0]
+            to = p + SIMD3(sinf(heading), 0, cosf(heading)) * (over ? -0.3 : -0.45) + [0, over ? 0.92 : 1.12, 0]
             k = 3.2
         } else {
             let y = heading + look
@@ -35,8 +50,10 @@ final class ChaseCamera {
             to = p + f * 2.4 + [0, 1.2, 0]
             k = 2.6
         }
-        at += (want - at) * min(1, dt * k)
-        aim += (to - aim) * min(1, dt * (k + 2.4))
+        let cut = calm && close != was
+        was = close
+        at += (want - at) * (cut ? 1 : min(1, dt * k))
+        aim += (to - aim) * (cut ? 1 : min(1, dt * (k + 2.4)))
         if moving { look *= max(0, 1 - dt * 1.4) }
         show()
     }

@@ -78,8 +78,8 @@ public enum Story {
                     id: "stpancras", name: "St Pancras", job: "One dignified photo under the red brick towers", game: .photo,
                     care: nil, done: "All that architecture, and a baby licking a pushchair.", km: 2.2),
                 Stop(
-                    id: "kingscross", name: "King's Cross", job: "Change the baby, with an audience", game: .nappy, care: .change,
-                    done: "A school party applauded. Year 4. Tough crowd.", km: 2.4),
+                    id: "kingscross", name: "King's Cross", job: "Change the baby. Anywhere at all", game: .nappy, care: .change,
+                    done: "Behind a bench, in under five minutes. A busker played something triumphant.", km: 2.4),
                 Stop(
                     id: "exmouth", name: "Exmouth Market", job: "Lunch. Catch the carrots", game: .catching, care: .feed,
                     done: "The shirt is orange now. It was always orange.", km: 2.7)
@@ -88,7 +88,7 @@ public enum Story {
             weather: [.cloud, .rain, .cold], outfit: "White shirt. Why.",
             finale: "He ate the baby's leftovers standing up. It was the best meal of the week.", slots: 6),
         Episode(
-            id: 4, title: "The Great Escape", age: "9 to 12 months", months: 11,
+            id: 4, title: "On the Move", age: "9 to 12 months", months: 11,
             blurb: "It is nearly her birthday. The guest of honour has learned to crawl.",
             change: "Crawls. Pulls herself up on anything. Says dada, and means him.",
             pram: "Lighter pushchair, tighter straps", arrival: "West Hampstead",
