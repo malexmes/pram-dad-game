@@ -95,7 +95,7 @@ Checked against the [App Review Guidelines](https://developer.apple.com/app-stor
 | 2.3.1 | No hidden features | Pass | The test player exists only in the simulator build. It is not in the iPhone build |
 | 2.3.3 | Screenshots show the game in use | Pass | `docs/store`: seven pictures from the game itself, enlarged by a tenth to the size Apple asks for |
 | 2.3.6 | Honest age rating | Pass | Answers ready in APP_STORE.md |
-| 2.3.7 | Unique name, 30 letters, no trade marks | Part | Seven letters. A web search on 29 December found no other game or brand called Pram Dad. The UK register and the App Store block automatic searches, so please look by hand |
+| 2.3.7 | Unique name, 30 letters, no trade marks | Part | Seven letters. A web search on 29 December found no other game or brand called Pram Dad. The owner searched the UK register by hand the same day, for similar marks with all words of "Pram dad": "No trade marks matching your search criteria were found". The App Store still needs a look by hand |
 | 2.3.8, 2.3.9 | Icon and pictures fit all ages, and are ours | Pass | Rendered from our own models |
 | 2.4.1 | Runs on iPad | Pass | Two side missions were played to the end on an iPad in the simulator |
 | 2.4.2 | Does not drain the battery | Part | The street stops drawing when the game is put away. Battery use has not been measured on a phone |
@@ -141,7 +141,7 @@ The credits say plainly: "Built with the help of AI coding tools". Apple does no
 | # | Job | Time | Why |
 |---|---|---|---|
 | 1 | Play all six days on your iPhone. Note anything odd | 1 hour | Rule 2.1 |
-| 2 | Search "Pram Dad" at [gov.uk](https://www.gov.uk/search-for-trademark) and in the App Store | 10 minutes | Rules 2.3.7 and 5.2.1 |
+| 2 | Search "Pram Dad" in the App Store. The UK register is done: nothing found | 2 minutes | Rule 2.3.7 |
 | 3 | Join the Apple Developer Program | 15 minutes, then Apple's checks | Needed for TestFlight |
 | 4 | Say yes or no to the money proposal | 5 minutes | It decides the price |
 | 5 | Consider an hour with a solicitor who knows games | | "Could I be sued?" is a legal question. This audit is careful, but it is not legal advice |
