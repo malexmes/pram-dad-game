@@ -42,12 +42,22 @@ public enum Words {
         ["He's got the wipes! He'll find out what they're worth.", "He went for the phone and got the wipes. Clean getaway."],
         ["He's got a nappy. A used one. I was looking for a bin.", "That's a nappy, mate! Mind how you go. Really. Mind."],
         ["He's got page three of my plan. That's the snack page.", "He's stolen my plan! Now he'll be nine minutes late, too."],
-        ["He grabbed some air. He got a good handful, to be fair.", "Missed! He said sorry. I said sorry. Lovely manners."]
+        ["He grabbed some air. He got a good handful, to be fair.", "Missed! He said sorry. I said sorry. Lovely manners."],
+        [
+            "He's got one sock. Join the club, mate. We've only got one.",
+            "That's her sock! The other one's been gone since June."
+        ],
+        ["He's got the sick cloth. That's not a pattern, mate.", "That's the muslin! It's warm. Don't ask why it's warm."],
+        [
+            "He's stolen the bath duck! It squeaks. We'll hear him coming.",
+            "He's got the duck! He squeezed it. So did I, at first."
+        ]
     ]
     public static let nigel = [
         "That's never a phone.", "Oh, not again.", "I had a feeling it was a bit light.", "Eleven years I've been doing this.",
         "Mum said I should've been a baker.", "Sorry! Lovely baby, by the way.", "I'll be honest, I can't see a thing in these.",
-        "I only borrowed the scooter. It's my niece's."
+        "I only borrowed the scooter. It's my niece's.", "It said \"easy work\" online. Eleven years ago.",
+        "Is this... is this warm?", "Same time tomorrow?", "I've got a phone at home. I just like the ride."
     ]
     public static let fundraiser = [
         "Hiya! Love the pram! No? Have a gorgeous day!", "Have you got two min... No. You've got a baby. Go!",
@@ -73,7 +83,7 @@ public enum Words {
     public static let hush = ["Fast, but quiet. Like a librarian on wheels.", "She's asleep. We're a very smooth getaway."]
     /// The run button, while she is walking.
     public static let legs = [
-        "Little legs! We go at her speed. Hop in the pram if you fancy a run.", "She's running already. That's her running.",
+        "Little legs! Her speed. Hop in the pram if you fancy a run.", "She's running already. That's her running.",
         "One of us is holding hands, so nobody's running."
     ]
     public static let down = ["(wriggles) Down! Feet!", "Me walk!", "Out! Shoes!"]

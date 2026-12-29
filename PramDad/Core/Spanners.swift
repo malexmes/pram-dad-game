@@ -138,7 +138,8 @@ public enum Trouble {
         "Could you give me a hand, please?"
     ]
 
-    public static let all: [Spanner] = [
+    public static let all: [Spanner] = everyday + calls + nigel
+    static let everyday: [Spanner] = [
         Spanner(
             id: "dummy", title: "Dummy overboard",
             text: "The dummy's on the pavement. A pigeon's looking at it. The pigeon hasn't slept much either.",

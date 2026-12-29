@@ -24,6 +24,7 @@ final class Play: ObservableObject {
     @Published var picked: [Goods] = []
     @Published var level = [0.10, 0.30, 0.0, 0.20]  // the four plates
     var good = 0.0, heard = 0.0
+    let which = Int.random(in: 0..<Rush.calls.count)  // which work call it is
     init(_ g: Game, easy: Bool, auto: Bool, rush: Rush? = nil, finish: @escaping (Double) -> Void) {
         game = g
         self.rush = rush

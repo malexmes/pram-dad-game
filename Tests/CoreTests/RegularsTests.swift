@@ -7,9 +7,11 @@ final class RegularsTests: XCTestCase {
         let lines =
             Words.nearly.flatMap { $0 } + Words.nigel + Words.fundraiser + Words.pushing + Words.tired + Words.wired
             + Words.anxious
+            + Words.challenge + Words.racing + Words.won + Words.lost + [3, 5, 10, 20].compactMap(Words.goes) + Words.whee
+            + Words.puffed + Words.hush + Words.legs + Words.down + Words.upYouCome + Rush.muted + Rush.overheard
             + Words.crossing + Words.bumpInto + Words.sights.flatMap { $0 }
         for l in lines { XCTAssertLessThanOrEqual(l.count, 66, l) }
-        XCTAssertEqual(Words.nearly.count, 5)
+        XCTAssertEqual(Words.nearly.count, 8)
     }
     func testSavesFromBeforeNigelStillOpen() throws {
         var p = Profile()
@@ -29,5 +31,20 @@ final class RegularsTests: XCTestCase {
             XCTAssertGreaterThanOrEqual(d.needs[.happiness] ?? 0, before - 3)
             XCTAssertNil(d.pending)
         }
+    }
+    /// The work calls and Nigel's news are the bits people laugh at, so nobody should miss them.
+    func testEveryDayAfterTheFirstHasItsStar() {
+        XCTAssertNil(Trouble.star(1))
+        XCTAssertEqual(Set(Trouble.all.map(\.id)).count, Trouble.all.count)
+        for n in 2...6 {
+            for seed in 1...20 {
+                var d = Day(episode: n, home: Railway.homes[0].name, seed: UInt64(seed))
+                let got = (0..<3).compactMap { d.streetTrouble($0, table: 200)?.id }
+                XCTAssertTrue(got.contains(Trouble.star(n)?.id ?? "none"), "\(n) \(got)")
+            }
+        }
+    }
+    func testEveryWorkCallFitsTheScreen() {
+        for c in Rush.calls { for t in c.noises + c.questions { XCTAssertLessThanOrEqual(t.count, 25, t) } }
     }
 }

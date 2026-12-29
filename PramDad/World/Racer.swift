@@ -1,0 +1,141 @@
+import SceneKit
+
+/// Doreen or Ron, with a walking frame, tennis balls and a flag. Whoever it is waits for the pram, races it for a few seconds, wins and
+/// waves. Once in a walk, on Dad's left, and never in the road.
+final class Racer {
+    private enum Act { case waiting, ready, racing, won, done }
+    let root = SCNNode(), name: String
+    private let person: Person?, frame = SCNNode()
+    private var act = Act.waiting, wait: Float = 40, at = SIMD2<Float>(0, 0), way: Float = 0, pace: Float = 0, clock: Float = 0,
+        run: Float = 0, turn: Float = 0, stuck = 0, cheeky = false
+    var busy: Bool { act == .ready || act == .racing || act == .won }
+
+    init() {
+        let she = Bool.random()
+        let id = she ? "old_woman" : "old_man"
+        name = she ? "Doreen, 84" : "Ron, 87"
+        let d = Walker.folk[id]?.dyes.randomElement() ?? []
+        person = Person(id, dyes: d.map { $0.count > 2 ? SIMD3($0[0], $0[1], $0[2]) : SIMD3(1, 1, 1) }, start: "ready")
+        if let person { root.addChildNode(person.root) }
+        let silver = Shape.paint(0xc9ced1, rough: 0.3)
+        for x in [Float(-0.2), 0.2] {
+            for (z, k) in [(Float(0.27), Float(-0.03)), (0.52, 0.04)] {
+                let leg = Shape.rod([x * 1.12, 0.05, z + k], [x, 0.84, z], 0.013, 0xc9ced1, rough: 0.3)
+                frame.add(leg, Shape.ball([0.034, 0.034, 0.034], 0xd6e64a, [x * 1.12, 0.034, z + k]))
+            }
+            frame.add(
+                Shape.rod([x, 0.84, 0.26], [x, 0.84, 0.53], 0.013, 0xc9ced1, rough: 0.3),
+                Shape.rod([x, 0.845, 0.30], [x, 0.845, 0.46], 0.02, 0x7f5bb0, rough: 0.8),
+                Shape.rod([x * 1.06, 0.45, 0.26], [x * 1.06, 0.45, 0.54], 0.01, 0xc9ced1, rough: 0.3))
+        }
+        frame.add(
+            Shape.rod([-0.2, 0.80, 0.52], [0.2, 0.80, 0.52], 0.012, 0xc9ced1, rough: 0.3),
+            Shape.box([0.42, 0.02, 0.02], silver, [0, 0.45, 0.54], round: 0.008),
+            Shape.box([0.17, 0.13, 0.012], 0xffffff, [0, 0.68, 0.535], round: 0.01),
+            Shape.box([0.028, 0.09, 0.014], 0xd2362f, [0, 0.68, 0.537], round: 0.004),
+            Shape.rod([0.2, 0.84, 0.52], [0.2, 1.28, 0.50], 0.005, 0xc9ced1),
+            Shape.box([0.006, 0.10, 0.16], 0xf08a24, [0.2, 1.22, 0.42], round: 0.003))
+        root.addChildNode(frame)
+        rest()
+    }
+    func rest() {
+        (act, wait, clock, run, turn, stuck, cheeky) = (.waiting, Float.random(in: 26...48), 0, 0, 0, 0, false)
+        root.isHidden = true
+        root.opacity = 1
+    }
+    func rehearse(_ p: Spot, _ on: Bool) {
+        root.isHidden = !on
+        root.simdPosition = [Float(p.x) - 1.7, 0.12, Float(p.z) + 1.9]
+    }
+    private func spot(_ p: SIMD2<Float>) -> Spot { Spot(Double(p.x), Double(p.y)) }
+
+    /// 0 when the race is offered, 1 part of the way along and 2 when it has been won. Not by Dad.
+    func tick(_ dt: Float, me: Spot, heading: Float, speed: Float, free: Bool, eye: SIMD3<Float>, _ city: City) -> Int? {
+        let dad = SIMD2(Float(me.x), Float(me.z))
+        if act == .done { return nil }
+        if act == .waiting {
+            wait -= dt
+            if wait < 0 && free && speed > 1.2 { set(off: dad, heading, city) }
+            return nil
+        }
+        clock += dt
+        let f = SIMD2(sinf(way), cosf(way))
+        let left = SIMD2(cosf(way), -sinf(way))
+        let lead = simd_dot(at - dad, f)
+        var news: Int?
+        switch act {
+        case .ready:
+            person?.play("ready")
+            pace = 0
+            if !cheeky && lead < 7.5 {
+                cheeky = true
+                news = 0
+            }
+            if lead < 1.6 && speed > 0.5 {
+                (act, clock, cheeky) = (.racing, 0, false)
+            } else if clock > 16 || simd_distance(at, dad) > 20 {
+                (act, clock) = (.won, 3)  // nobody came, so off home with a wave
+            }
+        case .racing:
+            person?.play("race")
+            let want = min(5.2, max(1.7, speed + (3.4 - lead) * 0.55))  // always just in front, however fast the pram goes
+            pace += (want - pace) * min(1, dt * 4)
+            if !cheeky && clock > 2.2 {
+                cheeky = true
+                news = 1
+            }
+            if run > 15 || clock > 11 || stuck > 25 {
+                (act, clock) = (.won, 0)
+                news = 2
+            }
+        case .won:
+            person?.play("won")
+            pace = max(0, pace - dt * 9)
+            root.opacity = CGFloat(max(0, 1 - max(0, clock - 4.5)))
+            if clock > 5.5 {
+                act = .done
+                root.isHidden = true
+                return nil
+            }
+        case .waiting, .done: break
+        }
+        turn += ((act == .won ? -.pi * 0.8 : 0) - turn) * min(1, dt * 5)
+        if pace > 0 {
+            let side = simd_dot(at - dad, left)
+            let was = at
+            at += f * pace * dt + left * (1.7 - side) * min(1, dt * 1.2) * (act == .racing ? 1 : 0)
+            let (s, hit) = city.walls.slide(spot(at), radius: 0.45)
+            at = [Float(s.x), Float(s.z)]
+            stuck = hit ? stuck + 1 : 0
+            run += simd_distance(was, at)
+        }
+        for back in [Float(0), 0.95] {  // the pram, then Dad
+            let away = at - (dad - SIMD2(sinf(heading), cosf(heading)) * back)
+            let far = simd_length(away)
+            if far < 1.3 { at += (far > 0.01 ? away / far : left) * (1.3 - far) }
+        }
+        root.simdPosition = [at.x, 0.12, at.y]
+        root.simdEulerAngles.y = way + turn
+        frame.simdPosition.y = act == .racing ? abs(sinf(run * 5)) * 0.035 : 0
+        root.isHidden = simd_distance(at, SIMD2(eye.x, eye.z)) < 1.2
+        person?.tick(dt, ground: pace * dt)
+        return news
+    }
+
+    /// Only where there is a clear, straight piece of pavement on Dad's left.
+    private func set(off dad: SIMD2<Float>, _ heading: Float, _ city: City) {
+        let f = SIMD2(sinf(heading), cosf(heading))
+        let left = SIMD2(cosf(heading), -sinf(heading))
+        for k in stride(from: Float(8), through: 27, by: 1) {
+            let p = spot(dad + f * k + left * 1.7)
+            if city.walls.slide(p, radius: 0.55).1 || city.inRoad(p) || city.wet(p) {
+                wait = 1.5
+                return
+            }
+        }
+        way = heading
+        at = dad + f * 11 + left * 1.7
+        (act, clock, run, turn, stuck, pace, cheeky) = (.ready, 0, 0, 0, 0, 0, false)
+        root.opacity = 1
+    }
+}

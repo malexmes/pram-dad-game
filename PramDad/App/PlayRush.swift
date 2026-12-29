@@ -8,7 +8,8 @@ extension Play {
         let from: Double, to: Double, loud: Bool, text: String
     }
     /// Noise and questions take turns, with a breath between them.
-    static func line(easy: Bool) -> [Burst] {
+    static func line(easy: Bool, call: Int) -> [Burst] {
+        let c = Rush.calls[call % Rush.calls.count]
         var all: [Burst] = []
         var t = 2.0
         var (n, q) = (0, 0)
@@ -17,13 +18,13 @@ extension Play {
             all.append(
                 Burst(
                     from: t, to: t + long, loud: loud,
-                    text: loud ? Rush.noises[n % Rush.noises.count] : Rush.questions[q % Rush.questions.count]))
+                    text: loud ? c.noises[n % c.noises.count] : c.questions[q % c.questions.count]))
             if loud { n += 1 } else { q += 1 }
             t += long + (easy ? 0.75 : 0.55)
         }
         return all
     }
-    var burst: Burst? { Play.line(easy: easy).first { t >= $0.from && t < $0.to } }
+    var burst: Burst? { Play.line(easy: easy, call: which).first { t >= $0.from && t < $0.to } }
     func call(_ dt: Double) {
         guard let b = burst else { return }
         if auto { held = b.loud }
@@ -35,7 +36,7 @@ extension Play {
             step = k
             glow = 1
             Buzz.tap()
-            flash = b.loud ? "They heard that." : "You're on mute! Best thing you've said all day."
+            flash = b.loud ? Rush.overheard[(which + k) % Rush.overheard.count] : Rush.muted[(which + k) % Rush.muted.count]
         }
     }
 
@@ -120,7 +121,7 @@ struct MuteBoard: View {
     private func strip(_ c: GraphicsContext, _ s: CGSize) {
         let now = s.width * 0.16
         let scale = s.width / 5
-        for b in Play.line(easy: p.easy) {
+        for b in Play.line(easy: p.easy, call: p.which) {
             let x = now + (b.from - p.t) * scale
             let w = (b.to - b.from) * scale
             guard x + w > 0, x < s.width else { continue }

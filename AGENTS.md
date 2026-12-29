@@ -11,6 +11,7 @@ These are the owner's permanent requirements. `tools/check.py` enforces what a s
 
 ## The regulars
 - **Nearly Nigel** goes for Dad's phone at random and always misses. He never gets it, never touches the pram or the baby, and passes on Dad's right. He is a hopeless gentleman in a stripy top on a child's scooter. Never make him young, hooded or from a minority.
+- Doreen and Ron race prams on walking frames because they enjoy it. They start it, they win it and the joke is always on Dad. Say "walking frame", never a brand name.
 - **The charity fundraisers** stand outside stations. They are kind, saying no is fine, and no real charity is named or hinted at.
 
 ## The objective

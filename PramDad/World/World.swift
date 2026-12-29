@@ -5,6 +5,7 @@ enum StreetEvent {
     case trouble, arrived, cafe
     case sight(Int)
     case bump, person, road
+    case race(String, Int)  // somebody with a walking frame, and how the race is going
     case whee, legs, works  // going fast, little legs that cannot, and a way with steps in it
     case nearly(Int)
     case puzzled, fundraiser

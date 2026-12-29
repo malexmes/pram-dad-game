@@ -23,6 +23,12 @@ const BARS = [.17, 1.0, .34], EXTRA = {
   chore_man: { ride: still(24, 1.8, (u, s, c) => ({ L: 'push', R: 'push', pin: BARS, lean: .10 + .02 * s, look: .08 * c, nod: .04, sway: 0 })), grab: still(20, .8, (u, s) => ({ R: 'push', pin: BARS, L: 'grab', lean: .12 + .03 * s, look: .7, twist: .22, sway: 0 })), huh: still(28, 2.4, (u, s, c) => ({ R: 'push', pin: BARS, L: 'look', nod: .24 + .04 * s, tilt: .10 * c, look: .08, sway: 0 })) },
   student_f: { board: still(32, 4, (u, s, c) => ({ L: 'clip', look: .35 * s, nod: .05 * c, sway: 0 })), hiya: still(24, 1.4, (u, s, c) => ({ L: 'clip', R: 'wave', look: .1 * s, tilt: .05 * c, sway: 0 })) },
 }; EXTRA.student_m = EXTRA.student_f;
+// and two champions with walking frames, who race prams and win
+const FRAME = [.22, .84, .40]; EXTRA.old_man = EXTRA.old_woman = {
+  ready: still(24, 1.2, (u, s, c) => ({ L: 'push', R: 'push', pin: FRAME, lean: .14 + .03 * s, look: .5 + .1 * c, nod: -.04, sway: 0 })),
+  race: b => { const S = stride(1.2, b.H, .5); return [20, S, u => ({ ph: u, v: 1.2, gait: .5, go: 1, L: 'push', R: 'push', pin: FRAME, lean: .13, swag: 1, nod: -.05 + .05 * Math.sin(u * T * 2) })]; },
+  won: still(24, 1.1, (u, s, c) => ({ L: 'push', pin: FRAME, R: 'wave', nod: -.12 + .05 * s, tilt: .10 * c, lean: -.04, sway: 0 })),
+};
 const BABY = { lie: still(32, 4.2, (u, s, c) => ({ L: 'lap', R: 'lap', look: .18 * s, nod: .10 + .04 * c, sway: 0 })), lieup: still(24, 1.4, (u, s, c) => ({ L: 'talk', R: 'talk', gest: .6 + .4 * s, look: .14 * c, nod: .10, sway: 0 })), stand: still(32, 3, (u, s, c) => ({ look: .3 * s, nod: .05 * c, sway: 0 })), toddle: walk(1.05, { wide: .05, lean: .03 }), dash: walk(2.4, { lean: .08 }), up: still(24, 1.2, (u, s, c) => ({ L: 'wave', R: 'wave', nod: -.25 + .03 * s, look: .1 * c, sway: 0 })), rest: still(32, 3.6, (u, s, c) => ({ sit: .45, L: 'lap', R: 'lap', look: .22 * s, nod: -.08 + .05 * c, sway: 0 })), play: still(24, 1.3, (u, s, c) => ({ sit: .45, L: 'talk', R: 'talk', gest: .6 + .4 * s, look: .18 * c, nod: -.12 + .06 * s, sway: 0 })), wail: still(20, .8, (u, s, c) => ({ sit: .45, L: 'wave', R: 'wave', look: .16 * s, nod: -.05 + .10 * c, tilt: .08 * s, sway: 0 })), doze: still(32, 4.6, (u, s) => ({ sit: .45, L: 'lap', R: 'lap', nod: .30 + .025 * s, tilt: .20, sway: 0 })) };
 const list = [];
 async function one(file, id, clips, tone) {

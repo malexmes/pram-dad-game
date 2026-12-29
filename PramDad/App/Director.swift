@@ -304,13 +304,13 @@ final class Director: ObservableObject {
             Buzz.thud()
             say("Dad", fresh(Words.bumpInto))
         case .road: say("Dad", fresh(Words.crossing))
-        case .whee, .legs, .works: moved(e)
+        case .whee, .legs, .works, .race: moved(e)
         case .nearly(let prize):
             me.nigel = (me.nigel ?? 0) + 1
             bot?.saw("NIGEL \(prize)")
             Sound.shared.play(.honk, 0.35)
             Buzz.tap()
-            say("Dad", fresh(Words.nearly[min(prize, Words.nearly.count - 1)]), hold: 3.2)
+            say("Dad", Words.goes(me.nigel ?? 0) ?? fresh(Words.nearly[min(prize, Words.nearly.count - 1)]), hold: 3.2)
         case .eased(let n): bot?.saw("EASE \(n)")
         case .puzzled: say("Nearly Nigel", fresh(Words.nigel), hold: 2.8)
         case .fundraiser:

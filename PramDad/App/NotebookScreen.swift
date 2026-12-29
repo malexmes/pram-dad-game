@@ -20,6 +20,11 @@ struct Notebook: View {
                     )
                     .foregroundStyle(Ink.biro).fixedSize(horizontal: false, vertical: true)
                 }
+                if let n = p.raced, n > 0 {
+                    Text("Races against walking frames: \(n). Won: 0. Doreen sends her love.").font(.biro(18)).foregroundStyle(
+                        Ink.biro
+                    ).fixedSize(horizontal: false, vertical: true)
+                }
             }
             Card(tilt: 0.4, hole: false) {
                 VStack(alignment: .leading, spacing: 12) {

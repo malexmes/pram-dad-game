@@ -2,20 +2,22 @@ import SceneKit
 
 /// People who are always about: a man on a small scooter who has never once got the phone, and two charity fundraisers outside the station.
 final class Regulars {
-    private let nigel: Scooterist, asking: [Fundraiser], city: City
+    private let nigel: Scooterist, racer = Racer(), asking: [Fundraiser], city: City
     /// Everybody here takes the place of somebody in the crowd, so the street is never busier than it was.
-    var count: Int { 1 + asking.filter { $0.here }.count }
+    var count: Int { 2 + asking.filter { $0.here }.count }
 
     init(_ root: SCNNode, _ city: City) {
         self.city = city
         nigel = Scooterist()
         asking = [Fundraiser("student_f"), Fundraiser("student_m")]
         root.addChildNode(nigel.root)
+        root.addChildNode(racer.root)
         asking.forEach { root.addChildNode($0.root) }
         clear()
     }
     func clear() {
         nigel.rest(Float.random(in: 16...40))
+        racer.rest()
         asking.forEach { $0.leave() }
     }
 
@@ -49,6 +51,7 @@ final class Regulars {
     /// Shows everybody for a moment behind the loading screen, so that nothing is made ready in the middle of a walk.
     func rehearse(_ at: Spot, _ on: Bool) {
         nigel.rehearse(at, on)
+        racer.rehearse(at, on)
         for (i, f) in asking.enumerated() where f.here { f.rehearse(on ? Spot(at.x - 1.6 - Double(i), at.z + 1.6) : nil) }
     }
 
@@ -59,6 +62,10 @@ final class Regulars {
         for f in asking where f.here {
             if f.tick(dt, me: at, eye: eye) { return .fundraiser }
         }
+        if let n = racer.tick(dt, me: at, heading: heading, speed: speed, free: nigel.idle, eye: eye, city) {
+            return .race(racer.name, n)
+        }
+        if racer.busy && nigel.idle { return nil }  // one at a time, please
         return nigel.tick(dt, me: at, heading: heading, speed: speed, eye: eye, city)
     }
 }
@@ -72,6 +79,7 @@ private final class Scooterist {
         prize = 0, stuck = 0, turn: Float = 0
     /// From just before the grab until he is in front, where he can be seen without any help.
     private(set) var passing = false
+    var idle: Bool { act == .resting }
 
     init() {
         var d = Walker.folk["chore_man"]?.dyes.first ?? []
@@ -90,7 +98,21 @@ private final class Scooterist {
         let nappy = SCNNode()
         nappy.add(Shape.box([0.17, 0.12, 0.06], 0xfafaf6, round: 0.03), Shape.box([0.18, 0.02, 0.064], 0xf0b53c, [0, 0.03, 0]))
         let plan = Shape.box([0.15, 0.21, 0.004], 0xfdf8e8, round: 0.002)
-        prizes = [banana, wipes, nappy, plan, SCNNode()]
+        let sock = SCNNode()
+        sock.add(
+            Shape.box([0.05, 0.10, 0.04], 0xe86a8a, round: 0.018),
+            Shape.box([0.05, 0.045, 0.09], 0xe86a8a, [0, -0.045, 0.03], round: 0.02),
+            Shape.box([0.054, 0.018, 0.044], 0xffffff, [0, 0.04, 0], round: 0.008))
+        let cloth = SCNNode()
+        cloth.add(
+            Shape.box([0.17, 0.21, 0.012], 0xf6f2e6, round: 0.006),
+            Shape.box([0.08, 0.07, 0.014], 0xd9c98e, [0.02, -0.03, 0], round: 0.006))
+        let duck = SCNNode()
+        duck.add(
+            Shape.box([0.09, 0.07, 0.13], 0xf6c92a, round: 0.034),
+            Shape.ball([0.038, 0.038, 0.038], 0xf6c92a, [0, 0.06, 0.035]),
+            Shape.box([0.03, 0.012, 0.03], 0xf08a24, [0, 0.055, 0.08], round: 0.005))
+        prizes = [banana, wipes, nappy, plan, SCNNode(), sock, cloth, duck]
         for p in prizes {
             p.simdPosition = hand
             root.addChildNode(p)
@@ -144,7 +166,7 @@ private final class Scooterist {
             if along > -0.5 {
                 act = .gone
                 clock = 0
-                prize = Int.random(in: 0..<prizes.count)
+                prize = (prize + Int.random(in: 1..<prizes.count)) % prizes.count  // never the same thing twice running
                 prizes[prize].isHidden = false
                 man?.play("huh")
                 news = .nearly(prize)

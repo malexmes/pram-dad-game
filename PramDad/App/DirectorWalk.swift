@@ -49,7 +49,29 @@ extension Director {
             var walk = 0
             if case .street(let n) = screen { walk = n }
             spring(Trouble.works(episode: episode, walk: walk))
+        case .race(let who, let n): race(who, n)
         default: break
+        }
+    }
+    /// Doreen and Ron always win, and they always say something about it.
+    private func race(_ who: String, _ n: Int) {
+        bot?.saw("RACE \(n) \(who)")
+        switch n {
+        case 0:
+            Sound.shared.play(.honk, 0.3)
+            Buzz.tap()
+            say(who, fresh(Words.challenge), hold: 2.6)
+        case 1: say(who, fresh(Words.racing), hold: 2.6)
+        default:
+            me.raced = (me.raced ?? 0) + 1
+            day?.whee()
+            Sound.shared.play(.chime, 0.5)
+            Buzz.good()
+            say(who, fresh(Words.won), hold: 3)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3.5) { [weak self] in
+                guard let self, self.sheet == nil, self.world != nil else { return }
+                self.say("Dad", self.fresh(Words.lost), hold: 2)
+            }
         }
     }
     /// She laughs because he is running. Not when she is asleep or crying, and only a coo on her very first day out.

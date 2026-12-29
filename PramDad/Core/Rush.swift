@@ -142,17 +142,23 @@ public struct Rush: Equatable {
     public static let later =
         "You let it ring. It's family time. They send a thumbs up, and a photo of their toddler in a saucepan."
     public func worked(_ q: Double, _ baby: String) -> String {
-        q > 0.75
-            ? "You sounded calm, clever and fully dressed. Nobody saw the hat."
-            : q > 0.45
-                ? "\"Was that a seagull?\" That was \(baby). \"Tell her she makes a fair point.\""
-                : "The whole team heard \(baby). She's been invited to the next one. You haven't."
+        let good = [
+            "You sounded calm, clever and fully dressed. Nobody saw the hat.",
+            "You said \"let's circle back\", and you did a small circle with the pram. They've made you head of something.",
+            "Flawless. You were wearing a bib. It was your bib."
+        ]
+        let fair = [
+            "\"Was that a seagull?\" That was \(baby). \"Tell her she makes a fair point.\"",
+            "They've asked who the new person is. That's \(baby). She's got more experience than Gary.",
+            "\"You're breaking up,\" they said. You weren't. That was a biscuit."
+        ]
+        let poor = [
+            "The whole team heard \(baby). She's been invited to the next one. You haven't.",
+            "They heard everything. \(baby)'s been promoted. You report to her now. Nothing's changed.",
+            "You muted yourself and not the drill. The drill's got a follow-up on Monday."
+        ]
+        return (q > 0.75 ? good : q > 0.45 ? fair : poor)[voice % 3]
     }
-    /// What comes down the line while Dad has a thumb on the button.
-    public static let noises = ["WAAAH", "BUS", "SQUAWK", "WAAAH", "DRILL", "BABABA", "PIGEON"]
-    public static let questions = [
-        "\"What do you think?\"", "\"Can you hear us?\"", "\"Shall we say Friday?\"", "\"Any questions?\""
-    ]
 
     /// The four plates that need spinning when it all comes at once.
     public static let plates: [(name: String, late: String, symbol: String)] = [

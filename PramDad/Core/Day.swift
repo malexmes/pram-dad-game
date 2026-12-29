@@ -263,6 +263,10 @@ public struct Day: Codable, Equatable {
             asleep = false
             return Trouble.poo(table: table, episode: episode)
         }
+        if n > 0, let s = Trouble.star(episode), !used.contains(s.id) {
+            used.append(s.id)
+            return s
+        }
         return draw(.street)
     }
     public mutating func hit(_ s: Spanner) {
