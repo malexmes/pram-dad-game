@@ -30,5 +30,6 @@ These are the owner's permanent requirements. `tools/check.py` enforces what a s
 19. Do not submit to Apple without the owner's explicit approval.
 20. Do not collect precise GPS information unless there is a clearly justified and separately approved feature.
 21. No purchases, adverts or accounts until the owner agrees to a proposal.
+22. The owner, creator, author and committer is always Andrew Jude Rajanathan. Set `git config user.name "Andrew Jude Rajanathan"` and `git config user.email "malexmes@users.noreply.github.com"` before the first commit. No co-author lines and no tool names in commits.
 
 British English. Short sentences. No Oxford comma and no em dashes.
