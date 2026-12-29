@@ -5,7 +5,7 @@ permissions: { contents: read }
 concurrency: { group: film, cancel-in-progress: true }
 jobs:
   film:
-    strategy: { fail-fast: false, matrix: { include: [{ mac: macos-26, eps: 11 }] } }
+    strategy: { fail-fast: false, matrix: { include: [{ mac: macos-26, eps: 11 }, { mac: macos-15, eps: 11 }] } }
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 70
     steps:
@@ -18,5 +18,5 @@ jobs:
         run: bash tools/play.sh ${{ matrix.eps }}
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: "film-${{ matrix.eps }}", path: shots, retention-days: 30, if-no-files-found: ignore }
-# last asked for: the race again, with the flag up high and a straight cut to the photo finish
+        with: { name: "film-${{ matrix.eps }}-${{ matrix.mac }}", path: shots, retention-days: 30, if-no-files-found: ignore }
+# last asked for: the race once more, on whichever Mac is free, with the flag up high and a straight cut to the photo finish
