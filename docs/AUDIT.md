@@ -1,6 +1,6 @@
 # Audit: what was asked for, what was done, and the proof
 
-Date: 29 December 2026. Build checked: `6c9b7c5, and 5febb06 for the sound`.
+Date: 29 December 2026. Build checked: `c4370aa`.
 
 **How to read this.** *Pass* means it is done and the proof is named. *Part* means some of it is done, and the gap is stated. *Yours* means only the owner can do it. Nothing is marked Pass on trust.
 
@@ -10,7 +10,19 @@ Date: 29 December 2026. Build checked: `6c9b7c5, and 5febb06 for the sound`.
 
 A player inside the app plays each day from the first screen to the last, using the same thumb stick as you. The build fails if it gets stuck or the app stops.
 
-**Newest build, `6c9b7c5`**
+**Newest build, `c4370aa`: use this one**
+
+| | Result | Length | Most memory | Frames drawn | Slow frames |
+|---|---|---|---|---|---|
+| Day 2 | Silver Dad 80 | 6.3 min | 237 MB | 14,039 | 59 |
+| Day 3 | Silver Dad 86 | 6.0 min | 304 MB | 12,288 | 66 |
+| Day 5 | Silver Dad 86 | 7.2 min | 320 MB | 17,941 | 197 |
+| Day 6 | Gold Dad 88 | 7.4 min | 242 MB | 17,737 | 79 |
+| Side missions, small iPhone | Two done | 3.3 min | 292 MB | 8,573 | 56 |
+
+GitHub had no Mac free for days 1 and 4 and the iPad. They passed on the build below, which has the same game and differs only in how the sound starts.
+
+**The build before it, `6c9b7c5`**
 
 | | Result | Length | Most memory | Frames drawn | Slow frames |
 |---|---|---|---|---|---|
@@ -22,11 +34,9 @@ A player inside the app plays each day from the first screen to the last, using 
 | Side missions, small iPhone | Two done | 3.0 min | 290 MB | 8,567 | 124 |
 | Side missions, iPad | Two done | 2.9 min | 291 MB | 8,528 | 142 |
 
-Day 3 finished on the build before. GitHub had no Mac free for it on this one.
+**One crash, found and answered.** At 05:50 this build stopped 11 seconds after opening, once in eight starts. The test computer was overloaded, and Apple's sound service did not answer for nine seconds. iOS closes an app when that happens. The sound used to start on the main thread while the app was opening. In the newest build it has its own queue and starts after the title picture. That build has opened five times out of five. Five starts cannot prove that a rare fault has gone, so please watch for it on your phone.
 
-**One crash, found and answered.** At 05:50 the newest game stopped 11 seconds after opening, once in eight starts. The test computer was overloaded, and Apple's sound service did not answer for nine seconds. iOS closes an app when that happens. The sound used to start on the main thread while the app was opening. It now has its own queue and starts after the title picture. That change is build `5febb06`. **It is being tested now, and the table for it is not in yet.**
-
-**The build before it, `f6c2501`**
+**An earlier build, `f6c2501`**
 
 | | Result | Length | Most memory | Frames drawn | Slow frames |
 |---|---|---|---|---|---|
@@ -39,6 +49,8 @@ Day 3 finished on the build before. GitHub had no Mac free for it on this one.
 | Side missions, small iPhone | Two done | 2.8 min | 235 MB | 8,882 | 36 |
 
 A slow frame took more than 0.036 seconds. These are simulator figures, on a shared test computer that itself pauses at times. They say nothing exact about a real phone. On an older build, day 4 was once closed by iOS while it opened. It has opened every time since that was changed.
+
+**Still open: pauses in the simulator.** The picture sometimes stops for a while during a walk, then carries on. On the newest build the longest was about half a minute, on day 6. The likely causes are iOS preparing to draw something new and the overloaded test computer, but that is not proved. The camera now looks round behind the loading screen to prepare more in advance, which helped on some days and did not end it. On your phone, look for any stop longer than a blink and note where it was.
 
 ## 1. Your brief, line by line
 
@@ -61,7 +73,7 @@ A slow frame took more than 0.036 seconds. These are simulator figures, on a sha
 | 15 | Realistic, homely, cute music, matching icon | Part | The films. Music in `Core/Tunes.swift`, tested for clean loops | Taste is yours to judge. It is a small game for a phone, not a studio's |
 | 16 | Six dads, six babies, mix and match | Pass | The family screen, on film | |
 | 17 | Three or four buttons | Pass | Street screen: walk, care, map, look round | |
-| 18 | Native, iPhone only, offline, under 700 MB, no crashes | Part | 344 MB at most over every day played on the last two builds. One crash, answered at the top of this page | Measured in a simulator. A real iPhone has not been tried |
+| 18 | Native, iPhone only, offline, under 700 MB, no crashes | Part | 344 MB at most over every day played on the last three builds. One crash, answered at the top of this page | Measured in a simulator. A real iPhone has not been tried |
 | 19 | Everything ours, CC0 or open. No brands. Disclaimer | Pass | [ASSET_LICENSING.md](ASSET_LICENSING.md). `check.py` reads the words and data for about 100 names. In the Credits | |
 | 20 | App Store pack | Pass | [APP_STORE.md](APP_STORE.md), [PRIVACY.md](PRIVACY.md), [TESTFLIGHT.md](TESTFLIGHT.md), `docs/store` | |
 | 21 | Clean parts, tests, documents, audit | Pass | [ARCHITECTURE.md](ARCHITECTURE.md). `check.py` fails the build if the parts mix | |
@@ -79,7 +91,7 @@ Checked against the [App Review Guidelines](https://developer.apple.com/app-stor
 | 1.4.1 | No unsafe health advice | Pass | Credits say it is not advice and send parents to a health visitor or the NHS |
 | 1.5 | A way to reach the developer | Pass | Support address in the listing. The GitHub issues page is public |
 | 1.6, 5.1 | Privacy | Pass | No network code, no permissions, nothing collected. Policy linked and also shown in the app |
-| 2.1 | Complete, no crashes, tested **on a device** | **Yours** | All six days and two side missions finish, in the simulator. One start in eight was closed by iOS on the newest build: see the top of this page. Apple's wording is "tested on-device", so play it on your iPhone first |
+| 2.1 | Complete, no crashes, tested **on a device** | **Yours** | All six days and two side missions finish, in the simulator. One start in eight was closed by iOS on the build before the newest: see the top of this page. Apple's wording is "tested on-device", so play it on your iPhone first |
 | 2.3.1 | No hidden features | Pass | The test player exists only in the simulator build. It is not in the iPhone build |
 | 2.3.3 | Screenshots show the game in use | Pass | `docs/store`: seven pictures from the game itself, enlarged by a tenth to the size Apple asks for |
 | 2.3.6 | Honest age rating | Pass | Answers ready in APP_STORE.md |

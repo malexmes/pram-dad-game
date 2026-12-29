@@ -22,7 +22,8 @@ Times are GMT. "Look test" means a picture of the models, made on a computer. "I
 | 04:00 | The arrows had been leading Dad and the pram along the middle of the road. They now keep to the pavement and cross only where they must. No stop is in the road | Found and fixed |
 | 04:47 | All six days and the side missions played to the end on one build. 338 MB at most. No crash | In the app |
 | 04:48 | The view had paused the first time a dog, a walker or a new kind of tree appeared. The camera now looks all round once behind the loading screen. Rain is lighter, and the birthday day is always dry | Found and changed |
-| 05:50 | All but one of the runs passed on the newest build, and two side missions passed on an iPad. One start was closed by iOS because Apple's sound service hung on an overloaded test computer. The sound now starts later and on its own | Found and changed, being tested |
+| 05:50 | All but one of the runs passed on the newest build, and two side missions passed on an iPad. One start was closed by iOS because Apple's sound service hung on an overloaded test computer. The sound now starts later and on its own | Found and changed |
+| 07:05 | The build with the new sound start opened five times out of five, and all five runs were played to the end. No crash | In the app |
 
 ## Pictures from the app, 29 December 2026
 
