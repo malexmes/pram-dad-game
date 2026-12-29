@@ -104,7 +104,7 @@ public enum Story {
                     done: "Two million years of history. Slept through all of it. So did he, for a minute.", km: 2.3)
             ], start: 675, bath: 1050,
             decay: [.food: 0.24, .happiness: 0.14, .comfort: 0.17, .rest: 0.16, .cleanliness: 0.18, .warmth: 0.06, .fun: 0.24],
-            weather: [.sun, .wind, .rain], outfit: "Whatever was on the radiator.",
+            weather: [.sun, .wind, .cloud], outfit: "Whatever was on the radiator.",
             finale: "Nearly a year. He cried a bit. She offered him a rusk she had already eaten.", slots: 7),
         Episode(
             id: 5, title: "Shoes", age: "12 to 18 months", months: 16,

@@ -9,7 +9,7 @@ enum Light {
         let day = UIColor(red: 1, green: 0.95, blue: 0.86, alpha: 1)
         let flat = UIColor(red: 0.94, green: 0.96, blue: 1, alpha: 1)
         switch w {
-        case .rain: return Mood(sky: "sky-rain.jpg", sun: 320, warm: flat, fill: 1.25, fog: 0xa9b1b6, soft: 0.22)
+        case .rain: return Mood(sky: "sky-rain.jpg", sun: 520, warm: flat, fill: 1.6, fog: 0xb4bcc1, soft: 0.22)
         case .cloud: return Mood(sky: "sky-morning.jpg", sun: 700, warm: day, fill: 1.2, fog: 0xcfd2d3, soft: 0.4)
         default:
             return late

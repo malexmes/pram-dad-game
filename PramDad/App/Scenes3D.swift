@@ -43,8 +43,8 @@ struct Set3D: UIViewRepresentable {  // a small set with Dad in it
     func updateUIView(_ v: SCNView, context: Context) { context.coordinator.s?.cue(cue) }
     static func dismantleUIView(_ v: SCNView, coordinator c: Keep) {
         c.s?.stop()
-        v.scene = nil
         c.s = nil
+        v.letGoLater()
     }
 }
 
@@ -66,5 +66,13 @@ struct City3D: UIViewRepresentable {
             world.view = v
         }
     }
-    static func dismantleUIView(_ v: SCNView, coordinator: ()) { v.scene = nil }
+    static func dismantleUIView(_ v: SCNView, coordinator: ()) { v.letGoLater() }
+}
+
+extension SCNView {
+    /// Keeps the last picture until the next screen is up, so that there is no blank moment between the two.
+    fileprivate func letGoLater() {
+        rendersContinuously = false
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { self.scene = nil }
+    }
 }

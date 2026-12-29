@@ -62,6 +62,9 @@ final class StreetSet {
         for (i, s) in sights.enumerated() { s.node.simdPosition.y = 0.12 + abs(sinf(frame * 0.05 + Float(i))) * 0.03 }
     }
 
+    /// Things fade when they have been seen. This shows them very slightly faded, so that iOS has that ready as well.
+    func ghost(_ on: Bool) { sights.forEach { $0.node.opacity = on ? 0.98 : 1 } }
+
     /// Takes away a sight that has been seen, and says what kind it was.
     func spotted(_ at: Spot) -> Int? {
         guard let i = sights.firstIndex(where: { $0.at.far(at) < 3.4 }) else { return nil }

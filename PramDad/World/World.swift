@@ -37,6 +37,7 @@ final class World: NSObject {
 
     private let rig = SCNNode(), sun = SCNNode(), city: City, crowd: Crowd, traffic: Traffic, props: StreetSet, rain: Rain
     private let episode: Int
+    private var glances = 0  // looks left to take before the street is shown
     private var link: CADisplayLink?, clock: CFTimeInterval = 0, frame = 0
     private(set) var frames = 0, slowFrames = 0
 
@@ -82,7 +83,7 @@ final class World: NSObject {
     /// Goes to a place and builds what is round it. `goal` is nil when the player is free to wander.
     func go(to start: Spot, goal: Spot?, face: Spot? = nil) {
         (at, trail, ready, arrived, visited, troubled) = (start, nil, false, false, false, false)
-        (metres, seconds, speed) = (0, 0, 0)
+        (metres, seconds, speed, glances) = (0, 0, 0, 0)
         props.clear()
         crowd.clear()
         traffic.clear()
@@ -101,6 +102,28 @@ final class World: NSObject {
         }
         crowd.fill(22, round: at)
         city.stream(at)
+        settle()
+        glances = World.looks
+    }
+
+    // MARK: looking round first
+
+    private static let looks = 48  // four ways, twice, six frames each
+
+    /// Behind the loading screen the camera looks all round once. iOS gets everything ready to draw then, and not in the middle of a walk.
+    private func glance() {
+        let done = World.looks - glances
+        if done % 6 == 0 {
+            let turn = Float(done / 6) * .pi / 2
+            props.ghost(done >= World.looks / 2)
+            pram.open = done >= World.looks / 2
+            chase.node.simdPosition = spot + [sinf(turn) * 4, 2.2, cosf(turn) * 4]
+            chase.node.simdEulerAngles = [0, turn, 0]
+        }
+        glances -= 1
+        guard glances == 0 else { return }
+        props.ghost(false)
+        pram.open = chase.close
         settle()
         ready = true
         onEvent?(.ready)
@@ -179,20 +202,22 @@ final class World: NSObject {
         baby.tick(dt)
         pram.tick(dt, speed: speed)
         props.tick(dt)
-        if ready {
-            if !paused {
+        if ready || glances > 0 {
+            if ready && !paused {
                 seconds += Double(dt)
                 events(dt)
             }
             personWait -= dt
-            if crowd.tick(dt, me: at, heading: heading, speed: speed, eye: chase.node.simdPosition) && personWait < 0 && !paused {
+            if crowd.tick(dt, me: at, heading: heading, speed: speed, eye: chase.node.simdPosition) && personWait < 0 && ready
+                && !paused
+            {
                 personWait = 5
                 dad.startled = 0.5
                 onEvent?(.person)
             }
             traffic.tick(dt, me: at, eye: chase.node.simdPosition)
         }
-        chase.follow(spot, heading, moving: speed > 0.4, walls: city.walls, dt)
+        if glances > 0 { glance() } else { chase.follow(spot, heading, moving: speed > 0.4, walls: city.walls, dt) }
         if frame % 20 == 0 { city.stream(at) }
         if frame % 6 == 0 { props.point(hint && ready ? trail?.ahead(at, points: props.ahead, every: 3.4) ?? [] : []) }
         sun.simdPosition = [Float(at.x) + 52, 88, Float(at.z) + 56]
