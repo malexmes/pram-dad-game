@@ -152,7 +152,7 @@ extension Director {
     }
     /// The button on her card: into the pram, or out for a walk.
     func swap() {
-        guard let w = world, let d = day else { return }
+        guard let w = world, day != nil else { return }
         tap()
         riding = w.onFeet
         w.walks(!riding)
