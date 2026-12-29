@@ -17,3 +17,6 @@ Times are GMT. "Look test" means a picture of the models, made on a computer. "I
 | 03:15 | The test player got stuck on days 3 and 1. The cause: 12 of the 58 starts and finishes stood inside a building, in water or on the railway, because of how the map draws outlines. All were moved to open ground. A new test now walks all 29 streets on every build, and another checks that each start and finish is outdoors | Found and fixed |
 | 03:20 | A quiet boundary at the edge of the map, so nobody can stroll off the end of London | Written |
 | 03:25 | Passers-by were strolling across the lake in St James's Park. Now they keep to dry land. 4.2 km of pond edge that the open map had left without a bank was given one. The new test also checks that no step of any route leaves solid ground | Found and fixed |
+| 03:50 | Dad's remarks now match what he passes, and do not repeat. The close-up camera looks for a clear view first, after it ended up inside a wall in Trafalgar Square and by London Bridge | Found and fixed |
+| 03:57 | Day 1 played to the end. Gold Dad, 252 MB at most | In the app |
+| 04:00 | The arrows had been leading Dad and the pram along the middle of the road. They now keep to the pavement and cross only where they must. No stop is in the road | Found and fixed |
