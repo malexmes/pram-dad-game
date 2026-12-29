@@ -18,6 +18,7 @@ App     screens, sound, saves, and the Director, which joins it all up
 | `Day` | One day out: clock, distance, moods, what each action does |
 | `Episodes` | The six days and the side missions |
 | `Railway` | Stations, simulated times, the way home |
+| `Rush` | All at Once: four things that overlap, and everything said in it |
 | `Spanners` | What goes wrong, and the ways out |
 | `Nav` | Walls to slide along, and the trail round them |
 | `Score` | Medals, badges, looks, settings and safe saving |
@@ -38,7 +39,7 @@ App     screens, sound, saves, and the Director, which joins it all up
 
 ## App: what you touch
 
-`Director` runs the day and is the only thing that changes it. Each screen has a small file. `Play` and `MiniGame` are the nine little games. `Sound` makes every note in code. `Bot` plays the game by itself in the simulator and is not in the version for phones.
+`Director` runs the day and is the only thing that changes it. Each screen has a small file. `Play` and `MiniGame` are the twelve little games. `DirectorRush`, `PlayRush` and `RushScreens` are All at Once. `Sound` makes every note in code. `Bot` plays the game by itself in the simulator and is not in the version for phones.
 
 ## Decisions
 

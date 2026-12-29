@@ -7,14 +7,15 @@ import SwiftUI
         unowned let g: Director
         private let born = Date()
         private var wait = 8, log: FileHandle?, peak = 0.0, beats = 0
-        let only: [Int], fast: Bool, tour: Bool
-        private var stage = "", next = 0
+        let only: [Int], fast: Bool, tour: Bool, rush: Bool
+        private var stage = "", next = 0, later = 0, rushes = 0
         init(_ d: Director) {
             g = d
             func arg(_ k: String) -> String? { d.args.firstIndex(of: k).flatMap { $0 + 1 < d.args.count ? d.args[$0 + 1] : nil } }
             let asked = (arg("-eps") ?? "1").split(separator: ",").compactMap { Int($0) }
             only = asked.filter { $0 <= 6 }
             tour = asked.contains(7)  // the notebook, the settings and two side missions
+            rush = asked.contains(9)  // All at Once, twice
             fast = d.args.contains("-fast")
             let u = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("bot.log")
             FileManager.default.createFile(atPath: u.path, contents: nil)
@@ -38,7 +39,7 @@ import SwiftUI
         }
         private var walking: Bool {
             if case .street = g.screen { return true }
-            return g.screen == .wander && g.errand != nil
+            return g.screen == .wander && (g.errand != nil || g.rush != nil)
         }
         func tick() {
             beats += 1
@@ -61,6 +62,16 @@ import SwiftUI
                     }
                 } else {
                     next = 0
+                }
+                if let r = g.rush, let m = r.phone ?? r.pram {
+                    later += 1
+                    if later > 14 {  // as a person would, after a moment
+                        later = 0
+                        note("RUSH \(m.rawValue) calm \(Int(r.calm)) open \(r.open.count)")
+                        w.stick = .zero
+                        wait = 8
+                        return g.answer(m)
+                    }
                 }
                 if let d = g.day, d.needs[d.worst]! < 34, d.can(cure(d.worst)) == nil {
                     w.stick = .zero
@@ -97,6 +108,11 @@ import SwiftUI
                 case .pause: g.sheet = nil
                 case .job(let n): g.job(n)
                 case .errand(let e): g.play(e)
+                case .moment(let m): g.deal(m, choice: rushes)
+                case .rushed:
+                    note("RUSHED \(g.rush?.title ?? "") \(g.rush?.total ?? 0)")
+                    rushes += 1
+                    if rushes < 2 { g.startRush() } else { g.leave() }
                 }
                 return
             }
@@ -113,6 +129,8 @@ import SwiftUI
                     note("ALL DONE peak \(Int(peak))")
                     if tour {
                         g.go(.notebook)
+                    } else if rush && rushes < 2 {
+                        g.go(.rush)
                     } else {
                         note("FINISHED")
                         stage = "end"
@@ -139,6 +157,7 @@ import SwiftUI
                 note("RESULT \(g.result?.medal.title ?? "") \(g.result?.total ?? 0)")
                 g.screen = .title
             case .notebook: g.go(.settings)
+            case .rush: g.startRush()
             case .settings: g.go(.credits)
             case .credits: g.go(.pick)
             case .pick:
@@ -151,7 +170,7 @@ import SwiftUI
                     stage = "end"
                 }
             case .wander:
-                if g.errand == nil {
+                if g.errand == nil && g.rush == nil {
                     g.leave()
                     g.go(.pick)
                 }

@@ -57,6 +57,9 @@ public enum Game: String, Codable, CaseIterable {
     case grip  // hold on to something: a phone, a hat, an umbrella
     case dash  // run, without spilling anything
     case ask  // find the nerve to ask a stranger. They always say yes
+    case mute  // a work call, a loud street and one button
+    case plates  // four things that all want doing now
+    case basket  // remember what she asked for
 }
 
 public enum Care: String, Codable, CaseIterable, Identifiable {

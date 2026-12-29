@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The eight little games share one clock, one score and one rule: ten seconds or so, and never a dead end.
+/// The little games share one clock, one score and one rule: ten seconds or so, and never a dead end.
 final class Play: ObservableObject {
     struct Thing: Identifiable {
         let id = UUID()
@@ -20,12 +20,20 @@ final class Play: ObservableObject {
         seed = Dice(UInt64.random(in: 1...9_999_999))
     private var last: Date?, spawn = 0.0, tapped = -1
     let length: Double
-    init(_ g: Game, easy: Bool, auto: Bool, finish: @escaping (Double) -> Void) {
+    let rush: Rush?
+    @Published var picked: [Goods] = []
+    @Published var level = [0.10, 0.30, 0.0, 0.20]  // the four plates
+    var good = 0.0, heard = 0.0
+    init(_ g: Game, easy: Bool, auto: Bool, rush: Rush? = nil, finish: @escaping (Double) -> Void) {
         game = g
+        self.rush = rush
         self.easy = easy
         self.auto = auto
         self.finish = finish
-        length = [.bottle: 9, .nappy: 20, .rock: 10, .catching: 11, .photo: 14, .bump: 16, .grip: 8, .dash: 10, .ask: 30][g]!
+        length = [
+            .bottle: 9, .nappy: 20, .rock: 10, .catching: 11, .photo: 14, .bump: 16, .grip: 8, .dash: 10, .ask: 30, .mute: 15,
+            .plates: 16, .basket: 26
+        ][g]!
         order = Array(0..<5).shuffled()
     }
     func tick(_ now: Date) {
@@ -118,6 +126,9 @@ final class Play: ObservableObject {
                 Buzz.tap()
             }
             if score >= 1 { end() }
+        case .mute: call(dt)
+        case .plates: spinPlates(dt)
+        case .basket: if auto, t > Double(picked.count + 1) * 0.9 { pickNext() }
         }
         if t >= length { end() }
     }
@@ -194,6 +205,9 @@ final class Play: ObservableObject {
         case .bump: score / 6
         case .dash: max(0, 1 - Double(wrong) * 0.2)
         case .ask: 1
+        case .mute: heard > 0 ? min(1, good / (heard * 0.85)) : 0
+        case .plates: max(0, 1 - Double(wrong) * 0.13)
+        case .basket: rush?.score(picked) ?? 1
         }
     }
     func end() {
@@ -213,6 +227,10 @@ final class Play: ObservableObject {
         case .grip: "Pull against it. Keep it in the middle."
         case .dash: "Tap left or right. Mind the puddles."
         case .ask: "Hold to find your nerve. They will say yes."
+        case .mute: "Hold to mute the noise. Let go when they ask you."
+        case .plates: "Tap whatever is nearly full. All four. For ever."
+        case .basket:
+            easy ? "She sent it as a message as well. Of course she did." : "Three things and something nice. What were they?"
         }
     }
 }

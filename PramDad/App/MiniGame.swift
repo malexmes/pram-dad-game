@@ -4,7 +4,7 @@ struct MiniGame: View {
     @StateObject private var p: Play
     let title: String, look: Look, older: Bool, carry: Bool
     init(_ t: Trial, look: Look, older: Bool, auto: Bool, done: @escaping (Double) -> Void) {
-        _p = StateObject(wrappedValue: Play(t.game, easy: t.easy, auto: auto, finish: done))
+        _p = StateObject(wrappedValue: Play(t.game, easy: t.easy, auto: auto, rush: t.rush, finish: done))
         title = t.title
         self.look = look
         self.older = older
@@ -111,6 +111,9 @@ struct MiniGame: View {
                     DragGesture(minimumDistance: 0).onEnded { v in
                         p.lane = min(2, max(0, p.lane + (v.location.x < w / 2 ? -1 : 1)))
                     })
+            case .mute: MuteBoard(p: p, look: look, older: older)
+            case .plates: PlatesBoard(p: p)
+            case .basket: BasketBoard(p: p)
             case .ask:
                 ZStack(alignment: .bottom) {
                     Set3D(cue: p.score >= 1 ? 1 : 0) {

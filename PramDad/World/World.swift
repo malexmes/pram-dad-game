@@ -30,6 +30,12 @@ final class World: NSObject {
         }
     }
 
+    /// Set this before `go`, and there is a corner shop at the goal.
+    var shop: Bool {
+        get { props.shop }
+        set { props.shop = newValue }
+    }
+
     // where everybody is
     private(set) var trail: Trail?, at = Spot(0, 0), heading: Float = 0, speed: Float = 0, ready = false
     var metres = 0.0, seconds = 0.0, total = 250.0, troubled = false

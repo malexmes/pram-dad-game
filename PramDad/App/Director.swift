@@ -10,11 +10,11 @@ enum Screen: Equatable {
     case plan(Int)
     case stride(Int)
     case street(Int)
-    case extra, result, notebook, settings, credits, pick, wander
+    case extra, result, notebook, settings, credits, pick, wander, rush
 }
 struct Trial {
     let game: Game, title: String
-    var easy = false, carry = false
+    var easy = false, carry = false, rush: Rush?
     let done: (Double) -> Void
 }
 enum Sheet {
@@ -28,6 +28,8 @@ enum Sheet {
     case errand(Stop)
     case pause
     case job(Int)
+    case moment(Rush.Moment)
+    case rushed
 }
 struct Bubble: Equatable {
     let who: String, text: String, id = UUID()
@@ -67,6 +69,7 @@ final class Director: ObservableObject {
     private var bag: Any?, beat = 0, sinceTalk = 0, after: (() -> Void)?, dice = Dice(UInt64.random(in: 1...UInt64.max))
     private var waiting: Departure?
     @Published private(set) var errand: Stop?
+    @Published var rush: Rush?  // All at Once, while it is being played
     var bot: Bot?
     let args = ProcessInfo.processInfo.arguments
 
@@ -220,7 +223,7 @@ final class Director: ObservableObject {
         w.troubled = d.met
         if resume, let p = d.pending { after = { [weak self] in self?.sheet = .spanner(p) } }
     }
-    private func open() -> World {
+    func open() -> World {
         loading = true
         world?.letGo()
         let w = World(look: me.look, episode: day?.episode ?? min(6, max(1, episode)), stains: day?.stains ?? [])
@@ -289,6 +292,7 @@ final class Director: ObservableObject {
                 spring(s)
             }
         case .arrived:
+            if rush != nil { return rushArrived() }
             if let e = errand, sheet == nil {
                 Buzz.good()
                 sheet = .errand(e)
@@ -327,7 +331,7 @@ final class Director: ObservableObject {
         }
     }
     /// A line that has not been heard lately.
-    private func fresh(_ list: [String]) -> String {
+    func fresh(_ list: [String]) -> String {
         let new = list.filter { !heard.contains($0) }
         let line = dice.pick(new.isEmpty ? list : new)
         heard.append(line)
@@ -387,38 +391,6 @@ final class Director: ObservableObject {
         a?()
     }
 
-    // MARK: looking after everybody
-    func openCare() {
-        flush()
-        tap()
-        sheet = .care
-    }
-    func care(_ c: Care) {
-        let seated = world?.nearBench ?? true
-        tap()
-        let end = { [weak self] (q: Double) in
-            guard let self, var d = self.day else { return }
-            let l = d.care(c, quality: q, seated: seated)
-            self.day = d
-            self.world?.dad.mark(d.stains)
-            self.save()
-            self.over(c.title, l, q > 0.45)
-        }
-        if let g = c.game {
-            sheet = .play(Trial(game: g, title: c == .change && !seated ? "Change, with no table" : c.title, done: end))
-        } else {
-            end(1)
-        }
-    }
-    func order(_ i: Int) {
-        tap()
-        Sound.shared.play(.coffee)
-        guard var d = day else { return }
-        let l = d.coffee(i)
-        day = d
-        save()
-        over(Words.orders[i].name, l, true)
-    }
     func job(_ n: Int) {
         guard let s = day?.story.stops[n] else { return }
         tap()
@@ -456,6 +428,7 @@ final class Director: ObservableObject {
     }
     func leave() {
         errand = nil
+        rush = nil
         flush()
         save()
         close()
@@ -508,6 +481,7 @@ final class Director: ObservableObject {
         beat += 1
         sinceTalk += 1
         left = w.trail.flatMap { $0.left(w.at) } ?? left
+        if rush != nil { return rushTick(w, beat) }
         if sheet == nil, let was = day {
             flush()
             guard let d = day else { return }
@@ -540,13 +514,5 @@ final class Director: ObservableObject {
                             ? Words.wired : (d?.energy ?? 80) < 35 ? Words.tired : p < 0.45 ? Words.anxious : Words.pushing))
             }
         }
-    }
-    func clue(_ n: Need) -> String {
-        [
-            .food: "Chewing a fist. Hers, then mine.", .cleanliness: "There is a smell. It has weight.",
-            .rest: "Rubbing her eyes. Angry with the sky.", .fun: "She has stared at that wall for a while. The wall is losing.",
-            .happiness: "She wants a song and a silly face. My speciality.", .warmth: "Cold nose. Colder look.",
-            .comfort: "Arching like a small bridge. Something is not comfy."
-        ][n]!
     }
 }

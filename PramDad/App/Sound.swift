@@ -4,7 +4,7 @@ import UIKit
 /// All sound is made here, from sums. Nothing is recorded and nothing is borrowed.
 final class Sound {
     static let shared = Sound()
-    enum Cue: String, CaseIterable { case tap, pop, good, poor, coo, cry, rumble, step, shutter, chime, coffee, honk }
+    enum Cue: String, CaseIterable { case tap, pop, good, poor, coo, cry, rumble, step, shutter, chime, coffee, honk, ring, buzz }
     /// Everything to do with the engine happens here, one thing at a time, so that a slow sound service never holds up the game.
     private let desk = DispatchQueue(label: "sound", qos: .userInitiated)
     private lazy var engine = AVAudioEngine()
@@ -176,6 +176,18 @@ final class Sound {
                 wave(0.9) { t in
                     low += (n() - low) * 0.5
                     return (low * 0.5 + s(180 * t) * 0.05) * sin(.pi * t / 0.9) * 0.5
+                })
+        case .ring:  // home: two warm notes, twice
+            return buffer(
+                wave(1.1) { t in
+                    [659.25, 830.6, 659.25, 987.8].enumerated().reduce(0) { a, q in
+                        let u = t - Double(q.offset) * 0.16
+                        return u < 0 ? a : a + (s(q.element * u) + 0.25 * s(q.element * 2 * u)) * exp(-u * 7) * 0.26
+                    }
+                })
+        case .buzz:  // work: a phone against a set of keys
+            return buffer(
+                wave(0.7) { t in (t.truncatingRemainder(dividingBy: 0.36) < 0.24 ? 1 : 0) * (s(145 * t) + 0.5 * s(290 * t)) * 0.2
                 })
         case .honk: return buffer(wave(0.35) { t in (s(311 * t) + s(392 * t) + 0.4 * s(622 * t)) * 0.16 })
         }

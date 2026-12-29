@@ -39,6 +39,8 @@ GitHub itself cannot run an iPhone game. It keeps the code, builds it and tests 
 | 5 | 16 months | Covent Garden, Trafalgar Square, St James's Park |
 | 6 | 23 months | Hampstead, the Heath ponds, the top of the Heath |
 
+**All at Once** is one short walk to a corner shop. Home rings, the baby cries, it rains and work rings, and none of them will take turns.
+
 Eleven side missions are in **Wander London**: one real place, one little game, one stamp.
 
 ## For developers

@@ -26,7 +26,11 @@ struct StreetView: View {
                     Image(systemName: "pause.fill").font(.system(size: 19))
                 }.buttonStyle(Round()).accessibilityLabel("Pause")
                 Spacer(minLength: 0)
-                if let d = g.day {
+                if let r = g.rush {
+                    RushTop(r: r, left: g.left)
+                    Spacer(minLength: 0)
+                    Color.clear.frame(width: 52, height: 1)
+                } else if let d = g.day {
                     VStack(spacing: 5) {
                         HStack(spacing: 6) {
                             Text(d.time).font(.loud(21)).monospacedDigit()
@@ -74,6 +78,7 @@ struct StreetView: View {
                 ).transition(.scale(scale: 0.9).combined(with: .opacity))
             }
             Spacer()
+            if let r = g.rush { RushButtons(r: r) }
             if let d = g.day {
                 HStack(alignment: .bottom) {
                     HStack(spacing: 6) {

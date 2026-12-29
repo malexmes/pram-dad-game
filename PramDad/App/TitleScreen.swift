@@ -27,6 +27,7 @@ struct Title: View {
                     if g.me.today != nil { Button("Carry on") { g.resume() }.buttonStyle(BigButton()) }
                     Button(g.me.home == nil ? "Leave the house" : "Days out") { g.go(g.me.home == nil ? .homes : .episodes) }
                         .buttonStyle(BigButton(fill: g.me.today == nil ? Ink.red : Ink.green))
+                    Button("All at Once") { g.go(.rush) }.buttonStyle(BigButton(fill: Ink.yellow, ink: Ink.ink))
                     HStack(spacing: 12) {
                         Button("Wander London") { g.go(.pick) }.buttonStyle(BigButton(fill: Ink.paper, ink: Ink.ink))
                         Button {

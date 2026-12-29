@@ -5,13 +5,16 @@ final class StreetSet {
     private let root: SCNNode
     private var beacon: SCNNode?, arrows: [SCNNode] = [], sights: [(node: SCNNode, at: Spot, kind: Int)] = [], frame: Float = 0
     private(set) var cart: Spot?
-    private var cartNode: SCNNode?
+    private var cartNode: SCNNode?, stall: SCNNode?
+    var shop = false  // a corner shop at the end of the way
 
     init(_ root: SCNNode) { self.root = root }
 
     func clear() {
         beacon?.removeFromParentNode()
         cartNode?.removeFromParentNode()
+        stall?.removeFromParentNode()
+        stall = nil
         sights.forEach { $0.node.removeFromParentNode() }
         arrows.forEach { $0.removeFromParentNode() }
         (beacon, cartNode, cart, sights, arrows) = (nil, nil, nil, [], [])
@@ -31,6 +34,13 @@ final class StreetSet {
         put(n, p)
         n.simdEulerAngles.y = face
         (cart, cartNode) = (p, n)
+        if shop {
+            let (q, turn) = beside(way, 0.985, 3.6, 1.6, walls)
+            let s = Props.shop()
+            put(s, q)
+            s.simdEulerAngles.y = turn
+            stall = s
+        }
         for (i, q) in [0.14, 0.27, 0.55, 0.68, 0.80, 0.90].enumerated() {
             let (g, turn) = beside(way, q, i % 2 == 0 ? 3.2 : -3.2, 0.6, walls)
             let kind = (i + abs(Int(trail.goal.z))) % 4

@@ -34,6 +34,42 @@ enum Props {
         return r
     }
 
+    /// The corner shop: crates of fruit under a green awning. It has no name either.
+    static func shop() -> SCNNode {
+        let n = SCNNode()
+        let wood = Shape.paint(0xa57a4c, rough: 0.8)
+        n.add(
+            Shape.box([3.0, 2.5, 0.12], 0x3c4a45, [0, 1.25, -0.62], rough: 0.6),
+            Shape.box([1.5, 1.1, 0.04], Shape.paint(0xe9d9a8, rough: 0.3), [0.55, 1.62, -0.54]),
+            Shape.box([0.8, 2.0, 0.05], 0x7c2f28, [-0.95, 1.0, -0.54], rough: 0.5),
+            Shape.ball([0.035, 0.035, 0.035], 0xd8b050, [-0.68, 1.0, -0.49], rough: 0.2))
+        for k in 0..<10 {
+            let strip = Shape.box(
+                [0.31, 0.03, 1.2], Shape.paint(k % 2 == 0 ? 0x2f6b52 : 0xf1e8d6, rough: 0.8),
+                [(Float(k) - 4.5) * 0.31, 2.5, -0.06])
+            strip.simdEulerAngles.x = 0.24
+            n.addChildNode(strip)
+        }
+        for (i, c) in [0xd9722b, 0xb8302a, 0xe0b52f, 0x6f9a3a].enumerated() {
+            let x = Float(i) * 0.46 - 0.05
+            let crate = Shape.box([0.42, 0.2, 0.5], wood, [x, 0.62, 0.05])
+            crate.simdEulerAngles.x = 0.28
+            n.add(crate, Shape.box([0.36, 0.5, 0.3], wood, [x, 0.26, -0.1]))
+            for q in 0..<12 {
+                let at: SIMD3<Float> = [
+                    x - 0.14 + Float(q % 4) * 0.093, 0.77 - Float(q / 4) * 0.045, -0.10 + Float(q / 4) * 0.15
+                ]
+                n.addChildNode(Shape.ball([0.052, 0.05, 0.052], c, at, rough: 0.5))
+            }
+        }
+        let keeper = Walker(17, close: true)
+        keeper.root.simdPosition = [-0.62, 0, 0.12]
+        keeper.person?.play("hello")
+        let r = SCNNode()
+        r.add(n.flattenedClone(), keeper.root)
+        return r
+    }
+
     /// Two chevrons' worth of advice, painted on the pavement.
     static func arrow() -> SCNNode {
         let p = UIBezierPath()

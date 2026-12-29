@@ -79,6 +79,8 @@ struct SheetView: View {
                 Button("Own it and move on") { t.done(q) }.buttonStyle(BigButton(fill: Ink.sand, ink: Ink.ink))
             }
         case .care: CareSheet()
+        case .moment(let m): RushSheet(m: m)
+        case .rushed: RushEnd()
         case .cafe:
             VStack(alignment: .leading, spacing: 11) {
                 Text("The coffee cart").font(.loud(26)).foregroundStyle(Ink.red)

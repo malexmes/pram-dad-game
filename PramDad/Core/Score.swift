@@ -132,6 +132,7 @@ public struct Profile: Codable, Equatable {
     public var badges: Set<Badge> = [], places: Set<String> = [], found: Set<Int> = [], errands: Set<String> = []
     public var days = 0, walked = 0.0, ridden = 0.0, coffees = 0, changes = 0, stepFree = 0
     public var today: Day?
+    public var rush: Int?  // the best at All at Once. Older saves do not have it
     public init() {}
 
     public func open(_ n: Int) -> Bool { n == 1 || (best[n - 1]?.passed ?? false) }

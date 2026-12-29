@@ -23,6 +23,7 @@ struct Root: View {
             case .settings: SettingsView()
             case .credits: Credits()
             case .pick: Pick()
+            case .rush: RushIntro()
             }
             SheetView()
         }.background(Ink.sand.ignoresSafeArea()).foregroundStyle(Ink.ink).dynamicTypeSize(...DynamicTypeSize.xLarge)
