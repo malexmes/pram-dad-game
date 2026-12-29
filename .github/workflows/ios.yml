@@ -1,5 +1,5 @@
 name: iPhone build
-on: { push: { branches: [main], paths-ignore: ["docs/**", "*.md", ".github/workflows/hunt.yml", ".github/workflows/film.yml"] }, workflow_dispatch: { inputs: { days: { description: "Days to play: one Mac for each piece of text. 7 is the side missions on a small iPhone, 8 the same on an iPad, 9 is All at Once", default: '["6 7 5 4","8 1 2 3"]' } } } }
+on: { push: { branches: [main], paths-ignore: ["docs/**", "*.md", ".github/workflows/hunt.yml", ".github/workflows/film.yml", ".github/workflows/play-a.yml", ".github/workflows/play-b.yml"] }, workflow_dispatch: { inputs: { days: { description: "Days to play: one Mac for each piece of text. 7 is the side missions on a small iPhone, 8 the same on an iPad, 9 is All at Once", default: '["6 7 5 4","8 1 2 3"]' } } } }
 permissions: { contents: read }
 concurrency: { group: ios, cancel-in-progress: true }
 jobs:
@@ -52,7 +52,7 @@ jobs:
           xcodebuild -project PramDad.xcodeproj -target PramDad -configuration Debug -sdk iphonesimulator ARCHS=arm64 CODE_SIGNING_ALLOWED=NO SYMROOT=$PWD/out build > build.log 2>&1 || { grep -E "error:" build.log | sort -u | head -80; tail -5 build.log; exit 1; }
   play:
     needs: build
-    if: ${{ !cancelled() && needs.build.outputs.app == 'yes' }}  # the days are played even if All at Once was not finished
+    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && needs.build.outputs.app == 'yes' }}  # on request. After a push, play-a.yml and play-b.yml do this
     strategy: { fail-fast: false, matrix: { days: "${{ fromJSON(github.event.inputs.days || '[\"6 7 5 4\",\"8 1 2 3\"]') }}" } }  # few Macs, several days each: free ones are scarce
     runs-on: ${{ strategy.job-index == 0 && 'macos-26' || 'macos-15' }}  # two kinds of Mac, so that one queue cannot stop everything
     timeout-minutes: 170
