@@ -55,7 +55,7 @@ jobs:
     if: ${{ !cancelled() && needs.build.outputs.app == 'yes' }}  # the days are played even if All at Once was not finished
     strategy: { fail-fast: false, matrix: { days: "${{ fromJSON(github.event.inputs.days || '[\"5 4 3\",\"8 1 2\",\"6 7\"]') }}" } }  # few Macs, several days each: free ones are scarce
     runs-on: ${{ strategy.job-index == 0 && 'macos-26' || 'macos-15' }}  # two kinds of Mac, so that one queue cannot stop everything
-    timeout-minutes: 90
+    timeout-minutes: 110
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: tools }
