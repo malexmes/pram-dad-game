@@ -4,10 +4,12 @@ permissions: { contents: read }
 concurrency: { group: ios, cancel-in-progress: true }
 jobs:
   rules:
-    runs-on: macos-15
+    runs-on: ubuntu-latest
+    container: swift:6.0
     steps: [{ uses: actions/checkout@v4 }, { run: "swift test 2>&1 | tail -40" }]
   app:
-    runs-on: macos-15
+    strategy: { fail-fast: false, matrix: { os: [macos-26, macos-15] } }   # whichever machine is free first gives the answer
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -20,4 +22,4 @@ jobs:
         run: bash tools/play.sh "${{ github.event.inputs.eps || '1' }}"
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: play, path: "shots\nbuild.log", retention-days: 14 }
+        with: { name: "play-${{ matrix.os }}", path: "shots\nbuild.log", retention-days: 14 }
