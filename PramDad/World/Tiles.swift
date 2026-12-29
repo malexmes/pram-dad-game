@@ -82,7 +82,8 @@ struct Stamp {
 
 final class Tile {
     let i: Int, j: Int
-    var node = SCNNode(), segs: [Float] = [], streets: [Street] = [], benches: [SIMD2<Float>] = [], water: [SIMD2<Float>] = [], trees: [Tree] = []
+    var node = SCNNode(), segs: [Float] = [], streets: [Street] = [], benches: [SIMD2<Float>] = [], water: [SIMD2<Float>] = [],
+        trees: [Tree] = []
     init(_ i: Int, _ j: Int) {
         self.i = i
         self.j = j
