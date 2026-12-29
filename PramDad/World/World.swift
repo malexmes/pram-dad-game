@@ -41,6 +41,13 @@ final class World: NSObject {
         }
     }
 
+    /// Straight to his face, or straight back.
+    func cut(close on: Bool) {
+        chase.jump = true
+        close = on
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in self?.chase.jump = false }
+    }
+
     /// Set this before `go`, and there is a corner shop at the goal.
     var shop: Bool {
         get { props.shop }

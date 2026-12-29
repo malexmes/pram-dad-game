@@ -1,4 +1,5 @@
 import SceneKit
+import UIKit
 
 /// Doreen or Ron, with a walking frame, tennis balls and a flag. Whoever it is waits for the pram, races it for a few seconds, wins and
 /// waves. It is a walking race: no running, and only where there is no traffic near. Once in a walk, on Dad's left.
@@ -39,10 +40,39 @@ final class Racer {
             Shape.box([0.42, 0.02, 0.02], silver, [0, 0.45, 0.54], round: 0.008),
             Shape.box([0.17, 0.13, 0.012], 0xffffff, [0, 0.68, 0.535], round: 0.01),
             Shape.box([0.028, 0.09, 0.014], 0xd2362f, [0, 0.68, 0.537], round: 0.004),
-            Shape.rod([0.2, 0.84, 0.52], [0.2, 1.28, 0.50], 0.005, 0xc9ced1),
-            Shape.box([0.006, 0.10, 0.16], 0xf08a24, [0.2, 1.22, 0.42], round: 0.003))
+            Shape.rod([-0.2, 0.84, 0.50], [-0.24, 1.98, 0.40], 0.006, 0xc9ced1), Racer.flag(she ? "84" : "87"))
         root.addChildNode(frame)
         rest()
+    }
+    /// A race flag with an age on it, high enough to be seen over any shoulder.
+    private static func flag(_ age: String) -> SCNNode {
+        let size = CGSize(width: 128, height: 88)
+        let form = UIGraphicsImageRendererFormat()
+        form.scale = 1
+        let picture = UIGraphicsImageRenderer(size: size, format: form).image { c in
+            UIColor(red: 0.95, green: 0.50, blue: 0.10, alpha: 1).setFill()
+            c.fill(CGRect(origin: .zero, size: size))
+            let ink: [NSAttributedString.Key: Any] = [
+                .font: UIFont.systemFont(ofSize: 66, weight: .black), .foregroundColor: UIColor.white
+            ]
+            let wide = (age as NSString).size(withAttributes: ink)
+            (age as NSString).draw(
+                at: CGPoint(x: (size.width - wide.width) / 2, y: (size.height - wide.height) / 2), withAttributes: ink)
+        }
+        let cloth = SCNMaterial()
+        cloth.lightingModel = .physicallyBased
+        cloth.diffuse.contents = picture
+        cloth.roughness.contents = 0.9
+        cloth.isDoubleSided = false
+        let n = SCNNode()
+        for turn in [Float(0), .pi] {  // the same on both sides, and the right way round
+            let side = SCNNode(geometry: SCNPlane(width: 0.36, height: 0.25))
+            side.geometry?.materials = [cloth]
+            side.simdPosition = [-0.42, 1.84, 0.40 + (turn == 0 ? 0.002 : -0.002)]
+            side.simdEulerAngles.y = turn
+            n.addChildNode(side)
+        }
+        return n
     }
     func rest() {
         (act, wait, clock, run, turn, stuck, cheeky) = (.waiting, Racer.soon ?? Float.random(in: 20...36), 0, 0, 0, 0, false)
@@ -69,7 +99,7 @@ final class Racer {
             return nil
         }
         clock += dt
-        showing = act == .racing || act == .won && clock < 3.5
+        showing = act == .racing || act == .ready && clock < 6 || act == .won && clock < 3.5
         let f = SIMD2(sinf(way), cosf(way))
         let left = SIMD2(cosf(way), -sinf(way))
         let lead = simd_dot(at - dad, f)
@@ -111,7 +141,8 @@ final class Racer {
             }
         case .waiting, .done: break
         }
-        turn += ((act == .won ? -.pi * 0.8 : 0) - turn) * min(1, dt * 5)
+        // round to look at Dad before the race and after it
+        turn += ((act == .won || act == .ready && lead > 3.4 ? -.pi * 0.8 : 0) - turn) * min(1, dt * 5)
         if pace > 0 {
             let side = simd_dot(at - dad, left)
             let was = at

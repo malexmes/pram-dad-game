@@ -79,12 +79,12 @@ extension Director {
         guard sheet == nil, rush == nil, let w = world, !w.paused else { return }
         w.stick = .zero
         w.paused = true
-        w.close = true
+        w.cut(close: true)
         laugh()
         say("Dad", fresh(Words.lost), hold: 3)
         DispatchQueue.main.asyncAfter(deadline: .now() + 3.6) { [weak self, weak w] in
             guard let self, let w, self.world === w, self.sheet == nil else { return }
-            w.close = false
+            w.cut(close: false)
             w.paused = false
         }
     }
