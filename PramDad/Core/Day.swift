@@ -4,6 +4,8 @@ public enum Phase: Codable, Equatable {
     case bag, trainOut, hop(Int), stride(Int), street(Int), job(Int), extra, trainHome, done
 }
 
+public struct Departure: Codable, Equatable { public let wait: Int, late: Int, carriages: Int, roomy: Bool }
+
 public struct Tally: Codable, Equatable {
     public var feeds = 0, changes = 0, naps = 0, coffees = 0, sights = 0, stops = 0, kindness = 0, stepFree = 0, spanners = 0, bumps = 0, calm = true
     public var qualities: [Double] = []
@@ -31,6 +33,7 @@ public struct Day: Codable, Equatable {
     public var pending: Spanner?
     public var last = ""                           // the last thing that happened, for the caption
     public var x: Double?, z: Double?              // where Dad stands in the street
+    public var met = false                         // the trouble in this street has already happened
     public var help: Double                        // kindness from Gran after a hard day
 
     public init(episode: Int, home: String, seed: UInt64, gentle: Bool = false, help: Double = 0) {
@@ -82,11 +85,17 @@ public struct Day: Codable, Equatable {
     public mutating func use(_ i: Item) { if bag[i, default: 0] > 0 { bag[i]! -= 1 } }
 
     /// Home to the station on foot, then the train. The minutes are simulated.
-    public mutating func train(home back: Bool) -> Int {
-        let wait = 4 + Int(dice.next() % 9), ride = Railway.ride(from: home, to: story.arrival)
-        walk(0.8); pass(Double(wait + ride)); ridden += Double(ride) * 0.8
+    public mutating func train(home back: Bool, on choice: Departure? = nil) -> Int {
+        let wait = choice?.wait ?? (4 + Int(dice.next() % 9)), ride = Railway.ride(from: home, to: story.arrival)
+        walk(0.8); pass(Double(wait + ride)); ridden += Double(ride) * 0.8; if let c = choice { add(c.roomy ? [.comfort: 6, .rest: 8] : [.comfort: -10, .fun: 6]) }
         if back { phase = .trainHome } else { pending = dice.chance(0.65) ? draw(.train) : nil; phase = .hop(0) }
         return wait + ride
+    }
+
+    /// The departure board. The trains are simulated and the board says so.
+    public func departures() -> [Departure] {
+        var d = dice; let first = 3 + Int(d.next() % 4), late = d.chance(0.3) ? 3 + Int(d.next() % 5) : 0
+        return [Departure(wait: first + late, late: late, carriages: 8, roomy: false), Departure(wait: first + late + 7 + Int(d.next() % 3), late: 0, carriages: 12, roomy: true)]
     }
 
     // MARK: walking
@@ -103,10 +112,10 @@ public struct Day: Codable, Equatable {
         let km = story.stops[n].km, straight = km * 0.62
         func w(_ way: Way, _ k: Double, _ slow: Double, _ steps: Int, _ sf: String, _ note: String) -> Route { Route(way: way, walked: km * k, ridden: 0, minutes: Int((km * k * Day.pace * slow * weather.pace).rounded()), steps: steps, stepFree: sf, note: note) }
         return [
-            w(.fastest, 0.82, 0.96, max(stepsOnLine, 14), "no", "Shortest. Ends in steps."),
-            w(.stepFree, 1.0, 1.0, 0, "yes", "Every kerb dropped. Slightly longer."),
-            w(.smooth, 1.12, 1.0, 0, "unknown", "Quiet streets, few cobbles. Good for sleep."),
-            w(.facilities, 1.06, 1.02, 0, "unknown", "Passes a changing table and a bench."),
+            w(.fastest, 0.82, 0.96, max(stepsOnLine, 14), stepsOnLine > 0 ? "no" : "unknown", stepsOnLine > 0 ? "\(stepsOnLine) steps on our map along this line." : "Shortest. No steps mapped. Dad is suspicious."),
+            w(.stepFree, 1.0, 1.0, 0, "yes", "Keeps off every step on our map. Slightly longer."),
+            w(.smooth, 1.12, 1.0, 0, "unknown", "Dad thinks it is quieter. Good for sleep."),
+            w(.facilities, 1.06, 1.02, 0, "unknown", "Goes by a changing table, if it is open."),
             Route(way: .bus, walked: 0.3, ridden: straight, minutes: Int(8 + straight * 9), steps: 0, stepFree: "yes", note: "Room for two buggies. There are three buggies."),
             Route(way: .tube, walked: 0.4, ridden: straight, minutes: Int(9 + straight * 4), steps: liftKnown ? 0 : 38, stepFree: liftKnown ? "yes" : "unknown", note: liftKnown ? "Lift mapped at the station." : "No lift on our map. Could be stairs."),
         ]
@@ -125,7 +134,7 @@ public struct Day: Codable, Equatable {
         if r.steps > 0 && r.stepFree != "yes" { pending = Trouble.steps } else if r.way.walks && dice.chance(0.45) { pending = draw(.walk) } else { pending = nil }
         phase = .stride(n)
     }
-    public mutating func reachStreet(_ n: Int) { phase = .street(n); x = nil; z = nil }
+    public mutating func reachStreet(_ n: Int) { phase = .street(n); x = nil; z = nil; met = false }
 
     // MARK: spanners in the works
 
@@ -136,7 +145,7 @@ public struct Day: Codable, Equatable {
     }
     /// Called part of the way along each street. One street in three has the big one.
     public mutating func streetTrouble(_ n: Int, table: Int) -> Spanner? {
-        if n == pooStreet && !pooDone { pooDone = true; asleep = false; return Trouble.poo(table: table, episode: episode) }
+        met = true; if n == pooStreet && !pooDone { pooDone = true; asleep = false; return Trouble.poo(table: table, episode: episode) }
         return draw(.street)
     }
     public mutating func hit(_ s: Spanner) { pending = s; asleep = false; add(s.hurt.mapValues { -$0 }, times: gentle ? 0.6 : 1); tally.spanners += 1 }

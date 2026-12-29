@@ -121,7 +121,7 @@ public enum Trouble {
             Choice("own", "Style it out", min: 1, [.fun: 8], mood: -3, good: "The baby has never laughed like this. Worth it."),
         ]),
         Spanner(id: "smell", title: "Was that us?", text: "The carriage has gone quiet. Somebody opens a window that does not open.", hint: "A smell. An old enemy.", hurt: [.cleanliness: 24], place: .train, from: 2, to: 6, choices: [
-            Choice("loo", "The train toilet. God help you", game: .nappy, min: 6, [.cleanliness: 34], mood: 2, needs: .nappies, good: "In a moving cupboard, one-handed. They should give medals. They do.", bad: "The door opened. You waved."),
+            Choice("loo", "The train toilet. Be brave", game: .nappy, min: 6, [.cleanliness: 34], mood: 2, needs: .nappies, good: "In a moving cupboard, one-handed. They should give medals. They do.", bad: "The door opened. You waved."),
             Choice("look", "Look at the man opposite", min: 2, [.cleanliness: 6], mood: 3, good: "He nodded. It was him as well."),
         ]),
     ]

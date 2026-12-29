@@ -34,6 +34,18 @@ public enum Railway {
     ]
 }
 
+/// How each day gets from its last stop back to the Thameslink line. The lines and stations are facts; the minutes are not promised.
+public struct WayBack { public let line: String, from: String, to: String, note: String
+    public static func of(_ episode: Int) -> WayBack { [
+        WayBack(line: "District or Circle line", from: "St James's Park", to: "Blackfriars", note: "Four stops. The baby will wake at three."),
+        WayBack(line: "Elizabeth line", from: "Tottenham Court Road", to: "Farringdon", note: "One stop, step-free and very purple."),
+        WayBack(line: "On foot", from: "Borough Market", to: "London Bridge", note: "Round the corner. The train home goes from here."),
+        WayBack(line: "On foot", from: "Lincoln's Inn Fields", to: "City Thameslink", note: "Downhill, for once."),
+        WayBack(line: "On foot", from: "Potters Fields", to: "London Bridge", note: "Along the river. Hold hands."),
+        WayBack(line: "Elizabeth line", from: "Paddington", to: "Farringdon", note: "Across the park, then step-free under all of it."),
+    ][max(0, min(5, episode - 1))] }
+}
+
 /// The ways to get from one place to the next. Four on foot, and public transport.
 public enum Way: String, Codable, CaseIterable, Identifiable {
     case fastest, stepFree, smooth, facilities, bus, tube

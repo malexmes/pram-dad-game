@@ -17,7 +17,7 @@ public enum Words {
         ["Waah.", "(stares through your soul)", "Hic."], ["Oooh.", "Aah-GOO.", "(gasps at a drain)"], ["Bababa.", "Pfffft.", "(chews the strap)"],
         ["Dada!", "Uh-oh.", "(claps, for no reason)"], ["Dog! (It was a bin.)", "More!", "Shoe."], ["No.", "Mine.", "Why?"],
     ]
-    public static let cafes = ["Flat Out", "The Daily Grind", "Bean Awake", "Mug Shot", "Has Beans", "Thanks a Latte", "Espresso Yourself", "Grounds for Divorce"]
+    public static let cafes = ["Flat Out", "The Daily Grind", "Bean Awake", "Mug Shot", "Has Beans", "Thanks a Latte", "Espresso Yourself", "Common Grounds"]
     public static let orders: [(name: String, line: String, minutes: Int, energy: Double)] = [
         ("Flat white", "The usual. The barista has started making it when she sees the pram.", 6, 38),
         ("Double espresso", "Ninety seconds. No conversation. Pure function.", 3, 30),
