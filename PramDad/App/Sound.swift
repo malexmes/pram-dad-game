@@ -40,7 +40,9 @@ final class Sound {
         DispatchQueue.global(qos: .utility).async {
             var c: [Cue: AVAudioPCMBuffer] = [:]
             for q in Cue.allCases { c[q] = self.make(q) }
-            let t: [String: AVAudioPCMBuffer] = ["street": self.tune(false), "lullaby": self.tune(true)].compactMapValues { $0 }
+            let t: [String: AVAudioPCMBuffer] = [
+                "street": self.buffer(Tunes.walk(rate: self.rate)), "lullaby": self.buffer(Tunes.lullaby(rate: self.rate))
+            ].compactMapValues { $0 }
             DispatchQueue.main.async {
                 self.clips = c
                 self.tunes = t
@@ -168,56 +170,9 @@ final class Sound {
         case .honk: return buffer(wave(0.35) { t in (s(311 * t) + s(392 * t) + 0.4 * s(622 * t)) * 0.16 })
         }
     }
-    /// Two short original tunes on a plucked string: one for walking, one for falling asleep.
-    private func tune(_ slow: Bool) -> AVAudioPCMBuffer? {
-        let beat = slow ? 0.62 : 0.34
-        let melody: [Int?] =
-            slow
-            ? [
-                67, nil, 64, nil, 65, nil, 62, nil, 64, nil, 60, nil, 62, nil, nil, nil, 67, nil, 69, nil, 65, nil, 62, nil, 64,
-                62, 60, nil, 60, nil, nil, nil
-            ]
-            : [
-                72, nil, 76, 74, 72, nil, 67, nil, 69, nil, 72, 71, 69, nil, 64, nil, 65, nil, 69, 67, 65, 64, 62, nil, 67, nil,
-                71, nil, 74, nil, nil, nil, 72, 72, 76, nil, 79, nil, 76, nil, 77, nil, 76, 74, 72, nil, 69, nil, 67, nil, 72,
-                nil, 76, 74, 71, nil, 72, nil, nil, 67, 72, nil, nil, nil
-            ]
-        let bass = slow ? [48, 53, 55, 48] : [48, 45, 41, 43, 48, 41, 43, 48]
-        let total = Int(Double(melody.count) * beat * rate)
-        var o = [Float](repeating: 0, count: total)
-        var d = Dice(3)
-        func pluck(_ m: Int, _ at: Double, _ v: Float, _ len: Double, _ soft: Float) {
-            let f = 440 * pow(2, Double(m - 69) / 12)
-            let p = max(2, Int(rate / f))
-            var r = (0..<p).map { _ in Float(d.unit() * 2 - 1) }
-            for k in 1..<p { r[k] = r[k] * (1 - soft) + r[k - 1] * soft }
-            let s0 = Int(at * rate)
-            let n = Int(len * rate)
-            for i in 0..<n {
-                let j = i % p
-                let y = r[j]
-                r[j] = (r[j] + r[(j + 1) % p]) * 0.4985
-                o[(s0 + i) % total] += y * v * min(1, Float(n - i) / 900)
-            }
-        }
-        for (i, m) in melody.enumerated() {
-            if let m { pluck(m, Double(i) * beat, slow ? 0.30 : 0.34, slow ? 1.9 : 0.9, slow ? 0.75 : 0.5) }
-        }
-        let span = Double(melody.count) / Double(bass.count)
-        for (i, b) in bass.enumerated() {
-            let t = Double(i) * span * beat
-            if slow {
-                for (k, q) in [0, 7, 12, 16, 12, 7].enumerated() { pluck(b + q, t + Double(k) * beat * 1.33, 0.20, 1.7, 0.8) }
-            } else {
-                for k in 0..<Int(span / 2) {
-                    pluck(b + (k % 2 == 0 ? 0 : 7), t + Double(k) * 2 * beat, 0.42, 0.6, 0.85)
-                    for q in [12, 16, 19] { pluck(b + q, t + Double(k) * 2 * beat + beat, 0.10, 0.25, 0.6) }
-                }
-            }
-        }
-        return buffer(o)
-    }
 }
+
+/// Small taps you can feel.
 enum Buzz {
     static var on = true
     static func tap() { if on { UIImpactFeedbackGenerator(style: .light).impactOccurred() } }

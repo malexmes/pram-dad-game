@@ -1,0 +1,50 @@
+# The rules, the street and the screens are three separate parts
+
+None of the earlier Phone Snatcher game's code is in here. That was a web game. This was written again in Swift. Only map data and 3D models made for it were converted, by the scripts in `tools`.
+
+```
+Core    the rules     no drawing at all, tested on Linux in 13 seconds
+  ^
+World   the 3D street  SceneKit. Knows the rules' types, no screens
+  ^
+App     screens, sound, saves, and the Director, which joins it all up
+```
+
+## Core: what can happen
+
+| File | Job |
+|---|---|
+| `Basics` | Needs, bag, weather, and dice that can be repeated |
+| `Day` | One day out: clock, distance, moods, what each action does |
+| `Episodes` | The six days and the side missions |
+| `Railway` | Stations, simulated times, the way home |
+| `Spanners` | What goes wrong, and the ways out |
+| `Nav` | Walls to slide along, and the trail round them |
+| `Score` | Medals, badges, looks, settings and safe saving |
+| `Words` | Everything Dad and the baby say |
+
+## World: what you see
+
+| File | Job |
+|---|---|
+| `World` | Keeps the parts in step, sixty times a second |
+| `City`, `Tiles` | Loads the map in 256 m squares round you, and lets go of the rest |
+| `Crowd`, `Walker`, `Traffic`, `Vehicles` | Everybody else |
+| `Person`, `Body` | Skinned people with 28 bones |
+| `Family`, `DadFigure`, `BabyFigure`, `PramFigure` | The stars |
+| `ChaseCamera`, `Light`, `Rain`, `Surface`, `Trees` | How it looks |
+| `StreetSet`, `Props`, `Shapes` | The coffee cart, arrows and things to spot |
+| `Stage`, `SetPiece` | Small sets: cover, home, platform, train, steps, asking |
+
+## App: what you touch
+
+`Director` runs the day and is the only thing that changes it. Each screen has a small file. `Play` and `MiniGame` are the nine little games. `Sound` makes every note in code. `Bot` plays the game by itself in the simulator and is not in the version for phones.
+
+## Decisions
+
+| Choice | Why | Risk |
+|---|---|---|
+| SceneKit | On every iPhone, small, native | Apple now points new games to RealityKit. SceneKit still works and is still supported. `World` is the only part that would change |
+| Squares of map, 25 at a time | London is large and a phone is not | A quick turn can show a square arriving. Fog hides it |
+| Save after every action, with a spare copy | A phone call must not lose a day | None known |
+| Sound made in code | Nothing to license | It is simple music |

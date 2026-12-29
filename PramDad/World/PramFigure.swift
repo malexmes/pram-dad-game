@@ -24,7 +24,7 @@ final class PramFigure {
         root.addChildNode(flip)
         flip.addChildNode(body)
         for p in PramFigure.read(cot ? "cot" : episode == 6 ? "buggy" : ahead ? "ahead" : "seat") {
-            let g = p.geometry.copy() as! SCNGeometry
+            guard let g = p.geometry.copy() as? SCNGeometry else { continue }
             let m = SCNMaterial()
             let c = p.dye == 1 ? cloth : p.dye == 2 ? rug : p.colour
             m.lightingModel = .physicallyBased

@@ -1,0 +1,34 @@
+# Rules for anybody, or anything, that works on this game
+
+These are the owner's permanent requirements. `tools/check.py` enforces what a script can. The rest is on you.
+
+## The game
+1. Native Swift. SwiftUI and SceneKit only. No web view, no outside packages, no internet.
+2. iPhone first, portrait. At most four controls on screen at any time.
+3. It must never crash. No force tries, no forced casts, no deliberate stops. Under 700 MB of memory on a phone.
+4. Short days, a little friction, and no way to fail for ever.
+5. Warm, funny and kind. It never pokes fun at parents, babies, faith, bodies or backgrounds. Strangers always help when they are asked.
+6. Dads and babies come from six families. Pictures choose, not labels. Baby matches Dad unless the player says otherwise.
+7. No parenting advice that goes against the NHS, even as a joke.
+
+## The law
+8. Every part is original, CC0, open data or open source, and is listed in `docs/ASSET_LICENSING.md` before it is used.
+9. No brand, logo, livery, line name, operator or shop. No likeness of a real person. **If in doubt, leave it out.**
+10. No claim of a link with any London body. The disclaimer stays in the app.
+11. Never say that no permission is needed unless the licence has been read.
+12. Never invent a real timetable or a real facility. What the map does not say is "unknown".
+
+## The code
+13. `Core` holds the rules and imports no drawing code. `World` holds the 3D street and knows no screens. `App` holds screens and sound.
+14. One file, one job. None over 560 lines.
+15. Every change passes `swift test` and `python3 tools/check.py`. Then the iPhone build plays all six days by itself.
+16. Say only what is true: written, built, tested in the simulator, tested on a phone, on TestFlight, submitted, approved. Measure, do not guess.
+
+## Safety
+17. Never commit private keys, passwords, API keys or signing credentials.
+18. Never destroy the original repository.
+19. Do not submit to Apple without the owner's explicit approval.
+20. Do not collect precise GPS information unless there is a clearly justified and separately approved feature.
+21. No purchases, adverts or accounts until the owner agrees to a proposal.
+
+British English. Short sentences. No Oxford comma and no em dashes.

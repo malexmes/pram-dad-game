@@ -70,7 +70,9 @@ enum Surface {
             if (abs(wn.y) > 0.85 && wp.y < 0.6) {
                 float big = roadMap.sample(tiled, wp.xz / 37.0).r / 0.115;
                 float3 t;
-                if (c.g > c.r * 1.1 && c.g > c.b * 1.1) { t = grassMap.sample(tiled, wp.xz / 3.1).rgb / float3(0.064, 0.091, 0.030) * 0.8; }
+                if (c.g > c.r * 1.1 && c.g > c.b * 1.1) {
+                    t = grassMap.sample(tiled, wp.xz / 3.1).rgb / float3(0.064, 0.091, 0.030) * 0.8;
+                }
                 else if (max(c.r, c.g) < 0.27) { t = roadMap.sample(tiled, wp.xz / 4.0).rgb / 0.115; }
                 else { t = paveMap.sample(tiled, wp.xz / 2.4).rgb / 0.181; }
                 _surface.diffuse.rgb *= clamp(t, 0.2, 2.2) * mix(1.0, big, 0.22);
