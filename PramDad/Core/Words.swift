@@ -59,6 +59,28 @@ public enum Words {
         "Oops, sorry! Lovely shoes.",
         "After you. No, after you. We could be here till Tuesday.", "Thank you! You're my favourite person since breakfast."
     ]
+    /// Going fast.
+    public static let whee = [
+        "(giggles)", "(giggles so hard she gets hiccups)", "Eeeeee!", "(giggles, then looks round to check you're still there)",
+        "(one enormous laugh, from somewhere near her feet)"
+    ]
+    public static let puffed = [
+        "Faster than a pigeon! It was a slow pigeon. It still counts.",
+        "I used to run for fun. This is fun. I can't feel my knees.",
+        "Hold on, poppet! That's you holding on. I'm holding on.", "We just overtook a man in running shoes! Don't look back.",
+        "Whee! That was me. I did the whee."
+    ]
+    public static let hush = ["Fast, but quiet. Like a librarian on wheels.", "She's asleep. We're a very smooth getaway."]
+    /// The run button, while she is walking.
+    public static let legs = [
+        "Little legs! We go at her speed. Hop in the pram if you fancy a run.", "She's running already. That's her running.",
+        "One of us is holding hands, so nobody's running."
+    ]
+    public static let down = ["(wriggles) Down! Feet!", "Me walk!", "Out! Shoes!"]
+    public static let upYouCome = [
+        "Up you come. Straps on. Good view from there.", "In you hop. First class, this. There's a raisin."
+    ]
+
     /// What Dad says about pigeons, a dog, balloons and somebody waving, in that order.
     public static let sights: [[String]] = [
         [

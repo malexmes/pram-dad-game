@@ -139,7 +139,7 @@ private final class Scooterist {
         let along = simd_dot(at - dad, f)
         switch act {
         case .coming:
-            pace = 4.4
+            pace = max(4.4, speed + 2.2)
             man?.play(along > -3.2 ? "grab" : "ride")
             if along > -0.5 {
                 act = .gone
@@ -150,7 +150,7 @@ private final class Scooterist {
                 news = .nearly(prize)
             }
         case .gone:
-            pace = along > 6.5 ? max(0, pace - dt * 5) : 4.6
+            pace = along > 6.5 ? max(0, pace - dt * 5) : max(4.6, speed + 2)
             if along > 6.5 && pace < 0.3 || clock > 6 {
                 act = .puzzled
                 clock = 0

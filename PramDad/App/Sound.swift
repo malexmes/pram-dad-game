@@ -6,7 +6,9 @@ import UIKit
 /// when it cannot play. An audio engine stops the whole app instead, for instance when a call comes in at the wrong moment.
 final class Sound: NSObject, AVAudioPlayerDelegate {
     static let shared = Sound()
-    enum Cue: String, CaseIterable { case tap, pop, good, poor, coo, cry, rumble, step, shutter, chime, coffee, honk, ring, buzz }
+    enum Cue: String, CaseIterable {
+        case tap, pop, good, poor, coo, giggle, cry, rumble, step, shutter, chime, coffee, honk, ring, buzz
+    }
     /// Everything to do with sound happens here, one thing at a time, so that a slow sound service never holds up the game.
     private let desk = DispatchQueue(label: "sound", qos: .userInitiated)
     private var band: AVAudioPlayer?
@@ -176,6 +178,17 @@ final class Sound: NSObject, AVAudioPlayerDelegate {
                 wave(0.5) { t in
                     let f = 420 + 160 * sin(t * 6.3)
                     return (s(f * t) + 0.25 * s(2 * f * t)) * sin(.pi * t / 0.5) * 0.35
+                })
+        case .giggle:  // six little "heh"s, each a bit lower than the last, with some breath in them
+            return buffer(
+                wave(1.15) { t in
+                    let k = floor(t / 0.17)
+                    let u = t - k * 0.17
+                    if k > 5 || u > 0.13 { return 0 }
+                    let f = 610 - 34 * k + 150 * sin(.pi * u / 0.13)
+                    low += (n() - low) * 0.4
+                    let voice = s(f * t) + 0.45 * s(2 * f * t) + 0.2 * s(3 * f * t) + 0.35 * low
+                    return voice * pow(sin(.pi * u / 0.13), 0.8) * (0.34 - 0.035 * k)
                 })
         case .cry:
             return buffer(

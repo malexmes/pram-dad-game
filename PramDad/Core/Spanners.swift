@@ -88,6 +88,28 @@ public enum Trouble {
                 "round", "Go the long way round", min: 9, [.rest: 6], mood: -1,
                 good: "A few minutes longer, and no steps at all. You feel like you've beaten the system.")
         ])
+    /// Only when she is on her own two feet. She rides over the steps, strapped in, and walks again on the other side.
+    public static let works = Spanner(
+        id: "works", title: "No step-free way",
+        text:
+            "There's a hole in the pavement and some lovely wooden steps over the top. Into the pram, please, straps on. She's just learnt to walk, so she'd like to see the manager.",
+        hint: "Steps! Up you come, little legs.", hurt: [:], place: .steps, from: 5, to: 6,
+        choices: [
+            Choice(
+                "ask", "In the pram, and ask for a hand", game: .ask, min: 3, [.happiness: 4], mood: 7, kind: true, good: "ask"),
+            Choice(
+                "bump", "In the pram, one step at a time", game: .bump, min: 4, [.comfort: 4, .fun: 10], mood: 4,
+                good:
+                    "Straps on, a builder on the front, and over you all went. She said \"again\". The builder said \"again\", too.",
+                bad:
+                    "You took it slowly. A builder steadied the front, and made you a cup of tea at the top. There are four steps."
+            ),
+            Choice(
+                "round", "Go round, and let her walk", min: 8, [.fun: 14, .rest: -5], mood: 2,
+                good:
+                    "Step-free, all the way round. She walked it herself, and shook hands with a bollard. Eight minutes. Forty metres."
+            )
+        ])
     /// Nobody offers, because nobody can read minds. Everybody says yes, because people are nice.
     public static let strangers = [
         "\"Course I can!\" says a man with a cello. \"This is the light one.\" Straps checked, and down you go together.",

@@ -5,6 +5,7 @@ enum StreetEvent {
     case trouble, arrived, cafe
     case sight(Int)
     case bump, person, road
+    case whee, legs, works  // going fast, little legs that cannot, and a way with steps in it
     case nearly(Int)
     case puzzled, fundraiser
     case mark(Places.Mark)
@@ -21,6 +22,8 @@ final class World: NSObject {
 
     // what the player does
     var stick = CGPoint.zero, paused = false, hint = true
+    var dash = false  // the run button
+    private(set) var stirred = false  // somebody has worked out how to walk
     var look: Float {
         get { chase.look }
         set { chase.look = newValue }
@@ -40,7 +43,16 @@ final class World: NSObject {
     }
 
     // where everybody is
-    private(set) var trail: Trail?, at = Spot(0, 0), heading: Float = 0, speed: Float = 0, ready = false
+    private(set) var trail: Trail?, at = Spot(0, 0), ready = false
+    private var drive = Steer(), way: Float?, wheeWait: Float = 0, legsWait: Float = 0
+    private(set) var heading: Float {
+        get { drive.heading }
+        set { drive.heading = newValue }
+    }
+    private(set) var speed: Float {
+        get { drive.speed }
+        set { drive.speed = newValue }
+    }
     var metres = 0.0, seconds = 0.0, total = 250.0, troubled = false
     private var arrived = false, visited = false, seen: Set<String> = [], bumpWait: Float = 0, personWait: Float = 0,
         kerb: Float = 0, roadWait: Float = 0
@@ -126,6 +138,7 @@ final class World: NSObject {
     func go(to start: Spot, goal: Spot?, face: Spot? = nil) {
         (at, trail, ready, arrived, visited, troubled) = (start, nil, false, false, false, false)
         (metres, seconds, speed, glances) = (0, 0, 0, 0)
+        (way, wheeWait, legsWait, dash, stirred) = (nil, 0, 0, false, false)
         comfort(0)
         props.clear()
         crowd.clear()
@@ -142,6 +155,7 @@ final class World: NSObject {
         if let t {
             total = t.left(at) ?? 250
             if let a = t.ahead(at, points: 3).last { heading = Float(atan2(a.x - at.x, a.z - at.z)) }
+            props.works = episode >= 5  // from here on she walks, so a step on the way is news
             props.dress(t, from: at, walls: city.walls)
             regulars.dress(t, from: at)
         }
@@ -192,8 +206,8 @@ final class World: NSObject {
     }
 
     /// The older baby walks beside the pram, until her legs say otherwise.
-    func walks(_ yes: Bool) {
-        guard episode >= 5, (baby.place == .feet) != yes else { return }
+    @discardableResult func walks(_ yes: Bool) -> Bool {
+        guard episode >= 5, (baby.place == .feet) != yes else { return false }
         if yes {
             baby.root.removeFromParentNode()
             baby.place = .feet
@@ -204,6 +218,16 @@ final class World: NSObject {
             baby.root.removeFromParentNode()
             pram.put(baby, episode: episode)
         }
+        return true
+    }
+    var onFeet: Bool { baby.place == .feet }
+
+    /// Over the builders' steps, with a helper on the front, and out on the far side.
+    func over() {
+        guard let p = props.over() else { return }
+        at = p
+        if let a = trail?.ahead(at, points: 3).last { heading = Float(atan2(a.x - at.x, a.z - at.z)) }
+        settle()
     }
 
     func letGo() {
@@ -249,7 +273,8 @@ final class World: NSObject {
         frame += 1
         move(dt)
         place()
-        (dad.speed, baby.speed) = (speed, speed)
+        (dad.speed, baby.speed, dad.jogs) = (speed, speed, fast && baby.months >= 6)
+        chase.fast = fast
         dad.tick(dt)
         baby.tick(dt)
         pram.tick(dt, speed: speed)
@@ -259,13 +284,14 @@ final class World: NSObject {
                 seconds += Double(dt)
                 events(dt)
                 chase.aside = regulars.show
-                if let e = regulars.tick(dt, me: at, heading: heading, speed: speed, eye: chase.node.simdPosition) {
+                if let e = regulars.tick(dt, me: at, heading: heading, speed: max(0, speed), eye: chase.node.simdPosition) {
                     if case .nearly = e { dad.startled = 0.8 }
                     onEvent?(e)
                 }
             }
             personWait -= dt
-            if crowd.tick(dt, me: at, heading: heading, speed: speed, eye: chase.node.simdPosition) && personWait < 0 && ready
+            if crowd.tick(dt, me: at, heading: heading, speed: abs(speed), eye: chase.node.simdPosition) && personWait < 0
+                && ready
                 && !paused
             {
                 personWait = 5
@@ -277,44 +303,50 @@ final class World: NSObject {
         if glances > 0 { glance() } else { chase.follow(spot, heading, moving: speed > 0.4, walls: city.walls, dt) }
         if frame % 20 == 0 { city.stream(at) }
         if frame % 120 == 0 { comfort(120 / Double(ease.frames)) }
-        if frame % 6 == 0 { props.point(hint && ready ? trail?.ahead(at, points: props.ahead, every: 3.4) ?? [] : []) }
+        if frame % 6 == 0 {
+            let next = hint && ready ? trail?.ahead(at, points: props.ahead, every: 3.4) ?? [] : []
+            props.point(next)
+            way = next.count > 1 ? Float(atan2(next[1].x - at.x, next[1].z - at.z)) : nil
+        }
         sun.simdPosition = [Float(at.x) + 52, 88, Float(at.z) + 56]
         let eye = chase.node.simdPosition  // ahead of the lens, so that no drop is as big as a lamp post
         rain.follow(Spot(Double(eye.x), Double(eye.z)), chase.bearing)
     }
 
+    /// Going faster than a walk. She has to be in the pram for it, and there is no running across a road or up to somebody's back.
+    var fast: Bool { dash && !onFeet && speed > DadFigure.pace * 1.1 }
+
     private func move(_ dt: Float) {
-        var want = Float(min(1, hypot(stick.x, stick.y)))
-        if want < 0.12 || !ready || paused { want = 0 }
-        if want > 0 {
-            var d = (chase.bearing - atan2f(Float(stick.x), Float(-stick.y)) - heading).truncatingRemainder(dividingBy: 2 * .pi)
-            if d > .pi { d -= 2 * .pi } else if d < -.pi { d += 2 * .pi }
-            heading += d * min(1, dt * (abs(d) > 2 ? 3.2 : 4.4))
-            if abs(d) > 1.6 { want *= 0.35 }
+        let go = ready && !paused
+        var top = DadFigure.pace * (onFeet ? 0.72 : 1) * (dad.tired > 0.75 ? 0.85 : 1)
+        if dash && !onFeet {
+            let care = kerb > 0 || roadWait > 9 || crowd.close(ahead: at, heading)
+            top *= care ? 1 : baby.months < 6 ? 1.4 : 1.8  // a quick step while she is tiny, and a proper jog when she sits up
         }
-        let small: Float = baby.place == .feet ? 0.72 : 1
-        let top = DadFigure.pace * small * (dad.tired > 0.75 ? 0.85 : 1) * (kerb > 0 ? 0.3 : 1)
-        speed += (want * top - speed) * min(1, dt * 5)
-        if speed < 0.03 { speed = 0 }
-        guard speed > 0 else { return }
+        if kerb > 0 { top *= 0.3 }
+        drive.step(
+            x: go ? Float(stick.x) : 0, y: go ? Float(stick.y) : 0, bearing: chase.bearing, top: top, way: way, dt: dt)
+        guard speed != 0 else { return }
+        if abs(speed) > 0.6 { stirred = true }
         advance(Double(speed * dt), dt)
     }
 
-    /// One step forward, sliding along whatever is in the way.
+    /// One step forward or back, sliding along whatever is in the way.
     private func advance(_ step: Double, _ dt: Float) {
         let was = at
         let sx = Double(sinf(heading))
         let cz = Double(cosf(heading))
-        let nose = 0.35
+        let nose = step < 0 ? -0.35 : 0.35
+        let length = abs(step)
         let (s, hit) = city.walls.slide(Spot(at.x + sx * (step + nose), at.z + cz * (step + nose)), radius: 0.62)
         at = Spot(s.x - sx * nose, s.z - cz * nose)
-        if at.far(was) > step * 1.6 + 0.05 {
-            let k = step * 1.5 / at.far(was)
+        if at.far(was) > length * 1.6 + 0.05 {
+            let k = length * 1.5 / at.far(was)
             at = Spot(was.x + (at.x - was.x) * k, was.z + (at.z - was.z) * k)
         }
-        metres += was.far(at)
+        if step > 0 { metres += was.far(at) }
         bumpWait -= dt
-        if hit && speed > 1.5 && bumpWait < 0 && was.far(at) < step * 0.4 {
+        if hit && speed > 1.5 && bumpWait < 0 && was.far(at) < length * 0.4 {
             bumpWait = 2.5
             speed *= 0.3
             pram.knock()
@@ -363,6 +395,17 @@ final class World: NSObject {
             (kerb, roadWait) = (1.1, 12)  // at the kerb he slows right down and looks both ways
             onEvent?(.road)
         }
+        if props.atWorks(at) { onEvent?(.works) }
+        wheeWait = fast ? wheeWait + dt : min(0, wheeWait + dt)
+        if wheeWait > 0.7 {
+            wheeWait = -Float.random(in: 3.5...6)
+            onEvent?(.whee)
+        }
+        legsWait -= dt
+        if dash && onFeet && speed > 0.5 && legsWait < 0 {
+            legsWait = 11
+            onEvent?(.legs)
+        }
         if let i = props.spotted(at) { onEvent?(.sight(i)) }
         if frame % 30 == 0, let m = Places.marks.first(where: { !seen.contains($0.id) && $0.spot.far(at) < 75 }) {
             seen.insert(m.id)
@@ -376,7 +419,8 @@ final class World: NSObject {
             stick = .zero
             return
         }
-        let a = Float(atan2(p.x - at.x, p.z - at.z)) - chase.bearing
+        var a = Steer.wrap(Float(atan2(p.x - at.x, p.z - at.z)) - chase.bearing)
+        if abs(a) > 1.8 { a = a > 0 ? 1.6 : -1.6 }  // straight back is reverse, so he turns round by going round
         stick = CGPoint(x: CGFloat(-sinf(a)), y: CGFloat(-cosf(a)))
     }
 }

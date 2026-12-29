@@ -50,6 +50,7 @@ final class Director: ObservableObject {
         didSet {
             world?.paused = sheet != nil
             world?.stick = .zero
+            world?.dash = false
             world?.close = close(sheet)
         }
     }
@@ -67,9 +68,12 @@ final class Director: ObservableObject {
     private let store: Store, disk = DispatchQueue(label: "save"),
         clock = Timer.publish(every: 0.25, on: .main, in: .common).autoconnect()
     private var held = Date.distantPast
-    private var bag: Any?, beat = 0, sinceTalk = 0, after: (() -> Void)?, dice = Dice(UInt64.random(in: 1...UInt64.max))
+    var dice = Dice(UInt64.random(in: 1...UInt64.max))
+    private var bag: Any?, beat = 0, sinceTalk = 0, after: (() -> Void)?
     private var waiting: Departure?
-    @Published private(set) var errand: Stop?
+    @Published var errand: Stop?
+    @Published var giggling = false
+    var riding = false  // the player has put the older baby in the pram
     @Published var rush: Rush?  // All at Once, while it is being played
     var bot: Bot?
     let args = ProcessInfo.processInfo.arguments
@@ -252,40 +256,6 @@ final class Director: ObservableObject {
         world = nil
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { old.letGo() }
     }
-    func roam(_ s: Spot, face: Spot? = nil) {
-        tap()
-        day = nil
-        episode = 1
-        errand = nil
-        screen = .wander
-        let w = open()
-        w.hint = false
-        w.go(to: s, goal: nil, face: face)
-    }
-    /// A side mission: one real place, one little game, one stamp.
-    func run(_ s: Stop) {
-        guard let p = Places.all.stops[s.id] else { return }
-        tap()
-        day = nil
-        episode = 1
-        errand = s
-        tell { $0.note { $0.began("mission \(s.id)") } }
-        screen = .wander
-        open().go(to: Spot(p.sx, p.sz), goal: Spot(p.x, p.z))
-    }
-    func play(_ s: Stop) {
-        tap()
-        sheet = .play(
-            Trial(game: s.game, title: s.job, carry: s.game == .ask) { [weak self] _ in
-                guard let self else { return }
-                self.me.errands.insert(s.id)
-                self.save()
-                self.errand = nil
-                self.tell { $0.note { $0.finished(100) } }
-                self.over("Stamped in the notebook", s.done, true)
-            })
-    }
-
     private func hear(_ e: StreetEvent) {
         switch e {
         case .ready:
@@ -332,6 +302,7 @@ final class Director: ObservableObject {
             Buzz.thud()
             say("Dad", fresh(Words.bumpInto))
         case .road: say("Dad", fresh(Words.crossing))
+        case .whee, .legs, .works: moved(e)
         case .nearly(let prize):
             me.nigel = (me.nigel ?? 0) + 1
             bot?.saw("NIGEL \(prize)")
@@ -403,9 +374,14 @@ final class Director: ObservableObject {
             self.world?.dad.mark(d.stains)
             if c.id == "cover" { self.world?.pram.cover.isHidden = false }
             self.save()
+            if s.id == "works" { self.pastTheWorks(c) }
             self.over(s.id == "poo" ? "Dealt with" : s.title, line, q > 0.45)
         }
-        if let g = c.game { sheet = .play(Trial(game: g, title: c.label, carry: s.id == "steps", done: end)) } else { end(1) }
+        if let g = c.game {
+            sheet = .play(Trial(game: g, title: c.label, carry: s.id == "steps" || s.id == "works", done: end))
+        } else {
+            end(1)
+        }
     }
     /// The end of a little game. A bad one can be tried once more, and the second go is easier.
     func scored(_ t: Trial, _ q: Double) { if q < 0.4 && !t.easy { sheet = .again(t, q) } else { t.done(q) } }
@@ -525,10 +501,10 @@ final class Director: ObservableObject {
                 Sound.shared.play(.coo, 0.5)
             }
             Sound.shared.tune(d.asleep ? "lullaby" : "street")
-            w.baby.mood = d.mood
+            w.baby.mood = giggling ? .happy : d.mood
             w.dad.tired = Float(1 - d.energy / 100)
             w.dad.happy = Float(d.morale / 100)
-            if beat % 24 == 0 { w.walks(!d.asleep && !d.crying && d.fuss < 70) }
+            if beat % 24 == 0 { stretch(w, d) }
             if d.crying && beat % 22 == 0 {
                 Sound.shared.play(.cry, 0.45)
                 if beat % 44 == 0 { say("Dad", clue(d.worst)) }

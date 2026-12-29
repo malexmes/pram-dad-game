@@ -1,5 +1,5 @@
 name: iPhone build
-on: { push: { branches: [main], paths-ignore: ["docs/**", "*.md", ".github/workflows/hunt.yml"] }, workflow_dispatch: { inputs: { days: { description: "Days to play, as a list. 7 is the side missions on a small iPhone, 8 the same on an iPad, 9 is All at Once", default: "[3,4,5,8,1,2,6,7]" } } } }
+on: { push: { branches: [main], paths-ignore: ["docs/**", "*.md", ".github/workflows/hunt.yml"] }, workflow_dispatch: { inputs: { days: { description: "Days to play, as a list. 7 is the side missions on a small iPhone, 8 the same on an iPad, 9 is All at Once", default: "[5,4,3,8,1,2,6,7]" } } } }
 permissions: { contents: read }
 concurrency: { group: ios, cancel-in-progress: true }
 jobs:
@@ -53,7 +53,7 @@ jobs:
   play:
     needs: build
     if: ${{ !cancelled() && needs.build.outputs.app == 'yes' }}  # the days are played even if All at Once was not finished
-    strategy: { fail-fast: false, max-parallel: 3, matrix: { day: "${{ fromJSON(github.event.inputs.days || '[3,4,5,8,1,2,6,7]') }}" } }
+    strategy: { fail-fast: false, max-parallel: 3, matrix: { day: "${{ fromJSON(github.event.inputs.days || '[5,4,3,8,1,2,6,7]') }}" } }
     runs-on: macos-26
     timeout-minutes: 30
     steps:

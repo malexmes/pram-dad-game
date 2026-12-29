@@ -14,7 +14,9 @@ final class ChaseCamera {
     var calm = false
     /// Something is happening on Dad's right: stand back a little and look that way. Not for people who like a steady view.
     var aside = false
-    private var lean: Float = 0
+    /// Dad is running: the view opens up a little and keeps up. Not for people who like a steady view.
+    var fast = false
+    private var lean: Float = 0, rush: Float = 0
     private var was = false, side: Float = 0.55
     private var at = SIMD3<Float>(0, 4, 8), aim = SIMD3<Float>(0, 1, 0)
 
@@ -55,7 +57,12 @@ final class ChaseCamera {
             let right = SIMD3<Float>(-f.z, 0, f.x) * lean * 0.65
             want = p - f * back + [0, 1.35 + back * 0.29, 0]
             to = p + f * 2.4 + [0, 1.2, 0] + right
-            k = 2.6 + lean * 1.4
+            k = 2.6 + lean * 1.4 + rush * 1.6
+        }
+        let more: Float = fast && !close && !calm ? 1 : 0
+        if abs(more - rush) > 0.002 {
+            rush += (more - rush) * min(1, dt * 2.2)
+            node.camera?.fieldOfView = CGFloat(50 + rush * 7)
         }
         let cut = calm && close != was
         was = close

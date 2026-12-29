@@ -297,7 +297,7 @@ public struct Day: Codable, Equatable {
         var line = q > 0.55 || c.game == nil ? c.good : c.bad
         if c.id == "ask" { line = dice.pick(Trouble.strangers) }
         if c.kind { tally.kindness += 1 }
-        if s.id == "steps" && c.id == "round" { tally.stepFree += 1 }
+        if s.id == "steps" || s.id == "works", c.id == "round" { tally.stepFree += 1 }
         last = line
         return line
     }
@@ -378,6 +378,11 @@ public struct Day: Codable, Equatable {
         tally.sights += 1
         add([.fun: 9, .happiness: 5])
         morale = clamp(morale + 1)
+    }
+    /// A bit of speed. She loves it, and Dad will feel it tomorrow.
+    public mutating func whee() {
+        add([.fun: 5, .happiness: 4])
+        energy = clamp(energy - 1.2)
     }
     public mutating func bump() {
         tally.bumps += 1

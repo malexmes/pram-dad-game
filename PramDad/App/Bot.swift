@@ -93,6 +93,8 @@ import SwiftUI
                     }
                 }
                 w.steer()
+                w.dash = beats % 160 > 90  // some of the way at a run
+                if beats % 200 < 7 && w.metres > 8 { w.stick = CGPoint(x: 0.15, y: 1) }  // and a little in reverse
                 if w.speed < 0.3 {
                     next += 1
                     if next > 24 {

@@ -71,6 +71,26 @@ enum Props {
     }
 
     /// Two chevrons' worth of advice, painted on the pavement.
+    /// Two wooden steps up and two down, over a hole in the pavement, with a rail on each side. Nobody's name on it.
+    static func works() -> SCNNode {
+        let n = SCNNode()
+        let wood = Shape.paint(0xb98d5a, rough: 0.9)
+        for (z, y) in [(Float(-0.95), Float(0.09)), (-0.6, 0.18), (0.6, 0.18), (0.95, 0.09)] {
+            n.addChildNode(Shape.box([2.3, y * 2, 0.36], wood, [0, y - 0.02, z], round: 0.012))
+            n.addChildNode(
+                Shape.box([2.3, 0.012, 0.05], 0xf2cf3a, [0, y * 2 - 0.016, z + (z < 0 ? -0.15 : 0.15)], round: 0.004))
+        }
+        n.addChildNode(Shape.box([2.3, 0.44, 0.9], wood, [0, 0.2, 0], round: 0.012))
+        for x in [Float(-1.3), 1.3] {
+            for z in [Float(-1.1), 1.1] { n.addChildNode(Shape.rod([x, 0, z], [x, 1.05, z], 0.03, 0x8b9196, rough: 0.5)) }
+            for i in 0..<6 {
+                let z = Float(i) * 0.4 - 1.0
+                n.addChildNode(Shape.box([0.03, 0.16, 0.4], i % 2 == 0 ? 0xf08a24 : 0xf7f4ec, [x, 0.95, z], round: 0.004))
+            }
+        }
+        return n
+    }
+
     static func arrow() -> SCNNode {
         let p = UIBezierPath()
         p.move(to: CGPoint(x: -0.34, y: -0.18))

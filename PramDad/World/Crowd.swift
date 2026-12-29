@@ -70,6 +70,17 @@ final class Crowd {
         return bumped
     }
 
+    /// Somebody just in front, so this is no moment to run.
+    func close(ahead at: Spot, _ heading: Float) -> Bool {
+        let me = SIMD2(Float(at.x), Float(at.z))
+        let f = SIMD2(sinf(heading), cosf(heading))
+        return people.contains {
+            let d = $0.at - me
+            let z = simd_dot(d, f)
+            return z > 0 && z < 4 && abs(d.x * f.y - d.y * f.x) < 1.1
+        }
+    }
+
     private func stroll(_ w: Walker, _ i: Int, _ dt: Float) {
         guard w.stop <= 0 else { return }
         if (frame + i * 3) % 40 == 0 { w.turn = Float.random(in: -0.5...0.5) }

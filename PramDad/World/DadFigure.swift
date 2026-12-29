@@ -3,12 +3,12 @@ import UIKit
 
 /// Pram Dad. Same trousers since Tuesday.
 final class DadFigure {
-    static let pace: Float = 2.2  // metres a second. He never runs with the pram
+    static let pace: Float = 2.2  // metres a second, at a walk
     let root = SCNNode()
     private var man: Person?
     private let kit: Int, look: Look
     private(set) var marks: [String] = []
-    var tired: Float = 0.2, happy: Float = 0.6, speed: Float = 0, pushing = true, startled: Float = 0, act: String?
+    var tired: Float = 0.2, happy: Float = 0.6, speed: Float = 0, jogs = false, pushing = true, startled: Float = 0, act: String?
     init(look: Look, kit: Int, stains: [String] = []) {
         self.look = look
         self.kit = max(0, kit) % 6
@@ -37,7 +37,7 @@ final class DadFigure {
     func tick(_ dt: Float) {
         startled = max(0, startled - dt)
         guard let man else { return }
-        man.play(act ?? (speed > 0.12 ? (tired > 0.75 ? "tired" : "walk") : "idle"))
-        man.tick(dt, ground: act == "lift" ? 0.62 * dt : min(speed, 1.8) * dt)
+        man.play(act ?? (abs(speed) > 0.12 ? (jogs ? "run" : tired > 0.75 ? "tired" : "walk") : "idle"))
+        man.tick(dt, ground: act == "lift" ? 0.62 * dt : jogs ? speed * dt : max(-1, min(speed, speed > 2.5 ? 2.4 : 1.8)) * dt)
     }
 }

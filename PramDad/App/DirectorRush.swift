@@ -29,7 +29,8 @@ extension Director {
         guard sheet == nil, var r = rush, let way = w.trail?.left(w.at) else { return }
         let new = r.walk(part: 1 - way / max(1, w.total), seconds: 0.25)
         rush = r
-        w.baby.mood = r.open.contains(.cry) ? .crying : r.open.contains(.rain) ? .amazed : r.calm > 70 ? .happy : .calm
+        w.baby.mood =
+            r.open.contains(.cry) ? .crying : giggling ? .happy : r.open.contains(.rain) ? .amazed : r.calm > 70 ? .happy : .calm
         w.dad.happy = Float(r.calm / 100)
         for m in new { began(m, w) }
         guard sheet == nil else { return }

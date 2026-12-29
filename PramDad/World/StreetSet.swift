@@ -7,6 +7,8 @@ final class StreetSet {
     private(set) var cart: Spot?
     private var cartNode: SCNNode?, stall: SCNNode?
     var shop = false  // a corner shop at the end of the way
+    var works = false  // builders have put steps across the way
+    private var board: (node: SCNNode, at: Spot, past: Spot)?, met = false
 
     init(_ root: SCNNode) { self.root = root }
 
@@ -15,6 +17,8 @@ final class StreetSet {
         cartNode?.removeFromParentNode()
         stall?.removeFromParentNode()
         stall = nil
+        board?.node.removeFromParentNode()
+        (board, met) = (nil, false)
         sights.forEach { $0.node.removeFromParentNode() }
         arrows.forEach { $0.removeFromParentNode() }
         (beacon, cartNode, cart, sights, arrows) = (nil, nil, nil, [], [])
@@ -40,6 +44,15 @@ final class StreetSet {
             put(s, q)
             s.simdEulerAngles.y = turn
             stall = s
+        }
+        if works {
+            let k = Int(Double(way.count) * 0.74)
+            if k > 2, k + 3 < way.count {
+                let b = Props.works()
+                put(b, way[k])
+                b.simdEulerAngles.y = Float(atan2(way[k + 1].x - way[k].x, way[k + 1].z - way[k].z))
+                board = (b, way[k], way[k + 2])
+            }
         }
         for (i, q) in [0.14, 0.27, 0.55, 0.68, 0.80, 0.90].enumerated() {
             let (g, turn) = beside(way, q, i % 2 == 0 ? 3.2 : -3.2, 0.6, walls)
@@ -74,6 +87,15 @@ final class StreetSet {
 
     /// Things fade when they have been seen. This shows them very slightly faded, so that iOS has that ready as well.
     func ghost(_ on: Bool) { sights.forEach { $0.node.opacity = on ? 0.98 : 1 } }
+
+    /// True once, when Dad comes up to the builders' steps.
+    func atWorks(_ at: Spot) -> Bool {
+        guard let b = board, !met, b.at.far(at) < 3 else { return false }
+        met = true
+        return true
+    }
+    /// The far side of the steps, once they have been met.
+    func over() -> Spot? { met ? board?.past : nil }
 
     /// Takes away a sight that has been seen, and says what kind it was.
     func spotted(_ at: Spot) -> Int? {

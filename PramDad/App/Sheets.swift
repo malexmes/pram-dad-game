@@ -188,6 +188,16 @@ struct CareSheet: View {
                             ).overlay(RoundedRectangle(cornerRadius: 13).stroke(Ink.ink, lineWidth: 2.5))
                         }.buttonStyle(.plain).disabled(no != nil).opacity(no == nil ? 1 : 0.4)
                     }
+                    if d.episode >= 5, let w = g.world, !d.asleep {
+                        Button {
+                            g.swap()
+                        } label: {
+                            Text(w.onFeet ? "Into the pram" : "Let her walk").font(.text(18, bold: true)).frame(
+                                maxWidth: .infinity, minHeight: 54
+                            ).background(RoundedRectangle(cornerRadius: 13).fill(Ink.yellow)).overlay(
+                                RoundedRectangle(cornerRadius: 13).stroke(Ink.ink, lineWidth: 2.5))
+                        }.buttonStyle(.plain)
+                    }
                     Button {
                         g.tap()
                         g.sheet = nil

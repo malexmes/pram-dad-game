@@ -41,7 +41,7 @@ final class BabyFigure {
         if let act { return act }
         switch place {
         case .cot: return mood == .happy || mood == .crying || mood == .amazed ? "lieup" : "lie"
-        case .feet: return speed > 1.7 ? "dash" : speed > 0.1 ? "toddle" : mood == .crying ? "up" : "stand"
+        case .feet: return speed > 1.7 ? "dash" : abs(speed) > 0.1 ? "toddle" : mood == .crying ? "up" : "stand"
         case .seat:
             return mood == .crying ? "wail" : mood == .asleep ? "doze" : mood == .happy || mood == .proud ? "play" : "rest"
         }

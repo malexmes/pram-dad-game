@@ -12,6 +12,9 @@ struct StreetView: View {
                         Stick(world: w)
                     }
                     hud
+                    RunButton(world: w, tiny: g.day.map { $0.episode < 3 } ?? (g.rush == nil)).padding(.trailing, 24).padding(
+                        .bottom, 146
+                    ).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
                 }
             }
             if g.loading { Loading() }
@@ -98,7 +101,7 @@ struct StreetView: View {
                             Circle().trim(from: 0, to: 1 - d.fuss / 100).stroke(
                                 d.fuss > 60 ? Ink.red : Ink.green, style: StrokeStyle(lineWidth: 7, lineCap: .round)
                             ).rotationEffect(.degrees(-90)).padding(3.5)
-                            BabyFace(mood: d.mood, look: g.me.look, older: g.older).padding(14)
+                            BabyFace(mood: g.giggling ? .happy : d.mood, look: g.me.look, older: g.older).padding(14)
                         }.frame(width: 96, height: 96)
                     }.buttonStyle(.plain).accessibilityLabel("Look after the baby")
                 }

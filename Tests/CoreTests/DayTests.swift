@@ -117,7 +117,7 @@ final class DayTests: XCTestCase {
         XCTAssertEqual(d.walked - w, bus.walked, accuracy: 0.001)
     }
     func testEverySpannerHasAWayOutWithAnEmptyBag() {
-        for s in Trouble.all + [Trouble.clipboard, Trouble.steps, Trouble.poo(table: 1, episode: 1)] {
+        for s in Trouble.all + [Trouble.clipboard, Trouble.steps, Trouble.works, Trouble.poo(table: 1, episode: 1)] {
             XCTAssertTrue(s.choices.contains { $0.needs == nil }, s.id)
         }
     }
