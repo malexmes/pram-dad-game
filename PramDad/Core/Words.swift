@@ -36,6 +36,23 @@ public enum Words {
         "They've stopped for us! Do the wave. The big wave.", "We look both ways. Even on a one-way street. Even indoors.",
         "Steady across. Both hands on. Like a very slow racing driver."
     ]
+    /// Nearly Nigel goes for the phone and gets a banana, the wipes, a nappy, a page of the plan or nothing, in that order.
+    public static let nearly: [[String]] = [
+        ["He wanted my phone. He's got my banana. We'll both cope.", "That's my banana! The phone's zipped up, mate."],
+        ["He's got the wipes! He'll find out what they're worth.", "He went for the phone and got the wipes. Clean getaway."],
+        ["He's got a nappy. A used one. I was looking for a bin.", "That's a nappy, mate! Mind how you go. Really. Mind."],
+        ["He's got page three of my plan. That's the snack page.", "He's stolen my plan! Now he'll be nine minutes late, too."],
+        ["He grabbed some air. He got a good handful, to be fair.", "Missed! He said sorry. I said sorry. Lovely manners."]
+    ]
+    public static let nigel = [
+        "That's never a phone.", "Oh, not again.", "I had a feeling it was a bit light.", "Eleven years I've been doing this.",
+        "Mum said I should've been a baker.", "Sorry! Lovely baby, by the way.", "I'll be honest, I can't see a thing in these.",
+        "I only borrowed the scooter. It's my niece's."
+    ]
+    public static let fundraiser = [
+        "Hiya! Love the pram! No? Have a gorgeous day!", "Have you got two min... No. You've got a baby. Go!",
+        "Nobody's stopped since ten. The baby waved. I'm made up.", "It's for a good cause! So's getting her home. Bye!"
+    ]
     public static let bumpInto = [
         "Sorry!", "So sorry!", "Excuse us! She steers, I just push.", "Sorry! After you. After the pram. After you.",
         "Sorry, mate. I passed my car test third time.",

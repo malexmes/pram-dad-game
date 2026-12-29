@@ -58,7 +58,7 @@ struct Credits: View {
     private let list: [(String, String)] = [
         (
             "Made by",
-            "Andrew Jude Rajanathan. Built with the help of AI coding tools. The words, the pram, the sounds and the music are original."
+            "Andrew Jude Rajanathan. Built with the help of AI coding tools. The words, the pram and the sounds are original."
         ),
         (
             "A work of fiction",
@@ -79,6 +79,10 @@ struct Credits: View {
         (
             "City models and map tools",
             "Adapted from Boris Bikes, © altantutar and Terminum Labs, MIT licence."
+        ),
+        (
+            "Music",
+            "\"On the road, looking at your feet\" by Monplaisir. \"Time for the walk of the day\", \"Together to play !\" and \"Sleepy time, good night !\" by Komiku. All given to the world under CC0. Thank you, Rrrrrose. loyaltyfreakmusic.com"
         ),
         ("Lettering", "Bowlby One, Cabin Condensed and Patrick Hand, SIL Open Font Licence 1.1."),
         (

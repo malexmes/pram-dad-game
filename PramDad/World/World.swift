@@ -5,6 +5,8 @@ enum StreetEvent {
     case trouble, arrived, cafe
     case sight(Int)
     case bump, person, road
+    case nearly(Int)
+    case puzzled, fundraiser
     case mark(Places.Mark)
     case ready
 }
@@ -42,7 +44,8 @@ final class World: NSObject {
     private var arrived = false, visited = false, seen: Set<String> = [], bumpWait: Float = 0, personWait: Float = 0,
         kerb: Float = 0, roadWait: Float = 0
 
-    private let rig = SCNNode(), sun = SCNNode(), city: City, crowd: Crowd, traffic: Traffic, props: StreetSet, rain: Rain
+    private let rig = SCNNode(), sun = SCNNode(), city: City, crowd: Crowd, traffic: Traffic, props: StreetSet, rain: Rain,
+        regulars: Regulars
     private let episode: Int
     private var wet = false, covered = false  // put back after the look round
     private var glances = 0  // looks left to take before the street is shown
@@ -60,6 +63,7 @@ final class World: NSObject {
         traffic = Traffic(root, city)
         props = StreetSet(root)
         rain = Rain(root)
+        regulars = Regulars(root, city)
         super.init()
         rig.add(dad.root, pram.root)
         dad.root.simdPosition = [0, 0, PramFigure.reach]
@@ -96,6 +100,7 @@ final class World: NSObject {
         props.clear()
         crowd.clear()
         traffic.clear()
+        regulars.clear()
         let f = face ?? goal ?? Spot(start.x, start.z + 10)
         heading = Float(atan2(f.x - start.x, f.z - start.z))
         settle()
@@ -108,8 +113,9 @@ final class World: NSObject {
             total = t.left(at) ?? 250
             if let a = t.ahead(at, points: 3).last { heading = Float(atan2(a.x - at.x, a.z - at.z)) }
             props.dress(t, from: at, walls: city.walls)
+            regulars.dress(t, from: at)
         }
-        crowd.fill(22, round: at)
+        crowd.fill(22 - regulars.count, round: at)
         city.stream(at)
         settle()
         covered = !pram.cover.isHidden
@@ -129,12 +135,14 @@ final class World: NSObject {
             pram.open = done >= World.looks / 2
             pram.cover.isHidden = done < World.looks / 2
             if done == 0 { rain.set(true) }
+            regulars.rehearse(at, true)
             chase.node.simdPosition = spot + [sinf(turn) * 4, 2.2, cosf(turn) * 4]
             chase.node.simdEulerAngles = [0, turn, 0]
         }
         glances -= 1
         guard glances == 0 else { return }
         props.ghost(false)
+        regulars.rehearse(at, false)
         pram.open = chase.close
         pram.cover.isHidden = !covered
         if !wet { rain.set(false) }
@@ -220,6 +228,10 @@ final class World: NSObject {
             if ready && !paused {
                 seconds += Double(dt)
                 events(dt)
+                if let e = regulars.tick(dt, me: at, heading: heading, speed: speed, eye: chase.node.simdPosition) {
+                    if case .nearly = e { dad.startled = 0.8 }
+                    onEvent?(e)
+                }
             }
             personWait -= dt
             if crowd.tick(dt, me: at, heading: heading, speed: speed, eye: chase.node.simdPosition) && personWait < 0 && ready

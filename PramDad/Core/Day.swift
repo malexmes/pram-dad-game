@@ -43,6 +43,12 @@ public struct Day: Codable, Equatable {
     public var arrival: String  // where the player chose to get off
     public var missed = 0  // trains
     public var help: Double  // kindness from Gran after a hard day
+    private var stopped: Bool?  // older saves do not have it
+    /// Dad has already talked to the charity fundraisers today.
+    public var chatted: Bool {
+        get { stopped ?? false }
+        set { stopped = newValue }
+    }
 
     public init(episode: Int, home: String, seed: UInt64, gentle: Bool = false, help: Double = 0) {
         self.episode = episode

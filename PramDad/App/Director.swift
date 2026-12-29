@@ -319,6 +319,22 @@ final class Director: ObservableObject {
             Buzz.thud()
             say("Dad", fresh(Words.bumpInto))
         case .road: say("Dad", fresh(Words.crossing))
+        case .nearly(let prize):
+            me.nigel = (me.nigel ?? 0) + 1
+            bot?.saw("NIGEL \(prize)")
+            Sound.shared.play(.honk, 0.35)
+            Buzz.tap()
+            say("Dad", fresh(Words.nearly[min(prize, Words.nearly.count - 1)]))
+        case .puzzled: say("Nearly Nigel", fresh(Words.nigel))
+        case .fundraiser:
+            bot?.saw("FUNDRAISER")
+            Sound.shared.play(.pop, 0.6)
+            if let d = day, sheet == nil, d.pending == nil, !d.chatted, rush == nil {
+                day?.chatted = true
+                spring(Trouble.clipboard)
+            } else {
+                say("Charity fundraiser", fresh(Words.fundraiser))
+            }
         case .person: say("Dad", fresh(Words.bumpInto))
         case .mark(let m):
             if let i = Places.marks.firstIndex(where: { $0.id == m.id }) {

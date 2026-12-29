@@ -5,7 +5,7 @@ import UIKit
 final class Walker {
     struct Folk: Decodable { let speed: Float, dyes: [[[Float]]] }
     static let folk: [String: Folk] = Places.read("crowd", [String: Folk].self) ?? [:],
-        names = folk.keys.filter { !["builder", "sweeper", "dad"].contains($0) }.sorted()
+        names = folk.keys.filter { !["builder", "sweeper", "dad", "chore_man"].contains($0) }.sorted()
     let root = SCNNode(), person: Person?
     var at = SIMD2<Float>(0, 0), way: Float = 0, pace: Float = 1.2, stop: Float = 0, turn: Float = 0, said: Float = 0,
         act: String?

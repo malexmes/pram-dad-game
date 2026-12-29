@@ -14,6 +14,12 @@ struct Notebook: View {
                     stat(String(format: "%.0f", p.ridden), "km ridden")
                     stat("\(p.errands.count)/\(Story.errands.count)", "side missions")
                 }.padding(.top, 10)
+                if let n = p.nigel, n > 0 {
+                    Text("Nearly Nigel has had \(n) \(n == 1 ? "go" : "goes") at your phone. He's got it 0 times.").font(
+                        .biro(18)
+                    )
+                    .foregroundStyle(Ink.biro).fixedSize(horizontal: false, vertical: true)
+                }
             }
             Card(tilt: 0.4, hole: false) {
                 VStack(alignment: .leading, spacing: 12) {

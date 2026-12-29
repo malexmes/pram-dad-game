@@ -37,6 +37,7 @@ import SwiftUI
             log?.write(l.data(using: .utf8)!)
             print("BOT", l, terminator: "")
         }
+        func saw(_ s: String) { note("SAW \(s)") }
         private var walking: Bool {
             if case .street = g.screen { return true }
             return g.screen == .wander && (g.errand != nil || g.rush != nil)
@@ -187,5 +188,8 @@ import SwiftUI
     }
 #else
     /// There is no test player in the game that people install.
-    final class Bot { func tick() {} }
+    final class Bot {
+        func tick() {}
+        func saw(_ s: String) {}
+    }
 #endif

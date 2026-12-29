@@ -2,6 +2,10 @@
 
 These are the owner's permanent requirements. `tools/check.py` enforces what a script can. The rest is on you.
 
+## The regulars
+- **Nearly Nigel** goes for Dad's phone at random and always misses. He never gets it, never touches the pram or the baby, and passes on Dad's right. He is a hopeless gentleman in a stripy top on a child's scooter. Never make him young, hooded or from a minority.
+- **The charity fundraisers** stand outside stations. They are kind, saying no is fine, and no real charity is named or hinted at.
+
 ## The objective
 People find it funny, relatable and enjoyable enough to play again and tell a friend. It must also never crash: that is the condition for everything else. No version goes to a player until all six days, the side missions and All at Once have finished on that exact version without a crash. Every change is judged by both. Passing tests shows that it works. Only real parents playing it can show that it is fun, so never claim that it is until they have.
 

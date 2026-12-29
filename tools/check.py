@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Fails the build when a house rule is broken. Run it any time: python3 tools/check.py"""
-import json, pathlib, re, struct, sys
+import hashlib, json, pathlib, re, struct, sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 APP, RES = ROOT / "PramDad", ROOT / "PramDad" / "Resources"
 bad = []
@@ -37,7 +37,8 @@ rule("No code from the earlier game", find(r"\b(snatch\w*|terminum|three\.js)\b"
 register = (ROOT / "docs" / "ASSET_LICENSING.md").read_text() if (ROOT / "docs" / "ASSET_LICENSING.md").exists() else ""
 folders = {p.relative_to(RES).parts[0] for p in RES.rglob("*") if p.is_file()}
 rule("Every folder and file of art or data is in the licence register", (f for f in sorted(folders) if f"`{f}" not in register))
-rule("No sound, film or music files, because all sound is made in code", (rel(p) for p in APP.rglob("*") if p.suffix.lower() in {".mp3", ".wav", ".m4a", ".aac", ".ogg", ".mp4", ".mov", ".caf", ".mid"}))
+MUSIC = {"lullaby.m4a": "123175fbfa14f490f8a5a476dc4992e44d728540d3272b15fa6ca441c7303418", "road.m4a": "2e30b356c677fe939bc1f7c91ff177205e2262d7287f5df79b57d1278239a6db", "together.m4a": "6a2d6967614b86117b8948ff2ab85084b852ff97f3fbbec54ca02a70995edaf4", "walk.m4a": "85f5284a7e94cd00939dce3759afd623c79e72e8b896a1d343a2ba0c741d9511"}  # the four CC0 tunes in the licence register, and nothing else
+rule("No film, and no music apart from the four CC0 tunes in the register", (rel(p) for p in APP.rglob("*") if p.suffix.lower() in {".mp3", ".wav", ".m4a", ".aac", ".ogg", ".mp4", ".mov", ".caf", ".mid"} and MUSIC.get(p.name) != hashlib.sha256(p.read_bytes()).hexdigest()))
 rule("No keys, certificates or passwords", (rel(p) for p in ROOT.rglob("*") if p.suffix in {".p8", ".p12", ".mobileprovision", ".cer", ".pem", ".key"} and ".build" not in p.parts))
 size = sum(p.stat().st_size for p in RES.rglob("*") if p.is_file()) / 1e6
 rule(f"The app's own files are under 200 MB ({size:.0f} MB)", [size] if size > 200 else [])

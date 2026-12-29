@@ -348,6 +348,28 @@ public enum Trouble {
                 )
             ])
     ]
+    /// The fundraisers outside the station. They are lovely, and so is saying no.
+    public static let clipboard = Spanner(
+        id: "clipboard", title: "Two minutes?",
+        text:
+            "Two people with clipboards and enormous smiles are raising money for charity. \"Have you got two minutes?\" You haven't had two minutes since she was born.",
+        hint: "Clipboards ahead. They've seen the pram.", hurt: [:], place: .street, from: 1, to: 6,
+        choices: [
+            Choice(
+                "chat", "Stop for a chat", min: 5, [.happiness: 12, .fun: 10], mood: 8, kind: true,
+                good:
+                    "You signed up. Then you told them about the sleep, the carrots and the sleep again. One of them has offered to sponsor you."
+            ),
+            Choice(
+                "no", "Smile and say \"not today, thank you\"", min: 1, [.happiness: 6], mood: 4,
+                good:
+                    "\"No problem! You're doing great!\" You said \"you too\". Then you said \"happy birthday\". You don't know why. They waved you off."
+            ),
+            Choice(
+                "baby", "Let her do the talking", game: .catching, min: 4, [.fun: 20, .happiness: 12], mood: 6, kind: true,
+                good: "She talked for four minutes without a breath. They've given her a sticker, a tabard and Thursdays.",
+                bad: "She looked them both in the eye and blew a raspberry. They hear that a lot. Hers was the nicest.")
+        ])
     public static func pool(_ place: Spanner.Place, episode: Int) -> [Spanner] {
         all.filter { $0.place == place && episode >= $0.from && episode <= $0.to }
     }
