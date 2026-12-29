@@ -3,7 +3,7 @@
 These are the owner's permanent requirements. `tools/check.py` enforces what a script can. The rest is on you.
 
 ## The objective
-People find it funny, relatable and enjoyable enough to play again and tell a friend. Every change is judged by that first. Passing tests shows that it works. Only real parents playing it can show that it is fun, so never claim that it is until they have.
+People find it funny, relatable and enjoyable enough to play again and tell a friend. It must also never crash: that is the condition for everything else. No version goes to a player until all six days, the side missions and All at Once have finished on that exact version without a crash. Every change is judged by both. Passing tests shows that it works. Only real parents playing it can show that it is fun, so never claim that it is until they have.
 
 ## The game
 1. Native Swift. SwiftUI and SceneKit only. No web view, no outside packages, no internet.
