@@ -4,17 +4,19 @@ import SwiftUI
 struct RushIntro: View {
     @EnvironmentObject var g: Director
     var body: some View {
-        Page(title: "All at Once", note: "One walk. One shop. Four little surprises along the way.", back: { g.go(.title) }) {
+        Page(title: "All at Once", note: "One walk. One shop. What could possibly happen?", back: { g.go(.title) }) {
             Card {
                 VStack(alignment: .leading, spacing: 16) {
                     line(
                         "heart.fill", Ink.pink, "Home rings",
-                        "Your wife would love a few bits from the shop. Try to remember them.")
+                        "Your wife would love a few bits from the shop. You won't need to write it down. (You will.)")
                     line(
                         "speaker.wave.3.fill", Ink.yellow, "\(g.me.look.babyName) cries",
-                        "She's telling you something. Read the clue.")
-                    line("cloud.rain.fill", Ink.sky, "It rains", "Cover on for her first, then look after you.")
-                    line("briefcase.fill", Ink.sand, "Work rings", "On your day off! You can always let it ring.")
+                        "She's telling you something. Loudly. Read the clue.")
+                    line("cloud.rain.fill", Ink.sky, "It rains", "Cover on for her first. You're washable.")
+                    line(
+                        "briefcase.fill", Ink.sand, "Work rings",
+                        "On your day off! You can always let it ring. It's very freeing.")
                 }.padding(.top, 12)
             }
             Text("Follow the arrows. When something comes up, Dad stops safely and puts the brake on. About five minutes.").font(
@@ -140,8 +142,8 @@ struct RushSheet: View {
                     }
                     ForEach(Rush.soothing.indices, id: \.self) { answer(Rush.soothing[$0].label, $0) }
                 case .rain:
-                    caller("Rain", "A chance to try the cover", "cloud.rain.fill", Ink.sky)
-                    words("Pull in, brake on. The cover's in the bag somewhere. You packed it! Well done, you.")
+                    caller("Rain", "As seen in no forecast", "cloud.rain.fill", Ink.sky)
+                    words("Pull in, brake on. The cover's in the bag, underneath everything you've ever owned.")
                     answer("Cover on, umbrella up", 0)
                 case .work:
                     caller("Work", "It's your day off", "briefcase.fill", Ink.sand)
@@ -151,7 +153,7 @@ struct RushSheet: View {
                 case .pile:
                     Text("ALL AT ONCE").font(.loud(29)).foregroundStyle(Ink.red)
                     words(
-                        "The cover's come loose, the dummy's gone, home's typing and work has one more thing. Brake on. One at a time. We can do this."
+                        "The cover's come loose, the dummy's gone, home's typing and work has \"one tiny thing\". Brake on. You've got two hands and a chin."
                     )
                     answer("Deep breath", 0)
                 }

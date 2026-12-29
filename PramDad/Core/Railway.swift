@@ -10,15 +10,15 @@ public struct Station: Codable, Hashable, Identifiable {
 
 public enum Railway {
     public static let homes: [Station] = [
-        .init(name: "St Albans City", minutes: 32, quip: "A cathedral, a market and lovely park walks."),
-        .init(name: "Radlett", minutes: 38, quip: "Peaceful, with lots of friendly faces."),
-        .init(name: "Elstree & Borehamwood", minutes: 34, quip: "They make films here. Today you're the star."),
-        .init(name: "Mill Hill Broadway", minutes: 29, quip: "Green hills, and London on your doorstep."),
-        .init(name: "Hendon", minutes: 25, quip: "Handy for everywhere. She loves the lorries."),
-        .init(name: "Brent Cross West", minutes: 22, quip: "Shiny, new and nice and easy with a pram."),
-        .init(name: "Cricklewood", minutes: 20, quip: "One stop from almost everywhere."),
-        .init(name: "West Hampstead", minutes: 17, quip: "Three stations and plenty of fellow parents."),
-        .init(name: "Kentish Town", minutes: 14, quip: "Practically there. A nice, gentle start.")
+        .init(name: "St Albans City", minutes: 32, quip: "A cathedral, a market and nine kinds of oat milk."),
+        .init(name: "Radlett", minutes: 38, quip: "Very peaceful. We're so sorry."),
+        .init(name: "Elstree & Borehamwood", minutes: 34, quip: "They make films here. Yours is a comedy."),
+        .init(name: "Mill Hill Broadway", minutes: 29, quip: "Green hills. You'll feel every one of them."),
+        .init(name: "Hendon", minutes: 25, quip: "You can see the motorway. She thinks it's marvellous."),
+        .init(name: "Brent Cross West", minutes: 22, quip: "So new, it still has that new station smell."),
+        .init(name: "Cricklewood", minutes: 20, quip: "One stop from almost everywhere. Almost."),
+        .init(name: "West Hampstead", minutes: 17, quip: "Three stations, forty buggies, one long pavement of nodding."),
+        .init(name: "Kentish Town", minutes: 14, quip: "Practically there. You'll still be running late. Everybody is.")
     ]
     public static func home(_ name: String) -> Station { homes.first { $0.name == name } ?? homes[0] }
     /// minutes to take off for stations before Blackfriars (simulated)
@@ -39,11 +39,11 @@ public enum Railway {
     }
 
     public static let hiccups = [
-        "We're waiting outside West Hampstead for another train to pass.",
-        "We've four carriages today, so it's a bit cosy.",
-        "There's a swan on the line. We're giving it time. We love swans.",
-        "Our driver's on the way. Won't be long.",
-        "Leaves on the line, so we're taking it steady."
+        "We're waiting outside West Hampstead. It's a nice bit of wall. She's a fan.",
+        "Eight carriages have become four. We're all friends now.",
+        "There's a swan on the line. It's been asked politely. It's thinking about it.",
+        "Our driver's on the way. By train. That one's late, too.",
+        "There are leaves on the line. In December. Somebody's been saving them."
     ]
 }
 
@@ -57,16 +57,18 @@ public struct WayBack {
             WayBack(
                 line: "The underground", from: "Baker Street", to: "West Hampstead",
                 note: "Four stops, with some stairs. Somebody will gladly help."),
-            WayBack(line: "On foot", from: "Exmouth Market", to: "Farringdon", note: "Downhill all the way. Lovely!"),
+            WayBack(
+                line: "On foot", from: "Exmouth Market", to: "Farringdon",
+                note: "Downhill all the way! Don't tell her about the way back."),
             WayBack(
                 line: "The deep, step-free train", from: "Tottenham Court Road", to: "Farringdon",
-                note: "One stop, and flat all the way. What a treat."),
+                note: "One stop, and flat all the way. You could weep. You did, a bit."),
             WayBack(
                 line: "The underground", from: "St James's Park", to: "London Blackfriars",
                 note: "Four stops. Time for a cuddle."),
             WayBack(
                 line: "The little local train", from: "Gospel Oak", to: "West Hampstead",
-                note: "Three stops, and a nice sit down.")
+                note: "Three stops, sitting down. You've had worse holidays.")
         ]
         let w = ways[max(0, min(5, episode - 1))]
         guard w.to == "West Hampstead", ["West Hampstead", "Kentish Town"].contains(home) else { return w }

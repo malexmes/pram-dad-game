@@ -142,7 +142,7 @@ final class Play: ObservableObject {
         } else if order[i] > step {
             wrong += 1
             glow = 1
-            flash = ["Not yet. Not yet!", "That's the clean one!", "Nearly! Have another go."][wrong % 3]
+            flash = ["Not yet. Not yet!", "That's the clean one!", "Nearly! That one goes on her, not you."][wrong % 3]
             Buzz.bad()
             Sound.shared.play(.poor, 0.4)
         }
@@ -175,7 +175,7 @@ final class Play: ObservableObject {
         flash =
             !looking
             ? "Eyes shut."
-            : q > 0.8 ? "That's the one!" : q > 0.5 ? "Lovely. A tiny bit of thumb." : "Nice bin! She'll look up in a second."
+            : q > 0.8 ? "That's the one!" : q > 0.5 ? "Lovely. A tiny bit of thumb." : "A lovely portrait of a bin."
         if tries == 3 || q > 0.9 {
             over = true
             let s = score
@@ -231,7 +231,7 @@ final class Play: ObservableObject {
         case .mute: "Hold to mute. Let go when they ask you."
         case .plates: "Tap whatever's nearly full. You've got this."
         case .basket:
-            easy ? "She sent it as a message too. What a star." : "Three things and a treat. Can you remember?"
+            easy ? "She sent it as a message too. She knows you so well." : "Three things and a treat. You had it a second ago."
         }
     }
 }

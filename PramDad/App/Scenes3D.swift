@@ -30,7 +30,7 @@ struct Set3D: UIViewRepresentable {  // a small set with Dad in it
         v.isAccessibilityElement = false
         v.delegate = c.coordinator
         let sign = UILabel()
-        sign.text = "One moment. Finding her other shoe."
+        sign.text = "One moment. She was wearing two shoes."
         sign.textColor = UIColor(Ink.biro)
         sign.font = UIFont(name: "PatrickHand-Regular", size: 21) ?? .systemFont(ofSize: 19)
         sign.textAlignment = .center

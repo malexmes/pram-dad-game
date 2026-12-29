@@ -35,10 +35,12 @@ public struct Result: Codable, Equatable {
         parts = [
             Part(
                 name: "The baby", got: min(40, baby), of: 40,
-                say: mood > 68 ? "Glowing" : mood > 45 ? "Mostly content" : "Ready for a cuddle"),
+                say: mood > 68 ? "Glowing" : mood > 45 ? "Mostly content" : "Has some notes"),
             Part(
                 name: "Home for bath time", got: time, of: 20,
-                say: left >= 0 ? "\(left) minutes to spare" : late < 20 ? "Dinner's keeping warm" : "Dinner's in the oven"),
+                say: left >= 0
+                    ? "\(left) minutes to spare"
+                    : late < 20 ? "Dinner's warm, if you're quick" : "Dinner's toast. It was always toast"),
             Part(name: "10 kilometres", got: walk, of: 20, say: String(format: "%.1f km on foot", d.walked)),
             Part(name: "London and coffee", got: fun, of: 10, say: "\(d.tally.stops) places, \(d.tally.coffees) coffees"),
             Part(
@@ -57,7 +59,7 @@ public struct Result: Codable, Equatable {
         line =
             passed
             ? d.story.finale
-            : "You're both home, safe and happy. That's what matters. Gran's making the sandwiches tomorrow."
+            : "You're both home, safe and happy. That's the whole job. Gran's making the sandwiches tomorrow. She's already started."
     }
 }
 

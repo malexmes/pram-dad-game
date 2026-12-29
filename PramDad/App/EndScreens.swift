@@ -6,7 +6,7 @@ struct Extra: View {
         let d = g.day
         let owed = max(0, 9.2 - (d?.walked ?? 0))
         let b = WayBack.of(d?.episode ?? 1, home: d?.home ?? "")
-        Page(title: "All three done!", note: "Look at you two. What a lovely day out.") {
+        Page(title: "All three done!", note: "Three out of three! You've told a lamp post.") {
             Card(tilt: -0.5) {
                 VStack(alignment: .leading, spacing: 14) {
                     Text(String(format: "%.1f km", d?.walked ?? 0)).font(.loud(40)).padding(.top, 8)
@@ -14,7 +14,7 @@ struct Extra: View {
                     Text(
                         owed > 0
                             ? "The walk to the front door is another 0.8. That still leaves \(String(format: "%.1f", owed)) to find."
-                            : "With the walk home, that's all ten. Your legs have been brilliant."
+                            : "With the walk home, that's all ten. Your legs would like a word."
                     ).font(.text(18)).fixedSize(horizontal: false, vertical: true)
                     Text(
                         "It is \(d?.time ?? ""). Bath is in \(d?.minutesLeft ?? 0) minutes. The train and the walk home take about \(Railway.ride(from: d?.home ?? "", to: d?.arrival ?? "") + 30)."

@@ -20,7 +20,8 @@ struct SettingsView: View {
                     Toggle(isOn: $g.me.settings.gentle) {
                         VStack(alignment: .leading) {
                             Text("Gentle mode")
-                            Text("A calmer baby and a bit more time.").font(.text(14)).foregroundStyle(Ink.grey)
+                            Text("A calmer baby and a bit more time. We'd all like this setting.").font(.text(14))
+                                .foregroundStyle(Ink.grey)
                         }
                     }
                 }.font(.text(18, bold: true)).tint(Ink.green).padding(.top, 10)

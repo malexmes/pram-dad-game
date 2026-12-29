@@ -104,16 +104,16 @@ public enum Item: String, Codable, CaseIterable, Identifiable {
     }
     public var why: String {
         switch self {
-        case .nappies: "You'll be glad of every one."
-        case .wipes: "For her, the pram and quite possibly you."
-        case .milk: "Happy tummy, happy baby."
-        case .snack: "A little something for little hands."
+        case .nappies: "You'll use none of these, or all of them at once."
+        case .wipes: "For her, the pram, your sleeve, that bench and a stranger."
+        case .milk: "Happy tummy, happy baby. Slightly damp shoulder."
+        case .snack: "For her. Mostly for her. She'll never know."
         case .spareClothes: "Future you'll be so grateful."
-        case .dummy: "There's always a spare in a wise dad's pocket."
-        case .toy: "Her very best friend. Keep it close."
+        case .dummy: "The first one's behind the sofa, with the others."
+        case .toy: "Her best friend. You're second. It's a close second."
         case .rainCover: "Keeps her dry, with room for fresh air."
-        case .blanket: "Warm layer, picnic rug and superhero cape."
-        case .coffeeCup: "Lid on, and kind to the planet too."
+        case .blanket: "Warm layer, picnic rug, cape. Mostly cape."
+        case .coffeeCup: "Keeps coffee warm for hours. You'll need every one of them."
         }
     }
     public var symbol: String {
@@ -136,11 +136,11 @@ public enum Weather: String, Codable, CaseIterable {
     case sun, cloud, rain, wind, cold
     public var title: String {
         switch self {
-        case .sun: "Sunshine!"
-        case .cloud: "Cloudy, bright in places"
-        case .rain: "Rain, with a brighter spell later"
-        case .wind: "Breezy"
-        case .cold: "Cold and crisp"
+        case .sun: "Sunshine! Nobody knows what to wear"
+        case .cloud: "Grey, with patches of other grey"
+        case .rain: "Rain, then slightly different rain"
+        case .wind: "Windy. Hold on to your hat. And hers"
+        case .cold: "Cold. Vest, jumper, coat, second coat"
         }
     }
     public var symbol: String {

@@ -45,28 +45,30 @@ public enum Trouble {
     /// The star of the show. It happens once every day, and never near a changing table.
     public static func poo(table: Int, episode: Int) -> Spanner {
         let scale = [
-            "a little surprise", "a proper one", "a big one", "a real whopper", "one for the family stories",
-            "one she told everybody about"
+            "a taster", "a proper one, with a second verse", "a sleeper hit", "a double album",
+            "one we'll mention at her wedding",
+            "one she announced herself, on the bus"
         ][max(0, min(5, episode - 1))]
         return Spanner(
             id: "poo", title: "POO EXPLOSION",
             text:
-                "A rumble. A pause. A very proud smile. It's \(scale). The nearest changing table on our map is \(table) metres away. You've practised for this!",
-            hint: "She's gone very quiet.", hurt: [.cleanliness: 60, .comfort: 25, .happiness: 12], place: .street, from: 1,
+                "A rumble. A pause. A very proud smile. It's \(scale). The nearest changing table on our map is \(table) metres away. She'd like to thank everybody who believed in her.",
+            hint: "She's gone very quiet. She's concentrating.", hurt: [.cleanliness: 60, .comfort: 25, .happiness: 12],
+            place: .street, from: 1,
             to: 6,
             choices: [
                 Choice(
                     "table", "Head for the changing table", game: .dash, min: 12, [.cleanliness: 75, .comfort: 30], mood: 4,
-                    good: "Clean, dry and smiling. That was really well done.",
-                    bad: "You made it! A bit messy, but she's clean and happy."),
+                    good: "Clean, dry and very pleased with herself. You'd think she'd done the changing.",
+                    bad: "You made it! So did most of it. She's clean and happy, and you've got a spare shirt. Somewhere."),
                 Choice(
                     "bench", "Lay the mat somewhere flat", game: .nappy, min: 7, [.cleanliness: 62, .comfort: 18], mood: 2,
-                    needs: .nappies, good: "One hand on her, all done in four minutes. You're getting good at this.",
-                    bad: "It went everywhere, and you both got the giggles. She's clean now."),
+                    needs: .nappies, good: "One hand on her, all done in four minutes. A jogger saluted.",
+                    bad: "It went everywhere. You both got the giggles. You've found some behind your ear."),
                 Choice(
                     "parent", "Ask another parent", game: .ask, min: 9, [.cleanliness: 66, .comfort: 24], mood: 9, kind: true,
                     good:
-                        "\"Oh, we've all been there! Here, let me help.\" A clean mat and a second pair of hands. All you had to do was ask."
+                        "\"Oh, we've all been there! Mine did it at a wedding. Mine.\" A clean mat and a second pair of hands. All you had to do was ask."
                 )
             ])
     }
@@ -74,184 +76,218 @@ public enum Trouble {
     public static let steps = Spanner(
         id: "steps", title: "Steps",
         text:
-            "Lots of them, with no ramp or lift on our map. Brake on while we think. People will gladly help. They just need asking.",
-        hint: "There are steps coming up.", hurt: [:], place: .steps, from: 1, to: 6,
+            "Lots of them, with no ramp or lift on our map. Brake on. You're British, so you'll have to do something truly frightening. You'll have to ask.",
+        hint: "Steps ahead. Who puts steps in a city?", hurt: [:], place: .steps, from: 1, to: 6,
         choices: [
             Choice(
                 "bump", "One step at a time, with a helper", game: .bump, min: 4, [.comfort: 4, .fun: 8], mood: 3,
-                good: "Straps checked, both hands on, a kind man steadying the front. She giggled at every step.",
-                bad: "You took it slowly and stopped for a rest. That's the way to do it."),
+                good: "Straps checked, a kind man steadying the front. She giggled at every step. So did he.",
+                bad: "You took it slowly, and stopped halfway to admire the view. It was a wall. You admired it."),
             Choice("ask", "Ask somebody for a hand", game: .ask, min: 3, [.happiness: 4], mood: 7, kind: true, good: "ask"),
             Choice(
                 "round", "Go the long way round", min: 9, [.rest: 6], mood: -1,
-                good: "A few minutes longer, and nice and easy. Good call.")
+                good: "A few minutes longer, and no steps at all. You feel like you've beaten the system.")
         ])
     /// Nobody offers, because nobody can read minds. Everybody says yes, because people are nice.
     public static let strangers = [
-        "\"Course I can!\" A man puts down his cello and takes the front. Straps checked, down you go together.",
-        "\"Oh, bless. Which end?\" A nurse on the way home takes the front, as if it's nothing at all.",
-        "Two teenagers take the front together. \"No worries, boss.\" What lovely lads.",
-        "\"Been there, mate. You're doing great.\" Another dad, and just what you needed to hear.",
-        "\"Mind the third step, it's a tall one.\" A station cleaner sees you safely down.",
-        "She stopped to help on her way to a train. \"There's always another one,\" she said."
+        "\"Course I can!\" says a man with a cello. \"This is the light one.\" Straps checked, and down you go together.",
+        "\"Oh, bless. Which end?\" says a nurse on the way home. You're not sure if they mean the pram.",
+        "Two teenagers take the front. \"No worries, boss.\" You've been called boss. You'll be telling people.",
+        "\"Been there, mate.\" Another dad. He's got a sock on his shoulder. You don't mention it. Nor does he. You've got one, too.",
+        "\"Mind the third step, it's a tall one.\" A station cleaner sees you safely down. The third step was, in fact, a tall one.",
+        "She stopped to help on her way to a train. \"There's always another one,\" she said. She meant trains. You thought about babies."
     ]
     /// What comes out while Dad finds his nerve.
     public static let asking = [
-        "Er.", "Hello! Sorry to bother you.", "I'm still learning, and I wondered...", "Could you give me a hand, please?"
+        "Er.", "Hello! Sorry. Hello. Sorry.", "I wonder if, um, it's a lovely pram, isn't it?",
+        "Could you give me a hand, please?"
     ]
 
     public static let all: [Spanner] = [
         Spanner(
-            id: "dummy", title: "Dummy overboard", text: "The dummy's on the pavement, next to a rather interested pigeon.",
+            id: "dummy", title: "Dummy overboard",
+            text: "The dummy's on the pavement. A pigeon's looking at it. The pigeon hasn't slept much either.",
             hint: "Ptoo.", hurt: [.comfort: 18, .happiness: 8], place: .street, from: 1, to: 4,
             choices: [
                 Choice(
                     "spare", "Produce the spare", min: 1, [.comfort: 24], mood: 5, needs: .dummy,
-                    good: "A clean one, straight from the pocket. You planned for this!"),
+                    good:
+                        "A clean one, straight from the pocket, without even looking. It's the coolest thing you'll do this year."
+                ),
                 Choice(
                     "chase", "Pick it up and find a clean one", game: .grip, min: 3, [.comfort: 18], mood: 1,
-                    good: "That one's in the bag for a proper wash. You found a clean one in the side pocket!",
-                    bad: "It took a bit of rummaging, but you found a clean one. Well done."),
+                    good: "That one's in the bag for a wash. You found a clean one, two raisins and your passport.",
+                    bad:
+                        "It took some rummaging, but you found a clean one. You also found last year's sun cream. You said hello to it."
+                ),
                 Choice(
                     "sing", "Sing instead", game: .rock, min: 3, [.comfort: 14, .fun: 8], mood: 2,
-                    good: "All five verses, and a smile at the end. She loves your voice.",
-                    bad: "You only knew two of the words. She loved both of them.")
+                    good: "All five verses, with actions. Somebody dropped 20p in the hood.",
+                    bad: "You only know two words of this song. She loved both of them. You sang them nineteen times.")
             ]),
         Spanner(
             id: "phone", title: "Eyes up, Dad",
-            text: "You've stopped to check the map. It's a busy pavement. Pull in by the wall, brake on, phone close.",
-            hint: "Let's stop before we look at the map.", hurt: [:], place: .street, from: 1, to: 6,
+            text:
+                "You've stopped to check the map, holding a nice phone out like a tray of cakes. Pull in by the wall, brake on, phone close.",
+            hint: "Which way's north? Let's stop and look.", hurt: [:], place: .street, from: 1, to: 6,
             choices: [
                 Choice(
                     "grip", "Hold on tight", game: .grip, min: 1, [:], mood: 5,
-                    good: "Phone zipped away, both hands on the pram, eyes up. Hello, London!",
-                    bad: "A bit of a fumble, but you caught it. Zipped away now, both hands on the pram."),
+                    good: "Pocketed, zipped and patted twice. Then once more, for luck. Hello, London!",
+                    bad: "You juggled it, caught it and said a word that wasn't a word. Zipped away now, both hands on the pram."),
                 Choice(
                     "away", "Put it away and look around", min: 3, [.fun: 6], mood: 2,
-                    good: "You looked up and found the way. And what a view!")
+                    good: "You looked up, and there it was. London had been behind the phone the whole time.")
             ]),
         Spanner(
             id: "awake", title: "So nearly",
-            text: "She'd just dropped off when a leaf blower started up. Never mind. You know how to do this.",
-            hint: "She's just dropping off.", hurt: [.rest: 22, .happiness: 8], place: .street, from: 1, to: 5,
+            text: "Asleep! At last! And then a man starts a leaf blower. There's one leaf.",
+            hint: "She's asleep. It's quiet. It's a bit too quiet.", hurt: [.rest: 22, .happiness: 8], place: .street, from: 1,
+            to: 5,
             choices: [
                 Choice(
                     "rock", "Rock her gently", game: .rock, min: 6, [.rest: 30], mood: 2,
-                    good: "Fast asleep again. You're a natural.", bad: "One eye's still open, but she's calm. That counts."),
+                    good: "Fast asleep again. You've been swaying so long that you're doing it without the pram.",
+                    bad: "One eye's closed. The other one's on patrol. That counts as half asleep."),
                 Choice(
                     "walk", "Keep strolling, nice and steady", min: 9, [.rest: 22, .comfort: 5], mood: 0,
-                    good: "A gentle walk settled her. It settled you, too.")
+                    good: "Twice round the block, and she's off. Lap three was just for you.")
             ]),
         Spanner(
             id: "toy", title: "Teddy overboard",
-            text: "Her favourite toy's gone. It was here at the last corner. She's looking at you, and you'll sort it.",
+            text: "Teddy's gone. He was here at the last corner. Her lip's starting to go. So's yours.",
             hint: "Something small hit the pavement.", hurt: [.happiness: 26, .fun: 12], place: .street, from: 2, to: 6,
             choices: [
                 Choice(
                     "back", "Go back for it", game: .dash, min: 8, [.happiness: 34, .fun: 10], mood: 4,
-                    good: "Found it! Some kind person had sat it safely on a wall.",
-                    bad: "Found it, in a puddle. It'll be good as new after a wash."),
+                    good: "Found him! Some kind person had sat him on a wall, looking out over London. He'd had a lovely time.",
+                    bad: "Found him, in a puddle. He'll be as good as new after a wash. He won't talk about it."),
                 Choice(
                     "other", "Offer the reserve toy", min: 2, [.happiness: 18], mood: 1, needs: .toy,
-                    good: "She thought about it, then gave it a big hug."),
+                    good: "She looked at the understudy for a long time. Then she gave him the part."),
                 Choice(
                     "spoon", "Offer a wooden spoon", game: .catching, min: 3, [.happiness: 26, .fun: 14], mood: 2,
-                    good: "Best toy ever! She laughed all the way down the road.",
-                    bad: "Best toy ever! You've picked it up nine times, and she's delighted.")
+                    good: "Best toy ever! You've spent hundreds on toys. The spoon was 80p.",
+                    bad: "Best toy ever! She drops it, you pick it up. She's training you, and you're doing very well.")
             ]),
         Spanner(
             id: "shower", title: "Here comes the rain",
-            text: "It's raining, and you're ready for it. Pull in, brake on, and let's keep her cosy.",
+            text: "It's raining. Your phone says it isn't. Pull in, brake on, and don't argue with your phone.",
             hint: "Was that a drop of rain?",
             hurt: [.warmth: 24, .comfort: 10], place: .street, from: 1, to: 6,
             choices: [
                 Choice(
                     "cover", "Fit the rain cover", min: 2, [.warmth: 24, .comfort: 8], mood: 4, needs: .rainCover,
-                    good: "Cover on, air holes open, every popper done. You've been practising!"),
+                    good:
+                        "Cover on, air holes open, all eleven poppers done. One's left over. You've decided not to think about it."
+                ),
                 Choice(
                     "brolly", "Brake on, umbrella up", game: .grip, min: 4, [.warmth: 18, .fun: 8], mood: 1,
-                    good: "Brake on first, then the umbrella. You waited out the worst of it together.",
-                    bad: "It turned inside out, and she thought it was the funniest thing ever. She's nice and dry."),
+                    good:
+                        "Brake on first, then the umbrella. It opened first time. You looked round to see if anybody had noticed.",
+                    bad: "It turned inside out. She'd like you to do that again. She's nice and dry."),
                 Choice(
                     "shelter", "Shelter in a doorway", min: 11, [.warmth: 20, .happiness: 4], mood: 3, kind: true,
-                    good: "Two builders, a lawyer and a dog called Kevin. Everybody said hello to her.")
+                    good:
+                        "Two builders, a lawyer and a dog. Everybody said hello to her. The dog's called Kevin. The lawyer's called Biscuit."
+                )
             ]),
         Spanner(
             id: "granny", title: "A friendly word",
-            text: "A lady stops to say hello. She wonders if the little one's warm enough.",
+            text: "A lady stops to say hello. She thinks the baby needs a hat. The baby's wearing a hat. It's a very good hat.",
             hint: "Somebody's coming over to say hello.", hurt: [.fun: -4], place: .street, from: 1, to: 6,
             choices: [
                 Choice(
                     "nod", "Say thank you and have a chat", min: 3, [.happiness: 6], mood: 3, kind: true,
-                    good: "She raised five. \"You're doing a lovely job,\" she says, and gives you a biscuit. You needed that."),
+                    good:
+                        "She raised five. \"You're doing a lovely job,\" she says, and gives you a biscuit. You haven't cried at a biscuit before."
+                ),
                 Choice(
                     "two", "Check that she's warm enough", min: 2, [.warmth: 14, .comfort: -4], mood: -1,
-                    good: "You check the back of her neck, as the health visitor showed you. Lovely and warm.")
+                    good:
+                        "You check the back of her neck, as the health visitor showed you. Lovely and warm. Then the lady checks yours."
+                )
             ]),
         Spanner(
-            id: "pigeon", title: "Nine pigeons", text: "She had a rice cake. Now she has nine new friends.",
+            id: "pigeon", title: "Nine pigeons", text: "She had one rice cake. Now she has nine pigeons. Word gets round.",
             hint: "Somebody's spotted our snack.", hurt: [.food: 10, .happiness: 8], place: .street, from: 3, to: 6,
             choices: [
                 Choice(
                     "save", "Save the rice cake", game: .catching, min: 2, [.food: 14, .fun: 12], mood: 3,
-                    good: "Safe! She's still laughing at the flapping.",
-                    bad: "The pigeons got that one. She thought it was wonderful."),
+                    good: "Safe! She gave it a lick and dropped it anyway. Nine pigeons are very grateful.",
+                    bad: "The pigeons got that one. She clapped. You've been upstaged by a pigeon."),
                 Choice(
                     "give", "Open the spare snacks", min: 2, [.food: 18, .happiness: 6], mood: 1, needs: .snack,
-                    good: "You packed a spare. That's a dad who plans ahead.")
+                    good: "You packed a spare! You did a small, private fist pump. A man on a bench saw.")
             ]),
         Spanner(
             id: "strap", title: "Clever fingers",
-            text: "She's worked out the buckle! She's standing beside you, holding your hand and beaming.", hint: "Click.",
+            text:
+                "She's worked out the buckle. It took you three weeks, and there was a video. She's standing beside you, holding your hand and beaming.",
+            hint: "Click.",
             hurt: [.comfort: 6], place: .street, from: 4, to: 6,
             choices: [
                 Choice(
                     "catch", "Brake on, straps back on", game: .dash, min: 3, [.fun: 18], mood: 2,
-                    good: "Straps clicked and checked twice. She giggled the whole time.",
-                    bad: "It took a few goes. She's very wriggly and very proud. All clicked in now."),
+                    good: "Straps clicked, and checked twice. She checked them as well. You passed.",
+                    bad: "It took a few goes. It's like putting a duvet cover on an octopus. All clicked in now."),
                 Choice(
                     "race", "\"Can you help Daddy do the click?\"", min: 2, [.fun: 12, .happiness: 6], mood: 5,
-                    good: "She did it herself! You checked it, too. What a team.")
+                    good: "She did the click herself, and you checked it. She'd like to do it again. You're here until four.")
             ]),
         Spanner(
             id: "no", title: "A very big no",
-            text: "\"No.\" It's a big word for a little person. She's working out how to use it.",
-            hint: "Somebody's got big feelings.", hurt: [.happiness: 26, .comfort: 8], place: .street, from: 5, to: 6,
+            text: "\"No.\" To what? To pavements. To sleeves. To Tuesday. She isn't cross. She's just working through the list.",
+            hint: "Somebody's got big feelings, and very small shoes.", hurt: [.happiness: 26, .comfort: 8], place: .street,
+            from: 5, to: 6,
             choices: [
                 Choice(
                     "two", "Offer two choices, both yours", min: 3, [.happiness: 26], mood: 4,
-                    good: "\"Red cup or blue cup?\" She chose blue. She felt heard, and off you went."),
+                    good: "\"Red cup or blue cup?\" She chose green. You haven't got a green one. She was delighted with blue."),
                 Choice(
                     "wait", "Sit down and wait it out", game: .rock, min: 6, [.happiness: 30, .comfort: 8], mood: 1,
-                    good: "You sat with her until it passed. A passer-by smiled. \"Well done, you.\"",
-                    bad: "It took a while. You stayed calm and close, and that's what helped."
+                    good:
+                        "You sat down with her until it passed. A passer-by whispered, \"well done\". You've decided it was for both of you.",
+                    bad:
+                        "It took a while. Four tour groups went by. One took a leaflet from you. You weren't giving out leaflets."
                 ),
                 Choice(
                     "bribe", "A bit of banana", min: 1, [.happiness: 20, .food: 6], mood: 0, needs: .snack,
-                    good: "She was hungry! Now you know for next time.")
+                    good: "She was hungry! It was never about the sleeve. It's so often banana.")
             ]),
         Spanner(
             id: "roadworks", title: "Pavement closed",
-            text: "There are works ahead, and the pavement's narrow. No rush. Let's take the safe way through.", hint: "Cones.",
+            text:
+                "There are works ahead. A sign says use the other pavement. The other pavement has the same sign. They're pointing at each other.",
+            hint: "Cones.",
             hurt: [.comfort: 6], place: .walk, from: 1, to: 6,
             choices: [
                 Choice(
                     "squeeze", "Follow the marked path slowly", game: .dash, min: 3, [.fun: 8], mood: 3,
-                    good: "Slow and steady. The builders held the gate and gave you a wave.",
-                    bad: "You bumped a cone and said sorry to it. The builders loved that."),
+                    good: "Slow and steady. A builder held the gate and said, \"evening, madam\". He wasn't talking to you.",
+                    bad:
+                        "You bumped a cone, said sorry to it and stood it back up. The builders have asked if you're looking for work."
+                ),
                 Choice(
                     "around", "Go round", min: 8, [.rest: 6], mood: 0,
-                    good: "A whole new street, and a proper crossing. She waited for the green man with you.")
+                    good:
+                        "A whole new street, and a proper crossing. You waited for the green man. There were no cars. You waited anyway. That's who you are now."
+                )
             ]),
         Spanner(
             id: "queue", title: "The queue",
-            text: "There's a queue, so you joined it. You're not sure what it's for. How very British.",
+            text:
+                "There was a queue, so you joined it. You don't know what it's for. Nor does the man in front. He's been here since ten.",
             hint: "People, standing in a line.", hurt: [.fun: 8], place: .walk, from: 1, to: 6,
             choices: [
-                Choice("leave", "Slip away politely", min: 3, [:], mood: 1, good: "\"Excuse me, sorry, thank you.\" Off you go."),
+                Choice(
+                    "leave", "Slip away politely", min: 3, [:], mood: 1,
+                    good:
+                        "\"Sorry. Excuse me. Sorry. Thank you. Sorry.\" You've left, and you've apologised to the whole queue by name."
+                ),
                 Choice(
                     "chat", "Show everybody the baby", min: 6, [.happiness: 14, .fun: 12], mood: 6, kind: true,
-                    good: "Fourteen people waved. She waved to every one of them.")
+                    good: "Fourteen people waved. She waved to a bin. The bin had been very patient.")
             ]),
         Spanner(
             id: "rider", title: "Bicycle coming",
@@ -260,10 +296,12 @@ public enum Trouble {
             choices: [
                 Choice(
                     "tuck", "Tuck in and let them by", game: .grip, min: 1, [.fun: 8], mood: 3,
-                    good: "In by the wall, brake on. They said thank you, and she waved.",
-                    bad: "A bit of a squeeze, but everybody's fine. She got a wave."),
+                    good:
+                        "In by the wall, brake on. \"Thank you!\" \"Thank you!\" \"No, thank you!\" It took longer than the bike.",
+                    bad: "A bit of a squeeze, but everybody's fine. You smell faintly of somebody's noodles."),
                 Choice(
-                    "stop", "Stop, brake on, let them pass", min: 3, [:], mood: 0, good: "Stop and wait. It works every time.")
+                    "stop", "Stop, brake on, let them pass", min: 3, [:], mood: 0,
+                    good: "You stopped. They stopped. You waved them on. They waved you on. It's getting dark.")
             ]),
         Spanner(
             id: "delay", title: "Signal failure", text: "delay", hint: "The train sighs.", hurt: [.fun: 12, .comfort: 6],
@@ -271,36 +309,42 @@ public enum Trouble {
             choices: [
                 Choice(
                     "peek", "Peekaboo, whole carriage", game: .catching, min: 8, [.fun: 24, .happiness: 12], mood: 5,
-                    good: "A man in a suit joined in. The whole carriage was laughing.",
-                    bad: "You hid a bit too long, but what a smile when you came back!"),
+                    good: "A man in a suit joined in. Then his boss did. The whole carriage missed its stop.",
+                    bad: "You hid a bit too long. She'd started a new life. What a smile when you came back, though!"),
                 Choice(
                     "nap", "Try for a nap", game: .rock, min: 12, [.rest: 26], mood: 1,
-                    good: "She slept in your arms, and you watched the world go by. Bliss.",
-                    bad: "Wide awake, and very happy about it. There's so much to see.")
+                    good:
+                        "She slept in your arms, and you watched the world go by. You need the loo. You've needed it since Hendon. Worth it.",
+                    bad: "Wide awake, and thrilled about it. You, however, were gone for nearly a minute. It was glorious.")
             ]),
         Spanner(
             id: "coffee", title: "The lid",
-            text: "This morning's coffee, long since cold, has gone all over you. She's completely dry. Phew.",
-            hint: "Is that your coffee?", hurt: [:], place: .train, from: 1, to: 6,
+            text:
+                "This morning's coffee, long since cold, has gone all over your lap. She's completely dry. You look like you've had an exciting tunnel.",
+            hint: "Something's cold. Something's very cold.", hurt: [:], place: .train, from: 1, to: 6,
             choices: [
                 Choice(
                     "wipe", "Wipes. All the wipes", min: 3, [:], mood: 2, needs: .wipes,
-                    good: "Mopped up. You'll always bring the cup with the lid now."),
+                    good: "Mopped up. You now smell of baby wipes and espresso. In some parts of London, that's a candle."),
                 Choice(
-                    "own", "Style it out", min: 1, [.fun: 8], mood: -3, good: "She's never laughed so much. Worth it!")
+                    "own", "Style it out", min: 1, [.fun: 8], mood: -3,
+                    good: "You crossed your legs and looked out of the window like a man in a film. She's never laughed so much.")
             ]),
         Spanner(
             id: "smell", title: "Was that us?",
-            text: "There's a bit of a whiff. It might be you two. It happens to every family.",
+            text: "There's a whiff. The whole carriage is looking at its shoes. She's looking very, very proud.",
             hint: "Is that a whiff?", hurt: [.cleanliness: 24], place: .train, from: 2, to: 6,
             choices: [
                 Choice(
                     "loo", "Find the changing table on board", game: .nappy, min: 6, [.cleanliness: 34], mood: 2, needs: .nappies,
-                    good: "On a moving train, one hand on her the whole time. You deserve a medal!",
-                    bad: "A bit of a wobble, but you did it. She's clean and comfy."),
+                    good: "On a moving train, one hand on her the whole time. Surgeons have it easier. Surgeons get a table.",
+                    bad:
+                        "The train went left, the wipes went right, and you held on to her throughout. She's clean and comfy. You've got a wipe in your shoe."
+                ),
                 Choice(
                     "look", "Smile at the man opposite", min: 2, [.cleanliness: 6], mood: 3,
-                    good: "He smiled back. \"I've got three,\" he said. \"You're doing fine.\""
+                    good:
+                        "He smiled back. \"I've got three,\" he said. \"You're doing fine.\" Then, quietly, \"I think that one was me.\""
                 )
             ])
     ]

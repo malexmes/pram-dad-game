@@ -4,7 +4,7 @@ struct Notebook: View {
     @EnvironmentObject var g: Director
     var body: some View {
         let p = g.me
-        Page(title: "The notebook", note: "Everything we've done together so far.", back: { g.go(.title) }) {
+        Page(title: "The notebook", note: "Proof that you two did all this. On that much sleep!", back: { g.go(.title) }) {
             Card {
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], spacing: 14) {
                     stat("\(p.days)", "days out")

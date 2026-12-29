@@ -35,7 +35,7 @@ extension Play {
             step = k
             glow = 1
             Buzz.tap()
-            flash = b.loud ? "They heard that." : "You're on mute! It happens to everyone."
+            flash = b.loud ? "They heard that." : "You're on mute! Best thing you've said all day."
         }
     }
 

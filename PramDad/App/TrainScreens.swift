@@ -7,7 +7,9 @@ struct Board: View {
         let home = g.goingHome
         let b = WayBack.of(d?.episode ?? 1, home: d?.home ?? "")
         let from = home ? b.to : (d?.home ?? "")
-        Page(title: from, note: home ? "Home we go. What a day." : "Found the platform!") {
+        Page(
+            title: from, note: home ? "Home we go. You smell of milk and victory." : "Found the platform! Only asked four people."
+        ) {
             if home {
                 Card(tilt: 0.5, hole: false) {
                     VStack(alignment: .leading, spacing: 4) {
@@ -44,8 +46,8 @@ struct Board: View {
                                 Text(home ? "to \(d?.home ?? "")" : "to \(d?.arrival ?? "")").font(.text(18, bold: true))
                                 Text(
                                     t.roomy
-                                        ? "12 carriages. Plenty of room for a pram."
-                                        : "8 carriages. Cosy, but we'll fit."
+                                        ? "12 carriages. Room for a pram and all its luggage."
+                                        : "8 carriages. Everybody breathe in, please."
                                 ).font(.text(15)).fixedSize(horizontal: false, vertical: true)
                                 if t.late > 0 {
                                     Text("Running \(t.late) min late").font(.text(15, bold: true)).foregroundStyle(
@@ -88,7 +90,7 @@ struct Train: View {
             VStack {
                 VStack(spacing: 2) {
                     Text(home ? "Next stop, home" : "Next stop, London").font(.loud(24))
-                    Text(home ? "Fast asleep on the train. Bless her." : "Two noses on the window. She loves this.").font(
+                    Text(home ? "She's asleep. So is your arm." : "Two noses on the window. One of them's yours.").font(
                         .biro(19)
                     )
                     .foregroundStyle(Ink.biro)
@@ -138,7 +140,7 @@ struct Platform: View {
                         Text(line).font(.loud(22))
                         Text(
                             gone
-                                ? "No need to rush. There's another in nine minutes, with more room."
+                                ? "There's another in nine minutes. That's one song, or one sock."
                                 : "Brake off, both hands on. Hold to push her aboard."
                         ).font(
                             .biro(19)

@@ -127,10 +127,12 @@ struct MiniGame: View {
                                 ).background(RoundedRectangle(cornerRadius: 14).fill(Ink.paper))
                             Spacer(minLength: 0)
                             Bar(value: p.score, tint: Ink.green, height: 12)
-                            Text(p.held ? "You're doing great" : "Hold here").font(.text(20, bold: true)).foregroundStyle(.white)
-                                .frame(
-                                    maxWidth: .infinity, minHeight: 54
-                                ).background(RoundedRectangle(cornerRadius: 14).fill(p.held ? Ink.green : Ink.red))
+                            Text(p.held ? "You're a natural! Nearly" : "Hold here").font(.text(20, bold: true)).foregroundStyle(
+                                .white
+                            )
+                            .frame(
+                                maxWidth: .infinity, minHeight: 54
+                            ).background(RoundedRectangle(cornerRadius: 14).fill(p.held ? Ink.green : Ink.red))
                         } else {
                             Text("\"Of course.\"").font(.biro(24)).padding(.horizontal, 18).padding(.vertical, 6).background(
                                 RoundedRectangle(cornerRadius: 14).fill(Ink.yellow))

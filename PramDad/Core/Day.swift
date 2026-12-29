@@ -95,7 +95,7 @@ public struct Day: Codable, Equatable {
         if !asleep && moving && needs[.rest]! < 34 && needs[.food]! > 30 && needs[.cleanliness]! > 30 && episode < 6 {
             asleep = true
             tally.naps += 1
-            last = "And... she's asleep. You did that!"
+            last = "And... she's asleep. You now live here, on this spot."
         }
         energy = clamp(energy - minutes * (moving ? 0.17 : 0.07) * ease)
         wired = max(0, wired - minutes)
@@ -149,7 +149,7 @@ public struct Day: Codable, Equatable {
         pass(9)
         morale = clamp(morale - 3)
         add([.fun: 5])
-        last = "We let that one go. There's another in nine minutes, and it has more room."
+        last = "We let that one go. You both waved. There's another in nine minutes, and it has more room."
     }
 
     // MARK: walking
@@ -178,13 +178,14 @@ public struct Day: Codable, Equatable {
             w(
                 .fastest, 0.82, 0.96, max(stepsOnLine, 14), stepsOnLine > 0 ? "no" : "unknown",
                 stepsOnLine > 0
-                    ? "\(stepsOnLine) steps on our map along this line." : "The shortest, with no steps on our map."),
+                    ? "\(stepsOnLine) steps on our map along this line."
+                    : "The shortest, with no steps on our map. Suspiciously good."),
             w(.stepFree, 1.0, 1.0, 0, "yes", "Avoids every step on our map. A little longer and much easier."),
             w(.smooth, 1.12, 1.0, 0, "unknown", "Dad thinks it's quieter. Good for sleep."),
-            w(.facilities, 1.06, 1.02, 0, "unknown", "Goes past a changing table. Good thinking."),
+            w(.facilities, 1.06, 1.02, 0, "unknown", "Goes past a changing table. This is what romance looks like now."),
             Route(
                 way: .bus, walked: 0.3, ridden: straight, minutes: Int(8 + straight * 9), steps: 0, stepFree: "yes",
-                note: "There's a space for buggies. Brake on, facing backwards."),
+                note: "There's a space for buggies. Brake on, facing backwards. She likes to see where she's been."),
             Route(
                 way: .under, walked: 0.4, ridden: straight, minutes: Int(9 + straight * 4), steps: liftKnown ? 0 : 38,
                 stepFree: liftKnown ? "yes" : stairs != nil ? "no" : "unknown",
@@ -211,7 +212,8 @@ public struct Day: Codable, Equatable {
                 add([.cleanliness: 40])
                 tally.changes += 1
                 pass(5)
-                last = "Found the changing table. One hand on her the whole time."
+                last =
+                    "Found the changing table. One hand on her, one on the wipes, one on the bag. You counted again. Still two hands."
             }
         case .stepFree:
             tally.stepFree += 1
@@ -341,9 +343,14 @@ public struct Day: Codable, Equatable {
         if map[was] == c {
             morale = clamp(morale + 4)
             add([.happiness: w < 40 ? 16 : 5])
-            last = w < 40 ? "That was it! You listened, and you got it. Brilliant." : "Good call. You're getting to know her."
+            last =
+                w < 40
+                ? "That was it! You read her mind. It mostly said \"milk\"." : "Good call! It's almost as if you two have met."
         } else {
-            last = w < 30 ? "That was kind. Let's see what else she needs." : "Lovely. She enjoyed that."
+            last =
+                w < 30
+                ? "She enjoyed that. It wasn't the problem, but she enjoyed it."
+                : "Lovely. She'd like it again. And again. And again."
         }
         return last
     }

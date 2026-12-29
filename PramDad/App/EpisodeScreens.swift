@@ -26,7 +26,8 @@ struct Rosette: View {
 struct Episodes: View {
     @EnvironmentObject var g: Director
     var body: some View {
-        Page(title: "Days out", note: "Six days out. One growing baby. One dad getting better at this.", back: { g.go(.title) }) {
+        Page(title: "Days out", note: "Six days out. One gets bigger. One gets better. Both need a nap.", back: { g.go(.title) })
+        {
             ForEach(Story.episodes) { e in
                 let open = g.me.open(e.id)
                 let best = g.me.best[e.id]
@@ -95,7 +96,8 @@ struct Brief: View {
                 }.overlay(alignment: .bottomTrailing) { CoffeeRing().offset(x: 14, y: 18) }
             }
             if g.me.help(e.id) > 0 {
-                Text("Gran's made the sandwiches. Thank you, Gran!").font(.biro(20)).foregroundStyle(Ink.biro)
+                Text("Gran's made the sandwiches. There are enough for a football team.").font(.biro(20)).foregroundStyle(
+                    Ink.biro)
             }
         } foot: {
             Button("Pack the bag") { g.begin(e.id) }.buttonStyle(BigButton())
@@ -117,12 +119,15 @@ struct Bag: View {
     @State private var picked: [Item] = []
     var slots: Int { g.day?.story.slots ?? 6 }
     var body: some View {
-        Page(title: "Pack the bag", note: "There's room for \(slots). Pick what'll help her most.", back: { g.go(.episodes) }) {
+        Page(
+            title: "Pack the bag", note: "There's room for \(slots). You packed less for a fortnight in Spain.",
+            back: { g.go(.episodes) }
+        ) {
             HStack(spacing: 12) {
                 Image(systemName: g.day?.weather.symbol ?? "cloud.fill").font(.system(size: 30)).foregroundStyle(Ink.green)
                 VStack(alignment: .leading) {
                     Text(g.day?.weather.title ?? "").font(.text(18, bold: true))
-                    Text("Today's forecast. We'll be ready either way.").font(.biro(17)).foregroundStyle(Ink.biro)
+                    Text("Today's forecast. Said with real confidence.").font(.biro(17)).foregroundStyle(Ink.biro)
                 }
                 Spacer()
             }.padding(14).background(RoundedRectangle(cornerRadius: 14).fill(Ink.paper))
@@ -160,8 +165,10 @@ struct Bag: View {
                 }
             }
         } foot: {
-            Button(picked.count == slots ? "That's us ready" : "\(picked.count) of \(slots) in the bag") { g.pack(picked) }
-                .buttonStyle(BigButton()).disabled(picked.count < slots).opacity(picked.count < slots ? 0.5 : 1)
+            Button(picked.count == slots ? "We're ready! Nobody breathe" : "\(picked.count) of \(slots) in the bag") {
+                g.pack(picked)
+            }
+            .buttonStyle(BigButton()).disabled(picked.count < slots).opacity(picked.count < slots ? 0.5 : 1)
         }
     }
 }

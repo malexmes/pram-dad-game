@@ -65,7 +65,7 @@ struct Dress: View {
     @EnvironmentObject var g: Director
     var body: some View {
         Page(
-            title: "Who's going out?", note: "Take your time. There's no rush.",
+            title: "Who's going out?", note: "Take your time. She's not dressed yet.",
             back: { g.go(g.me.best.isEmpty ? .homes : .settings) }
         ) {
             Set3D { Stage(.home, look: g.me.look, episode: 1) }.id("\(g.me.look)").frame(height: 290).clipShape(

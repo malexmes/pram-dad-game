@@ -92,10 +92,10 @@ public struct Rush: Equatable {
     /// She is busy too, and on his side. Never cross, never keeping score.
     public var hello: String {
         [
-            "\"Hello, love! My meeting finished early, so I had to ring. How are my two?\"",
-            "\"Hi! I'm on my way back from site, with proper hard hat hair. How are you both?\"",
-            "\"It's me! I put that shelf up, and it's level. I'm so proud of it. How's it going?\"",
-            "\"Hello, you two! I finished my big project today. I can't wait to tell you. How are you doing?\""
+            "\"Hello, love! My meeting finished early. I checked twice, then I ran. How are my two?\"",
+            "\"Hi! I'm on my way back from site. My hair's still wearing the hard hat. How are you both?\"",
+            "\"It's me! I put that shelf up, and it's level. I've been to look at it six times. How's it going?\"",
+            "\"Hello, you two! I fixed the office printer today. They clapped. How are you doing?\""
         ][voice % 4]
     }
     public func ask(_ baby: String) -> String {
@@ -103,18 +103,18 @@ public struct Rush: Equatable {
             + "and something nice for you. Kiss \(baby) from me.\""
     }
     /// Either answer is a good one. The honest one is better.
-    public static let fine = "\"We're having a lovely time.\""
-    public static let honest = "\"It's a lot today, but we're learning.\""
+    public static let fine = "\"All under control. Mostly. Some.\""
+    public static let honest = "\"I've got a wipe in my shoe.\""
     public func reply(honest: Bool) -> String {
         honest
-            ? "\"It really is, and you're doing brilliantly. I had the same on Tuesday. I'll do bath tonight, so you put your feet up.\""
-            : "\"I love that. You're so good with her. Ring me any time, won't you?\""
+            ? "\"Ha! On Tuesday I gave a whole talk with a sticker on my forehead. You're doing brilliantly. I'll do bath tonight. You find the other shoe.\""
+            : "\"Lovely! What's that noise? No, don't tell me. You're so good with her. Ring me any time.\""
     }
 
     public var clue: String {
         [
-            "She's chewing her sleeve. Could she be hungry?", "She's looking all around. She'd love a game.",
-            "She's rubbing her eyes. Somebody's sleepy."
+            "She's eaten one sleeve. She's starting on yours.", "She's seen this road. She'd like to see something else, please.",
+            "She's rubbing her eyes and arguing with a cloud."
         ][
             cause.rawValue]
     }
@@ -122,28 +122,31 @@ public struct Rush: Equatable {
         (.hungry, "Stop for some milk", .bottle), (.bored, "The hat game", .catching), (.tired, "Rock and hum", .rock)
     ]
     public func soothed(_ c: Cause, quality q: Double) -> String {
-        if c != cause { return "Not quite what she was after, but she loved that you tried." }
-        if q < 0.45 { return "That helped. You're both getting the hang of this." }
+        if c != cause {
+            return "Not quite what she was after, but she gave you marks for effort. A man at the bus stop gave you a six."
+        }
+        if q < 0.45 { return "That's better. You're both down to a sniffle." }
         return [
-            "All gone! She was hungry, and you spotted it.",
-            "She laughed so much that you started laughing too.",
-            "All calm. You're still humming, and it's rather lovely."
+            "All gone in ninety seconds! She looked at the bottle, then at you, as if you'd invented it.",
+            "She laughed so much that you laughed, and then a cyclist laughed. Nobody knows why. It was the hat.",
+            "All calm. You're still humming. You'll be humming on Thursday."
         ][c.rawValue]
     }
     public func covered(_ q: Double) -> String {
         q > 0.45
-            ? "She's warm, dry and enjoying the view. Well done! Now pop your own hood up."
-            : "The umbrella turned inside out, but she's dry as toast. That's what counts."
+            ? "She's warm, dry and enjoying the view. You're none of those. Pop your hood up, love."
+            : "The umbrella's now a bowl, but she's as dry as toast. You can have the bowl."
     }
 
     public static let working = "\"So sorry, I know it's your day off. Two minutes, I promise.\""
-    public static let later = "You let it ring. It's family time. They send a thumbs up and a picture of their own toddler."
+    public static let later =
+        "You let it ring. It's family time. They send a thumbs up, and a photo of their toddler in a saucepan."
     public func worked(_ q: Double, _ baby: String) -> String {
         q > 0.75
-            ? "You answered everything, and she didn't mind a bit. Brilliant."
+            ? "You sounded calm, clever and fully dressed. Nobody saw the hat."
             : q > 0.45
                 ? "\"Was that a seagull?\" That was \(baby). \"Tell her she makes a fair point.\""
-                : "The whole team heard \(baby), and they'd love her to join every week."
+                : "The whole team heard \(baby). She's been invited to the next one. You haven't."
     }
     /// What comes down the line while Dad has a thumb on the button.
     public static let noises = ["WAAAH", "BUS", "SQUAWK", "WAAAH", "DRILL", "BABABA", "PIGEON"]
@@ -158,19 +161,19 @@ public struct Rush: Equatable {
     ]
     public func piled(_ q: Double) -> String {
         q > 0.75
-            ? "All four at once, one step at a time. You were brilliant!"
+            ? "All four, at once! You were magnificent. The only witness was a pigeon."
             : q > 0.45
-                ? "A kind woman held the umbrella while you sorted the rest. People are lovely."
-                : "That was a lot, and you got through it. The rain's easing. You're both just fine."
+                ? "A kind woman held the umbrella while you sorted the rest. She's done this before. She had a wipe in her shoe, too."
+                : "It all happened at once, and then it all stopped. You're both fine. You've been looking for the spare dummy. It's in your mouth."
     }
     /// What is left at the end, said by her.
     public func thanks(_ baby: String) -> String {
         let right = shopped ?? 0
         let shop =
             right >= 1
-            ? "You remembered everything! In all that rain."
+            ? "You remembered everything! In the rain! Who are you?"
             : right >= 0.5
-                ? "You got nearly all of it. You're a star." : "I'd never have thought of these. I love them all."
+                ? "Nearly all of it! I'd have forgotten the bag." : "Not one thing on the list. I love every one of them."
         return
             "\"\(shop) Come here, both of you! Dry socks are on the radiator. I'll do bath with \(baby). You have a sit down.\""
     }
@@ -178,23 +181,23 @@ public struct Rush: Equatable {
     /// What Dad mutters while he walks.
     public static let mutters: [Moment: [String]] = [
         .home: [
-            "That's home ringing! Let's pull in first.", "My favourite ringtone! Brake on, then answer.",
-            "Let's find a safe spot to stop."
+            "That's home ringing! Pull in, brake on, sound calm.", "My favourite ringtone! Brake on. Now, which pocket?",
+            "Five pockets, one phone. Let's stop and have a look."
         ],
         .cry: [
-            "I hear you. Let's work it out.", "It's all right, poppet. I've got you.",
+            "I hear you. I think Watford can hear you.", "It's all right, poppet. I cry at adverts.",
             "We'll work this out together, you and me."
         ],
         .rain: [
-            "Is that rain? We're ready for this.", "A bit of rain! Let's get you covered.",
-            "Cover on, air holes open. I've practised this."
+            "Is that rain? I packed for this! I packed for everything!", "The forecast said dry. The forecast must be indoors.",
+            "Cover on, air holes open. I practised on a melon."
         ],
-        .work: ["That's work. It can wait while we stop.", "Work's ringing. Safe spot first."]
+        .work: ["That's work. On my day off. They must miss me.", "Two calls, one phone. I've never been so popular."]
     ]
     public static let quiet = [
-        "Listen to that. All calm. Aren't we clever?", "I think we're getting good at this.",
-        "This is going really well, you know.",
-        "Both hands on the pram. Lovely day for it."
+        "Listen to that. Nothing. Don't tell anybody.", "I nearly said it's going well. I didn't say it. You heard me.",
+        "This is going well. I'll put it in the diary.",
+        "Don't think about the shopping list. Now I'm thinking about cake."
     ]
 
     // MARK: where, and what is on the shelf

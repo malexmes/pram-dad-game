@@ -53,7 +53,7 @@ struct Plan: View {
                             ).overlay(RoundedRectangle(cornerRadius: 12).stroke(Ink.ink, lineWidth: on ? 3 : 1.2))
                         }.buttonStyle(.plain)
                     }
-                    Text("Dad drew these lines himself, bless him. Please don't navigate by them.").font(.biro(17))
+                    Text("Dad drew these lines himself. He's very proud. Please don't navigate by them.").font(.biro(17))
                         .foregroundStyle(
                             Ink.biro)
                 }.padding(.horizontal, 16).padding(.vertical, 6)
@@ -75,7 +75,7 @@ struct Stride: View {
     @State private var told = false
     @State private var seen: Set<Int> = []
     @State private var done = false
-    private let things = ["Bus!", "Good dog", "What a lovely door"]
+    private let things = ["Bus!", "Good dog", "That's a very good door"]
     private var spots: some View {
         GeometryReader { q in
             ForEach(0..<3, id: \.self) { i in
@@ -111,7 +111,8 @@ struct Stride: View {
                     Bar(value: t, tint: Ink.red)
                     Text(
                         g.day?.asleep == true
-                            ? "She's asleep! Look at that little face." : "Tap what you see and show her London."
+                            ? "She's asleep! Quick, enjoy your... oh, she's up. No! Asleep."
+                            : "Tap what you see. Pointing is ninety per cent of the job."
                     ).font(.biro(18)).foregroundStyle(Ink.biro).fixedSize(horizontal: false, vertical: true)
                 }
             }.padding(.horizontal, 14)
