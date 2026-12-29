@@ -1,0 +1,23 @@
+name: iPhone build
+on: { push: { branches: [main] }, workflow_dispatch: { inputs: { eps: { description: "Episodes to play", default: "1" } } } }
+permissions: { contents: read }
+concurrency: { group: ios, cancel-in-progress: true }
+jobs:
+  rules:
+    runs-on: macos-15
+    steps: [{ uses: actions/checkout@v4 }, { run: "swift test 2>&1 | tail -40" }]
+  app:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          set -o pipefail; xcodebuild -version
+          xcodebuild -project PramDad.xcodeproj -target PramDad -configuration Release -sdk iphonesimulator ARCHS=arm64 CODE_SIGNING_ALLOWED=NO SYMROOT=$PWD/out build > build.log 2>&1 || { grep -E "error:|warning: unre" build.log | sort -u | head -60; tail -5 build.log; exit 1; }
+          grep -E "warning:" build.log | sort -u | head -20; du -sh out/Release-iphonesimulator/PramDad.app
+      - name: Play
+        run: bash tools/play.sh "${{ github.event.inputs.eps || '1' }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: play, path: "shots\nbuild.log", retention-days: 14 }
