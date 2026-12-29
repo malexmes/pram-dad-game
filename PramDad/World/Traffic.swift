@@ -19,13 +19,18 @@ final class Traffic {
         cars = []
     }
 
-    func tick(_ dt: Float, me at: Spot) {
+    func tick(_ dt: Float, me at: Spot, eye: SIMD3<Float>) {
         frame += 1
         let me = SIMD2(Float(at.x), Float(at.z))
         if cars.count < 9 && frame % 24 == 0 { send(near: me) }
         for i in cars.indices.reversed() where !drive(i, dt, me) {
             cars[i].node.removeFromParentNode()
             cars.remove(at: i)
+        }
+        // a car between the camera and Dad steps out of the picture
+        for c in cars {
+            let p = c.node.simdPosition
+            c.node.isHidden = simd_distance(SIMD2(p.x, p.z), SIMD2(eye.x, eye.z)) < c.long / 2 + 1.1
         }
     }
 

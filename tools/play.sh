@@ -2,6 +2,7 @@
 # Installs the app in an iPhone simulator, lets the test player loose and keeps pictures, a film and the memory log.
 set -u; mkdir -p shots; EPS=${1:-1}
 ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; l=[x for k in sorted(d) if 'iOS' in k for x in d[k]]; print((([x for x in l if x['name']=='iPhone 16'] or [x for x in l if x['name'].startswith('iPhone')])[-1])['udid'])")
+if [ "$EPS" = 7 ]; then S=$(xcrun simctl create Small com.apple.CoreSimulator.SimDeviceType.iPhone-SE-3rd-generation) && ID=$S; fi   # the smallest screen we support
 xcrun simctl boot $ID; xcrun simctl bootstatus $ID -b > /dev/null; sleep 40; xcrun simctl install $ID out/Release-iphonesimulator/PramDad.app
 xcrun simctl launch $ID com.malexmes.pramdad -bot -eps $EPS
 xcrun simctl io $ID recordVideo --codec hevc --force full.mov & REC=$!

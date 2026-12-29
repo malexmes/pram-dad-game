@@ -190,7 +190,7 @@ final class World: NSObject {
                 dad.startled = 0.5
                 onEvent?(.person)
             }
-            traffic.tick(dt, me: at)
+            traffic.tick(dt, me: at, eye: chase.node.simdPosition)
         }
         chase.follow(spot, heading, moving: speed > 0.4, walls: city.walls, dt)
         if frame % 20 == 0 { city.stream(at) }

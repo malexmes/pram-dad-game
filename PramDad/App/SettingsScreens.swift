@@ -55,7 +55,7 @@ struct SettingsView: View {
 struct Credits: View {
     @EnvironmentObject var g: Director
     private let list: [(String, String)] = [
-        ("Made by", "Andrew Jude Rajanathan. Made with Claude Code. The words, the pram, the sounds and the music are original."),
+        ("Made by", "Andrew Jude Rajanathan. Built with the help of AI coding tools. The words, the pram, the sounds and the music are original."),
         (
             "A work of fiction",
             "The people, trains, times and events are made up. Real places appear because the game is set in London. Pram Dad is not connected with, endorsed by or paid for by any transport body, railway company, business, charity or place shown."
@@ -74,7 +74,7 @@ struct Credits: View {
         ),
         (
             "City models and map tools",
-            "Adapted from Boris Bikes, © altantutar and Terminum Labs, MIT licence. The idea of a game about daily London life was inspired by Boris Snatches by kreb."
+            "Adapted from Boris Bikes, © altantutar and Terminum Labs, MIT licence."
         ),
         ("Lettering", "Bowlby One, Cabin Condensed and Patrick Hand, SIL Open Font Licence 1.1."),
         (
