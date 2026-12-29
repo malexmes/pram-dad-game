@@ -1,0 +1,21 @@
+name: Quick test of All at Once
+# One mode, on whichever kind of Mac GitHub has free. Runs when this file changes, or by hand.
+on: { push: { branches: [main], paths: [".github/workflows/quick.yml"] }, workflow_dispatch: {} }
+permissions: { contents: read }
+concurrency: { group: quick, cancel-in-progress: true }
+jobs:
+  rush:
+    strategy: { fail-fast: false, matrix: { mac: [macos-26, macos-15, macos-15-intel] } }
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build for the simulator
+        run: |
+          set -o pipefail; xcodebuild -version; uname -m
+          xcodebuild -project PramDad.xcodeproj -target PramDad -configuration Release -sdk iphonesimulator ARCHS=$(uname -m) CODE_SIGNING_ALLOWED=NO SYMROOT=$PWD/out build > build.log 2>&1 || { grep -E "error:" build.log | sort -u | head -80; tail -5 build.log; exit 1; }
+      - name: Play All at Once, twice
+        run: bash tools/play.sh 9
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "rush-${{ matrix.mac }}", path: shots, retention-days: 30, if-no-files-found: ignore }
