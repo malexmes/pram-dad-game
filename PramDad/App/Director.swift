@@ -104,7 +104,7 @@ final class Director: ObservableObject {
         disk.async { s.save(p) }
     }
     func wake() {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { Sound.shared.start() }  // never in the way of opening
+        Sound.shared.start()
         if screen == .title { Sound.shared.tune("street") }
         world?.run()
     }
