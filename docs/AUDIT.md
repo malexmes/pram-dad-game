@@ -16,8 +16,10 @@ A player inside the app plays each day from the first screen to the last, using 
 |---|---|---|---|---|---|
 | Day 1 | Gold Dad 90 | 5.8 min | 276 MB | 13,503 | 90 |
 | Day 2 | Silver Dad 85 | 7.0 min | 236 MB | 14,336 | 163 |
+| Day 6 | Silver Dad 87 | 6.8 min | 243 MB | 17,647 | 106 |
+| Side missions | Two done | 3.0 min | 290 MB | 8,567 | 124 |
 
-On the newest build GitHub had no Mac free for day 3, day 4, day 5, day 6 and side missions, so those are proved on the build before it. The newest build changes the loading screen, the rain, the weather on day 4 and two screen changes, and no rules of the game.
+On the newest build GitHub had no Mac free for day 3, day 4 and day 5, so those are proved on the build before it. The newest build changes the loading screen, the rain, the weather on day 4 and two screen changes, and no rules of the game.
 
 **The build before it, `f6c2501`**
 
@@ -72,7 +74,7 @@ Checked against the [App Review Guidelines](https://developer.apple.com/app-stor
 | 1.4.1 | No unsafe health advice | Pass | Credits say it is not advice and send parents to a health visitor or the NHS |
 | 1.5 | A way to reach the developer | Pass | Support address in the listing. The GitHub issues page is public |
 | 1.6, 5.1 | Privacy | Pass | No network code, no permissions, nothing collected. Policy linked and also shown in the app |
-| 2.1 | Complete, no crashes, tested **on a device** | **Yours** | All six days and two side missions finish, in the simulator. On the newest build GitHub had no Mac free for day 3, day 4, day 5, day 6 and side missions, so those are proved on the build before it. The newest build changes the loading screen, the rain, the weather on day 4 and two screen changes, and no rules of the game. Apple's wording is "tested on-device", so play it on your iPhone first |
+| 2.1 | Complete, no crashes, tested **on a device** | **Yours** | All six days and two side missions finish, in the simulator. On the newest build GitHub had no Mac free for day 3, day 4 and day 5, so those are proved on the build before it. The newest build changes the loading screen, the rain, the weather on day 4 and two screen changes, and no rules of the game. Apple's wording is "tested on-device", so play it on your iPhone first |
 | 2.3.1 | No hidden features | Pass | The test player exists only in the simulator build. It is not in the iPhone build |
 | 2.3.3 | Screenshots show the game in use | Pass | `docs/store`: seven pictures from the game itself, enlarged by a tenth to the size Apple asks for |
 | 2.3.6 | Honest age rating | Pass | Answers ready in APP_STORE.md |
