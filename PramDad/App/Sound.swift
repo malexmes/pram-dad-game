@@ -75,12 +75,12 @@ final class Sound {
         tunes["street"] = buffer(Tunes.walk(rate: rate))
         tunes["lullaby"] = buffer(Tunes.lullaby(rate: rate))
         let news = NotificationCenter.default
-        news.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: nil) { [self] n in
+        _ = news.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: nil) { [self] n in
             if (n.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt) == AVAudioSession.InterruptionType.ended.rawValue {
                 desk.async { self.run() }
             }
         }
-        news.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: nil) { [self] _ in
+        _ = news.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: nil) { [self] _ in
             desk.async { self.run() }
         }
     }
