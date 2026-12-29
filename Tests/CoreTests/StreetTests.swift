@@ -24,19 +24,34 @@ final class StreetTests: XCTestCase {
             }
             let ground = [UInt8](d[o..<(o + 560 * 560)])
             o += ground.count
+            var roads: [Road] = []
+            for _ in 0..<(Int(read(UInt32.self)) / 5) {
+                roads.append(
+                    Road(read(Float.self), read(Float.self), read(Float.self), read(Float.self), width: read(Float.self)))
+            }
+            func road(_ p: Spot) -> Bool {
+                roads.contains { q in
+                    let (x, z) = (Float(p.x) - q.x1, Float(p.z) - q.z1)
+                    let (dx, dz) = (q.x2 - q.x1, q.z2 - q.z1)
+                    let l = dx * dx + dz * dz
+                    let t = l > 0 ? min(1, max(0, (x * dx + z * dz) / l)) : 0
+                    return hypotf(x - dx * t, z - dz * t) < q.width / 2
+                }
+            }
             func dry(_ p: Spot) -> Bool {
                 let a = Int(((p.x - goal.x + 420) / 1.5).rounded())
                 let b = Int(((p.z - goal.z + 420) / 1.5).rounded())
                 return ground[max(0, min(559, b)) * 560 + max(0, min(559, a))] != 0
             }
-            let t = Trail(goal: goal, walls: walls, from: start)
+            let t = Trail(goal: goal, walls: walls, from: start, roads: roads)
             let moved = t.goal.far(goal)
             print(name, "finish moved", Int(moved), "m, walk", Int(t.left(start) ?? -1), "m")
             XCTAssertLessThan(moved, 30, "\(name): the finish is too far from the place")
             XCTAssertNotNil(t.left(start), "\(name): no way from the start")
             let (far, steps) = walk(t, from: start, walls)
             let off = steps.filter { !dry($0) }.count
-            print(name, "steps", steps.count, "off the ground", off)
+            let onRoad = stride(from: 0, to: steps.count, by: 20).filter { road(steps[$0]) }.count * 2000 / max(1, steps.count)
+            print(name, "steps", steps.count, "off the ground", off, "in the road", onRoad, "%")
             XCTAssertLessThan(Double(off), Double(steps.count) * 0.06, "\(name): the way leaves the ground")
             XCTAssertLessThan(far, 4, "\(name): stopped \(Int(far)) m short")
         }

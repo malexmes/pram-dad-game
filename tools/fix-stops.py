@@ -8,7 +8,8 @@ C, N = 1.5, 560; H = 420
 data = json.loads(F.read_text()); d = (ROOT / ".build/walls.bin").read_bytes(); o = 4
 for _ in range(struct.unpack_from("<I", d)[0]):
     l, = struct.unpack_from("<I", d, o); name = d[o + 4:o + 4 + l].decode(); o += 4 + l
-    sx, sz, gx, gz = struct.unpack_from("<4d", d, o); m, = struct.unpack_from("<I", d, o + 32); w = struct.unpack_from(f"<{m}f", d, o + 36); o += 36 + m * 4 + N * N   # the ground map at the end is not needed here
+    sx, sz, gx, gz = struct.unpack_from("<4d", d, o); m, = struct.unpack_from("<I", d, o + 32); w = struct.unpack_from(f"<{m}f", d, o + 36); o += 36 + m * 4 + N * N   # the ground map is worked out again below
+    v, = struct.unpack_from("<I", d, o); roads = struct.unpack_from(f"<{v}f", d, o + 4); o += 4 + v * 4
     ox, oz = gx - H, gz - H
     def grid(r):
         shut = bytearray(N * N)
@@ -22,6 +23,15 @@ for _ in range(struct.unpack_from("<I", d)[0]):
                 for b in range(math.ceil((z - r) / C), int((z + r) // C) + 1):
                     for a in range(math.ceil((x - r) / C), int((x + r) // C) + 1): shut[b * N + a] = 1
         return shut
+    tar = bytearray(N * N)   # nobody stops for a snack in the road
+    for q in range(0, v, 5):
+        x1, z1, x2, z2, t = roads[q:q + 5]; r = t / 2 + 1; st = int(math.hypot(x2 - x1, z2 - z1) / 1.2) + 1
+        for k in range(st + 1):
+            x, z = x1 + (x2 - x1) * k / st - ox, z1 + (z2 - z1) * k / st - oz
+            if min(x, z) < r + 2 or max(x, z) > 2 * H - r - 4: continue
+            for b in range(math.ceil((z - r) / C), int((z + r) // C) + 1):
+                for a in range(math.ceil((x - r) / C), int((x + r) // C) + 1):
+                    if math.hypot(a * C - x, b * C - z) <= r: tar[b * N + a] = 1
     open_ = outside(gx, gz); shut = bytearray(a or b != 1 for a, b in zip(grid(1.3), open_))   # roomier than the game asks for, so nobody has to squeeze
     def flood(k):
         D = {k: 0}; q = deque([k])
@@ -40,10 +50,10 @@ for _ in range(struct.unpack_from("<I", d)[0]):
     if D is None: print("NO GROUND", name); continue
     pos = lambda k: (round(ox + k % N * C, 1), round(oz + k // N * C, 1))
     far = lambda k: math.hypot(pos(k)[0] - sx, pos(k)[1] - sz)
-    wide = grid(4.5); g = next((k for _, k in near if k in D and not wide[k]), g); q = g != mid   # room to come round to Dad's face
+    wide = grid(4.5); snug = grid(3); g = next((k for w_ in (wide, snug) for _, k in near if k in D and not w_[k] and not tar[k]), g); q = g != mid   # room to come round to Dad's face
     D = flood(g)
-    start = min((k for k, v in D.items() if 200 < v * C * .85 < 245), key=far)
+    start = min((k for k, v in D.items() if 200 < v * C * .85 < 245), key=lambda k: far(k) + 60 * tar[k])
     x, z = pos(g) if q else (gx, gz); s = pos(start); walk = round(D[start] * C * .85)
-    print(f"{name:14} finish moved {math.hypot(x - gx, z - gz):4.0f} m, start moved {far(start):4.0f} m, walk {walk} m")
+    print(f"{name:14} finish moved {math.hypot(x - gx, z - gz):4.0f} m, start moved {far(start):4.0f} m, walk {walk} m", "IN THE ROAD" * tar[g])
     data["stops"][name] = {"x": x, "z": z, "sx": s[0], "sz": s[1], "walk": walk}
 F.write_text(json.dumps(data, separators=(",", ":"), ensure_ascii=False))

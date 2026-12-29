@@ -18,6 +18,14 @@ def tile(i, j):
     if gone(i, j - 1): s += [x, z + 4, x + 256, z + 4]
     if gone(i, j + 1): s += [x, z + 252, x + 256, z + 252]
     return s
+def roads(i, j):
+    f = RES / f"Map/t_{i}_{j}.pdt"
+    if not f.exists(): return []
+    d = zlib.decompress(f.read_bytes()[4:], -15); n, *g = struct.unpack_from("<6I", d, 4); ns, np, ne = struct.unpack_from("<3I", d, 28); o = 48 + n * 16 + sum(g) * 4 + ns * 8 + np * 7; r = []
+    for _ in range(ne):
+        c, w = struct.unpack_from("<Hf", d, o + 10); o += 16; p = struct.unpack_from(f"<{c * 2}f", d, o); o += c * 8
+        for k in range(0, c * 2 - 2, 2): r += [*p[k:k + 4], w]
+    return r
 RAIL = (141, 130, 115)
 def outside(gx, gz, size=560, c=1.5, half=420):
     """1 is open ground and 2 is ground under an arch or a roof. 0 is water, rails or nothing at all. Squares match those in Core/Nav.swift."""
@@ -46,8 +54,8 @@ if __name__ == "__main__":
     f.write(struct.pack("<I", len(stops)))
     for name, s in stops.items():
         ci, cj = math.floor(s["sx"] / 256), math.floor(s["sz"] / 256); w = [v for i in range(ci - 2, ci + 3) for j in range(cj - 2, cj + 3) for v in tile(i, j)]
-        b = name.encode(); f.write(struct.pack("<I", len(b)) + b + struct.pack("<4d", s["sx"], s["sz"], s["x"], s["z"]) + struct.pack("<I", len(w)) + struct.pack(f"<{len(w)}f", *w))
-        mask = outside(s["x"], s["z"]); f.write(mask)
+        b = name.encode(); f.write(struct.pack("<I", len(b)) + b + struct.pack("<4d", s["sx"], s["sz"], s["x"], s["z"]) + struct.pack("<I", len(w)) + struct.pack(f"<{len(w)}f", *w)); r = [v for i in range(ci - 2, ci + 3) for j in range(cj - 2, cj + 3) for v in roads(i, j)]
+        mask = outside(s["x"], s["z"]); f.write(mask + struct.pack("<I", len(r)) + struct.pack(f"<{len(r)}f", *r))
         for what, x, z in (("start", s["sx"], s["sz"]), ("finish", s["x"], s["z"])):
             if not standing(mask, x, z, s["x"], s["z"]): bad.append(f"{name}: the {what} is in a building, in water or on the rails")
   print(len(stops), "stops"); print("\n".join(bad)); sys.exit(bool(bad))

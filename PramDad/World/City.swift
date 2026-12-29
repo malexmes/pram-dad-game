@@ -47,8 +47,11 @@ final class City {
     /// Runs away from the main thread, then hands back the way to a goal.
     func trail(from at: Spot, to goal: Spot?, then: @escaping (Trail?) -> Void) {
         let walls = walls
+        let roads = tiles.values.flatMap(\.streets).flatMap { s in
+            zip(s.points, s.points.dropFirst()).map { Road($0.x, $0.y, $1.x, $1.y, width: s.width) }
+        }
         queue.async {
-            let trail = goal.map { Trail(goal: $0, walls: walls, from: at) }
+            let trail = goal.map { Trail(goal: $0, walls: walls, from: at, roads: roads) }
             DispatchQueue.main.async { then(trail) }
         }
     }

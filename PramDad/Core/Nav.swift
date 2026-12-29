@@ -80,18 +80,28 @@ public struct Walls {
     }
 }
 
+/// One straight piece of road.
+public struct Road {
+    let x1: Float, z1: Float, x2: Float, z2: Float, width: Float
+    public init(_ x1: Float, _ z1: Float, _ x2: Float, _ z2: Float, width: Float) {
+        (self.x1, self.z1, self.x2, self.z2, self.width) = (x1, z1, x2, z2, width)
+    }
+}
+
 /// The distance to the goal from everywhere near it, so there is always a way back to the trail, wherever the player wanders.
 public final class Trail {
     public let goal: Spot
     let n: Int, ox: Double, oz: Double, cell = 1.5
     private(set) var d: [Int32]
+    private var steps: [Int32]
     private var last = -1  // the last open square: next to a wall, stay on the side we came from
-    public init(goal: Spot, walls: Walls, half: Double = 420, from start: Spot? = nil) {
+    public init(goal: Spot, walls: Walls, half: Double = 420, from start: Spot? = nil, roads: [Road] = []) {
         n = Int(half * 2 / 1.5)
         ox = goal.x - half
         oz = goal.z - half
         var shut = [Bool](repeating: false, count: n * n)
         d = [Int32](repeating: -1, count: n * n)
+        steps = [Int32](repeating: 0, count: n * n)
         let n = n
         let ox = ox
         let oz = oz
@@ -133,20 +143,50 @@ public final class Trail {
             }
         }
         self.goal = g == mid ? goal : Spot(ox + Double(g % n) * c, oz + Double(g / n) * c)
-        var queue = [Int32(g)]
-        var h = 0
-        d[g] = 0
-        queue.reserveCapacity(n * n / 2)
-        while h < queue.count {
-            let k = Int(queue[h])
-            h += 1
-            let x = k % n
-            let z = k / n
-            if x < 1 || z < 1 || x > n - 2 || z > n - 2 { continue }
-            for o in [1, -1, n, -n] where !shut[k + o] && d[k + o] < 0 {
-                d[k + o] = d[k] + 1
-                queue.append(Int32(k + o))
+        // A square of road costs five of pavement, so the way keeps to the pavement and crosses where it has to.
+        var cost = [Int32](repeating: 1, count: n * n)
+        for q in roads {
+            let l = Double(hypotf(q.x2 - q.x1, q.z2 - q.z1))
+            let half = Double(q.width) / 2
+            let steps = max(1, Int(l / 1.2) + 1)
+            for k in 0...steps {
+                let t = Double(k) / Double(steps)
+                let x = Double(q.x1) + Double(q.x2 - q.x1) * t - ox
+                let z = Double(q.z1) + Double(q.z2 - q.z1) * t - oz
+                let (a0, a1) = (Int(((x - half) / c).rounded(.up)), Int(((x + half) / c).rounded(.down)))
+                let (b0, b1) = (Int(((z - half) / c).rounded(.up)), Int(((z + half) / c).rounded(.down)))
+                guard a0 > 0, b0 > 0, a1 < n - 1, b1 < n - 1, a0 <= a1, b0 <= b1 else { continue }
+                for b in b0...b1 {
+                    for a in a0...a1 where hypot(Double(a) * c - x, Double(b) * c - z) <= half { cost[b * n + a] = 5 }
+                }
             }
+        }
+        // the nearest squares first: one tray for each distance, used again every six
+        var trays = [[Int32]](repeating: [], count: 6)
+        trays[0] = [Int32(g)]
+        d[g] = 0
+        steps[g] = 0
+        var now: Int32 = 0
+        var idle = 0
+        while idle < 6 {
+            let tray = trays[Int(now) % 6]
+            trays[Int(now) % 6].removeAll(keepingCapacity: true)
+            idle = tray.isEmpty ? idle + 1 : 0
+            for k32 in tray where d[Int(k32)] == now {
+                let k = Int(k32)
+                let x = k % n
+                let z = k / n
+                if x < 1 || z < 1 || x > n - 2 || z > n - 2 { continue }
+                for o in [1, -1, n, -n] where !shut[k + o] {
+                    let next = now + cost[k + o]
+                    if d[k + o] < 0 || next < d[k + o] {
+                        d[k + o] = next
+                        steps[k + o] = steps[k] + 1
+                        trays[Int(next) % 6].append(Int32(k + o))
+                    }
+                }
+            }
+            now += 1
         }
     }
     /// Every square that can be reached from here. Small sealed pockets do not count, so it looks a little further when it has to.
@@ -200,7 +240,7 @@ public final class Trail {
         }
         return nil
     }
-    public func left(_ p: Spot) -> Double? { index(p).map { Double(d[$0]) * cell * 0.85 } }
+    public func left(_ p: Spot) -> Double? { index(p).map { Double(steps[$0]) * cell * 0.85 } }
     /// The next points of the way, about `every` metres apart.
     public func ahead(_ p: Spot, points: Int, every: Double = 3) -> [Spot] {
         guard var k = index(p) else { return [] }
