@@ -26,7 +26,7 @@ A player inside the app plays each day from the first screen to the last, using 
 
 These are simulator figures, on shared test computers that are often badly overloaded. They say nothing exact about a real phone. Pauses under 1.2 seconds are not counted. The last column counts later loading screens as well as walks.
 
-**How often it has stopped.** Once. On 29 December at 05:50 an older build stopped 11 seconds after opening, on an overloaded test computer. Apple's sound service did not answer for nine seconds, and iOS closes an app when that happens. The sound now has its own queue and starts after the title picture. Since that change the final four versions have been played 32 times from the first screen to the last, and none has stopped. That is a good sign and not proof. To show 99.9%, about 3,000 sessions without a stop are needed, and only Apple's own reports from real phones can give that.
+**How often it has stopped.** Twice on older builds, both times while opening. iOS once closed day 4 as it opened, and it has opened every time since that was changed. On 29 December at 05:50 an older build stopped 11 seconds after opening, on an overloaded test computer. Apple's sound service did not answer for nine seconds, and iOS closes an app when that happens. The sound now has its own queue and starts after the title picture. Since that change the final four versions have been played 32 times from the first screen to the last, and none has stopped. That is a good sign and not proof. To show 99.9%, about 3,000 sessions without a stop are needed, and only Apple's own reports from real phones can give that.
 
 **Still open: the first seconds.** In the simulator the screen freezes for a few seconds just after the app opens, while iOS draws the first 3D picture. Once, on a very overloaded computer, it lasted 82 seconds. The game did about 3 seconds of work in that time, so it was waiting. The first change took most of the freeze off the opening screen and moved it to the next one. A second change is aimed at that. Look for it on your phone.
 
@@ -53,7 +53,7 @@ These are simulator figures, on shared test computers that are often badly overl
 | 15 | Realistic, homely, cute music, matching icon | Part | The films. Four CC0 tunes, in the licence register. The owner has heard samples and is happy with them for now | Taste is yours to judge. It is a small game for a phone, not a studio's |
 | 16 | Six dads, six babies, mix and match | Pass | The family screen, on film | |
 | 17 | Three or four buttons | Pass | Street screen: walk, care, map, look round | |
-| 18 | Native, iPhone only, offline, under 700 MB, no crashes | Part | 346 MB at most over every play of the last four versions. One stop on an older build, answered at the top of this page | Measured in a simulator. A real iPhone has not been tried |
+| 18 | Native, iPhone only, offline, under 700 MB, no crashes | Part | 346 MB at most over every play of the last four versions. Two stops on older builds, answered at the top of this page | Measured in a simulator. A real iPhone has not been tried |
 | 19 | Everything ours, CC0 or open. No brands. Disclaimer | Pass | [ASSET_LICENSING.md](ASSET_LICENSING.md). `check.py` reads the words and data for about 100 names. In the Credits | |
 | 20 | App Store pack | Pass | [APP_STORE.md](APP_STORE.md), [PRIVACY.md](PRIVACY.md), [TESTFLIGHT.md](TESTFLIGHT.md), `docs/store` | |
 | 21 | Clean parts, tests, documents, audit | Pass | [ARCHITECTURE.md](ARCHITECTURE.md). `check.py` fails the build if the parts mix | |
@@ -71,7 +71,7 @@ Checked against the [App Review Guidelines](https://developer.apple.com/app-stor
 | 1.4.1 | No unsafe health advice | Pass | Credits say it is not advice and send parents to a health visitor or the NHS |
 | 1.5 | A way to reach the developer | Pass | Support address in the listing. The GitHub issues page is public |
 | 1.6, 5.1 | Privacy | Pass | No permissions, and nothing is collected. The optional sign-in is written but switched off ([ACCOUNT.md](ACCOUNT.md)), so no part of it is offered or used. Policy linked and also shown in the app |
-| 2.1 | Complete, no crashes, tested **on a device** | **Yours** | All six days, two side missions and All at Once finish, in the simulator. An older build was closed by iOS once while it opened: see the top of this page. Apple's wording is "tested on-device", so play it on your iPhone first |
+| 2.1 | Complete, no crashes, tested **on a device** | **Yours** | All six days, two side missions and All at Once finish, in the simulator. Older builds were closed by iOS twice while opening: see the top of this page. Apple's wording is "tested on-device", so play it on your iPhone first |
 | 2.3.1 | No hidden features | Pass | The test player exists only in the simulator build. It is not in the iPhone build |
 | 2.3.3 | Screenshots show the game in use | Pass | `docs/store`: seven pictures from the game itself, enlarged by a tenth to the size Apple asks for |
 | 2.3.6 | Honest age rating | Pass | Answers ready in APP_STORE.md |
