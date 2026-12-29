@@ -1,6 +1,6 @@
 # Audit: what was asked for, what was done, and the proof
 
-Date: 29 December 2026. Build checked: `6b4ac49`.
+Date: 29 December 2026. Build checked: `274c14b`.
 
 **How to read this.** *Pass* means it is done and the proof is named. *Part* means some of it is done, and the gap is stated. *Yours* means only the owner can do it. Nothing is marked Pass on trust.
 
@@ -10,51 +10,27 @@ Date: 29 December 2026. Build checked: `6b4ac49`.
 
 A player inside the app plays each day from the first screen to the last, using the same thumb stick as you. The build fails if it gets stuck or the app stops.
 
-**Newest build, `6b4ac49`: use this one**
+**Newest full run, `274c14b`**
 
-| | Result | Length | Most memory | Frames drawn | Slow frames |
+| | Result | Length | Most memory | Longest freeze while opening | Longest pause after the first street opens |
 |---|---|---|---|---|---|
-| Day 2 | Silver Dad 80 | 6.3 min | 237 MB | 14,039 | 59 |
-| Day 3 | Silver Dad 86 | 6.0 min | 304 MB | 12,288 | 66 |
-| Day 5 | Silver Dad 86 | 7.2 min | 320 MB | 17,941 | 197 |
-| Day 6 | Gold Dad 88 | 7.4 min | 242 MB | 17,737 | 79 |
-| Side missions, small iPhone | Two done | 3.3 min | 292 MB | 8,573 | 56 |
+| Day 1 | Gold Dad 93 | 7.6 min | 275 MB | 4.6 s | 1.9 s |
+| Day 2 | Silver Dad 86 | 8.2 min | 237 MB | 2.8 s | 1.9 s |
+| Day 3 | Gold Dad 92 | 7.3 min | 309 MB | 3.2 s | 1.4 s |
+| Day 4 | Gold Dad 92 | 7.2 min | 331 MB | 3.2 s | 1.6 s |
+| Day 5 | Gold Dad 89 | 9.6 min | 323 MB | 4.3 s | 1.9 s |
+| Day 6 | Gold Dad 90 | 9.8 min | 243 MB | 3.2 s | None over 1.2 s |
+| Side missions, small iPhone | Two done | 4.5 min | 288 MB | 3.9 s | None over 1.2 s |
+| Side missions, iPad | Two done | 4.7 min | 285 MB | 3.6 s | None over 1.2 s |
+| All at Once, twice | 97 and 96 | 6.2 min | 313 MB | 3.5 s | 3.1 s |
 
-GitHub had no Mac free for days 1 and 4 and the iPad. They passed on the build below, which has the same game and differs only in how the sound starts.
+These are simulator figures, on shared test computers that are often badly overloaded. They say nothing exact about a real phone. Pauses under 1.2 seconds are not counted. The last column counts later loading screens as well as walks.
 
-**The build before it, `d28fe22`**
+**How often it has stopped.** Once. On 29 December at 05:50 an older build stopped 11 seconds after opening, on an overloaded test computer. Apple's sound service did not answer for nine seconds, and iOS closes an app when that happens. The sound now has its own queue and starts after the title picture. Since that change the final four versions have been played 32 times from the first screen to the last, and none has stopped. That is a good sign and not proof. To show 99.9%, about 3,000 sessions without a stop are needed, and only Apple's own reports from real phones can give that.
 
-| | Result | Length | Most memory | Frames drawn | Slow frames |
-|---|---|---|---|---|---|
-| Day 1 | Gold Dad 90 | 5.8 min | 276 MB | 13,503 | 90 |
-| Day 2 | Silver Dad 85 | 7.0 min | 236 MB | 14,336 | 163 |
-| Day 4 | Gold Dad 90 | 5.4 min | 344 MB | 12,707 | 49 |
-| Day 5 | Silver Dad 85 | 7.1 min | 315 MB | 17,747 | 217 |
-| Day 6 | Silver Dad 87 | 6.8 min | 243 MB | 17,647 | 106 |
-| Side missions, small iPhone | Two done | 3.0 min | 290 MB | 8,567 | 124 |
-| Side missions, iPad | Two done | 2.9 min | 291 MB | 8,528 | 142 |
+**Still open: the first seconds.** In the simulator the screen freezes for a few seconds just after the app opens, while iOS draws the first 3D picture. Once, on a very overloaded computer, it lasted 82 seconds. The game did about 3 seconds of work in that time, so it was waiting. The first change took most of the freeze off the opening screen and moved it to the next one. A second change is aimed at that. Look for it on your phone.
 
-**One crash, found and answered.** At 05:50 this build stopped 11 seconds after opening, once in eight starts. The test computer was overloaded, and Apple's sound service did not answer for nine seconds. iOS closes an app when that happens. The sound used to start on the main thread while the app was opening. In the newest build it has its own queue and starts after the title picture. That build has opened five times out of five. Five starts cannot prove that a rare fault has gone, so please watch for it on your phone.
-
-**An earlier build, `2e2f15a`**
-
-| | Result | Length | Most memory | Frames drawn | Slow frames |
-|---|---|---|---|---|---|
-| Day 1 | Gold Dad 90 | 6.8 min | 234 MB | 13,408 | 346 |
-| Day 2 | Silver Dad 81 | 6.2 min | 216 MB | 13,922 | 188 |
-| Day 3 | Gold Dad 89 | 5.1 min | 293 MB | 11,898 | 212 |
-| Day 4 | Silver Dad 87 | 6.3 min | 338 MB | 12,644 | 68 |
-| Day 5 | Silver Dad 82 | 7.1 min | 301 MB | 17,913 | 206 |
-| Day 6 | Gold Dad 88 | 7.4 min | 234 MB | 17,905 | 223 |
-| Side missions, small iPhone | Two done | 2.8 min | 235 MB | 8,882 | 36 |
-
-A slow frame took more than 0.036 seconds. These are simulator figures, on a shared test computer that itself pauses at times. They say nothing exact about a real phone. On an older build, day 4 was once closed by iOS while it opened. It has opened every time since that was changed.
-
-**Still open: pauses in the simulator.** The picture sometimes stops for a while during a walk, then carries on. On the newest build the longest was about half a minute, on day 6. The likely causes are iOS preparing to draw something new and the overloaded test computer, but that is not proved. The camera now looks round behind the loading screen to prepare more in advance, which helped on some days and did not end it. On your phone, look for any stop longer than a blink and note where it was.
-
-## Not yet proved on the newest version
-
-On 29 December 2026 these were added after the builds measured below: Dad's new walk, kinder and funnier words, Nearly Nigel, the charity fundraisers and the CC0 music. The rule tests and `check.py` pass. The app has not yet been played from end to end with them, so the memory, crash and timing figures below are for the version before.
+**Still open: short pauses in a walk.** The picture sometimes stops for a second or two. In one test, day 5 stopped for 28 seconds. It has not happened again in the three plays of day 5 since, and the cause was not found. On your phone, look for any stop longer than a blink and note where it was.
 
 ## 1. Your brief, line by line
 
@@ -77,7 +53,7 @@ On 29 December 2026 these were added after the builds measured below: Dad's new 
 | 15 | Realistic, homely, cute music, matching icon | Part | The films. Four CC0 tunes, in the licence register. The owner has heard samples and is happy with them for now | Taste is yours to judge. It is a small game for a phone, not a studio's |
 | 16 | Six dads, six babies, mix and match | Pass | The family screen, on film | |
 | 17 | Three or four buttons | Pass | Street screen: walk, care, map, look round | |
-| 18 | Native, iPhone only, offline, under 700 MB, no crashes | Part | 344 MB at most over every day played on the last three builds. One crash, answered at the top of this page | Measured in a simulator. A real iPhone has not been tried |
+| 18 | Native, iPhone only, offline, under 700 MB, no crashes | Part | 346 MB at most over every play of the last four versions. One stop on an older build, answered at the top of this page | Measured in a simulator. A real iPhone has not been tried |
 | 19 | Everything ours, CC0 or open. No brands. Disclaimer | Pass | [ASSET_LICENSING.md](ASSET_LICENSING.md). `check.py` reads the words and data for about 100 names. In the Credits | |
 | 20 | App Store pack | Pass | [APP_STORE.md](APP_STORE.md), [PRIVACY.md](PRIVACY.md), [TESTFLIGHT.md](TESTFLIGHT.md), `docs/store` | |
 | 21 | Clean parts, tests, documents, audit | Pass | [ARCHITECTURE.md](ARCHITECTURE.md). `check.py` fails the build if the parts mix | |
@@ -94,8 +70,8 @@ Checked against the [App Review Guidelines](https://developer.apple.com/app-stor
 | 1.3 | Kids category has its own rules | Pass | We do not choose it, and the listing does not say "for kids" |
 | 1.4.1 | No unsafe health advice | Pass | Credits say it is not advice and send parents to a health visitor or the NHS |
 | 1.5 | A way to reach the developer | Pass | Support address in the listing. The GitHub issues page is public |
-| 1.6, 5.1 | Privacy | Pass | No network code, no permissions, nothing collected. Policy linked and also shown in the app |
-| 2.1 | Complete, no crashes, tested **on a device** | **Yours** | All six days and two side missions finish, in the simulator. One start in eight was closed by iOS on the build before the newest: see the top of this page. Apple's wording is "tested on-device", so play it on your iPhone first |
+| 1.6, 5.1 | Privacy | Pass | No permissions, and nothing is collected. The optional sign-in is written but switched off ([ACCOUNT.md](ACCOUNT.md)), so no part of it is offered or used. Policy linked and also shown in the app |
+| 2.1 | Complete, no crashes, tested **on a device** | **Yours** | All six days, two side missions and All at Once finish, in the simulator. An older build was closed by iOS once while it opened: see the top of this page. Apple's wording is "tested on-device", so play it on your iPhone first |
 | 2.3.1 | No hidden features | Pass | The test player exists only in the simulator build. It is not in the iPhone build |
 | 2.3.3 | Screenshots show the game in use | Pass | `docs/store`: seven pictures from the game itself, enlarged by a tenth to the size Apple asks for |
 | 2.3.6 | Honest age rating | Pass | Answers ready in APP_STORE.md |
@@ -107,13 +83,13 @@ Checked against the [App Review Guidelines](https://developer.apple.com/app-stor
 | 2.5.2 | Everything inside the app | Pass | Nothing is downloaded |
 | 3.1 | Payments | Pass | There are none in this version |
 | 4.1 | Not a copycat | Pass | Own idea, words and look. The music is CC0 and credited |
-| 4.2 | More than a thin app | Pass | Six days, eleven missions, nine little games, a 3D city |
+| 4.2 | More than a thin app | Pass | Six days, eleven missions, All at Once, a dozen or so little games, a 3D city |
 | 4.3 | Not spam | Pass | One app. No clones |
 | 5.2.1 | No protected material | Pass | The licence register. No logos, liveries, roundel, black cab, hire bike or modern landmark. Place names are used as plain facts |
 | 5.2.4, 5.2.5 | No hint of Apple's approval | Pass | None in the app or listing |
 | 5.6 | Honest conduct | Pass | No fake reviews and no begging for stars |
 
-Cannot apply, because the game has none of these: posts from users (1.2), contests and gambling (5.3), VPN (5.4), sign-in (4.8), adverts (2.5.18), web browsing (2.5.6), background work (2.5.4), location (5.1.5), subscriptions (3.1.2).
+Cannot apply, because the game has none of these: posts from users (1.2), contests and gambling (5.3), VPN (5.4), sign-in (4.8, while the optional one is switched off), adverts (2.5.18), web browsing (2.5.6), background work (2.5.4), location (5.1.5), subscriptions (3.1.2).
 
 ### How confident can we be?
 
@@ -133,7 +109,7 @@ That figure counts rules met, with proof. It is **not** a promise from Apple. A 
 |---|---|---|
 | Generated pictures | None. No image generator was used. The icon and portraits are renders of our own 3D models | `tools/` holds the recipes |
 | Generated or stock music | No generated music. Four CC0 tunes by a named composer | [ASSET_LICENSING.md](ASSET_LICENSING.md) |
-| Empty filler text | Short lines, written for this dad | `Core/Words.swift`, `Core/Episodes.swift` |
+| Empty filler text | Short jokes, written for this dad | `Core/Words.swift`, `Core/Episodes.swift` |
 | Invented facts | Places come from a map with a date. Growth comes from the WHO | BABY.md, ASSET_LICENSING.md |
 | Copied game with a new skin | No code from the earlier game | `check.py` |
 | Broken or unfinished parts | A test player finishes every day on every build | The `play` job |
