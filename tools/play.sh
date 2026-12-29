@@ -11,11 +11,12 @@ xcrun simctl list devices | grep $ID; xcrun simctl boot $ID; xcrun simctl bootst
 # a simulator that has just started keeps the Mac busy for minutes. Wait until it is calm, or a pause says nothing about the game
 W=$SECONDS; while [ $((SECONDS - W)) -lt 420 ] && [ "$(sysctl -n vm.loadavg | awk '{print ($2 > 12)}')" = 1 ]; do sleep 10; done; echo "waited $((SECONDS - W)) s for a calm Mac, load $(sysctl -n vm.loadavg)"
 xcrun simctl uninstall $ID com.malexmes.pramdad 2> /dev/null; xcrun simctl install $ID out/Release-iphonesimulator/PramDad.app
-xcrun simctl launch $ID com.malexmes.pramdad -bot -eps $EPS $([ $EPS = 7 ] && echo -account)
-xcrun simctl io $ID recordVideo --codec hevc --force full.mov & REC=$!
 DATA=$(xcrun simctl get_app_container $ID com.malexmes.pramdad data)
-# when the game stands still, look at what it is doing at that very moment
-( n=0; while sleep 0.5; do [ -e "$DATA/tmp/HANG" ] && [ $n -lt 12 ] && { n=$((n + 1)); P=$(pgrep -f "PramDad.app/PramDad" | head -1); uptime > shots/hang-$n.txt; ps -Aro %cpu,comm | head -8 >> shots/hang-$n.txt; sample $P 1 -mayDie -file shots/hang-$n.sample > /dev/null 2>&1; while [ -e "$DATA/tmp/HANG" ]; do sleep 0.3; done; }; done ) & SPY=$!
+xcrun simctl io $ID recordVideo --codec hevc --force full.mov & REC=$!
+# when the game stands still, look at what it is doing at that very moment, from before it opens
+( n=0; while sleep 0.5; do [ -e "$DATA/tmp/HANG" ] && [ $n -lt 12 ] && { n=$((n + 1)); P=$(pgrep -f "PramDad.app/PramDad" | head -1); sample $P 1 -mayDie -file shots/hang-$n.sample > /dev/null 2>&1; uptime > shots/hang-$n.txt; ps -Aro %cpu,comm | head -8 >> shots/hang-$n.txt; while [ -e "$DATA/tmp/HANG" ]; do sleep 0.3; done; }; done ) & SPY=$!
+xcrun simctl launch $ID com.malexmes.pramdad -bot -eps $EPS $([ $EPS = 7 ] && echo -account)
+DATA=$(xcrun simctl get_app_container $ID com.malexmes.pramdad data)
 END=$((SECONDS + ${LIMIT:-1080})); i=0   # a day that takes longer than this has gone wrong
 while [ $SECONDS -lt $END ]; do sleep 6; i=$((i + 1)); xcrun simctl io $ID screenshot --type jpeg shots/$(printf %03d $i).jpg > /dev/null 2>&1; grep -qE "FINISHED|FAILED" "$DATA/Documents/bot.log" && break; { [ $i = 14 ] || [ $i = 45 ]; } && { xcrun simctl launch $ID com.apple.Preferences > /dev/null; sleep 4; xcrun simctl launch $ID com.malexmes.pramdad > /dev/null; echo "went to another app and came back"; }; pgrep -f "PramDad.app/PramDad" > /dev/null || { echo "THE APP STOPPED"; touch shots/STOPPED; sleep 12; xcrun simctl spawn $ID log show --last 4m --style compact --predicate 'eventMessage CONTAINS[c] "pramdad" OR process == "PramDad"' > shots/why.log 2>&1; grep -iE "terminat|watchdog|8badf00d|exit|crash|fatal|jetsam" shots/why.log | tail -25 | cut -c1-400; break; }; done
 kill $SPY; kill -INT $REC; wait $REC; avconvert --source full.mov --output shots/play.m4v --preset PresetAppleM4V720pHD --replace > /dev/null 2>&1 || cp full.mov shots/play.mov; ls -la shots | tail -3; cp "$DATA/Documents/bot.log" shots/; cat shots/bot.log | tail -70; ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i pram && cp ~/Library/Logs/DiagnosticReports/*ram* shots/

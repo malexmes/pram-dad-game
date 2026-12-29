@@ -24,7 +24,7 @@ import SwiftUI
             let u = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("bot.log")
             FileManager.default.createFile(atPath: u.path, contents: nil)
             log = try? FileHandle(forWritingTo: u)
-            note("start eps \(only)")
+            note("start eps \(only) at \(Date().formatted(date: .omitted, time: .standard))")
             watch(FileManager.default.temporaryDirectory.appendingPathComponent("HANG"))
         }
         /// Notices from outside when the game stands still, and says whether the game was busy or the whole computer was.

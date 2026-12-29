@@ -7,7 +7,7 @@ final class Stage {
     let scene = SCNScene(), camera = SCNNode()
     let dad: DadFigure, baby: BabyFigure, pram: PramFigure
     private let kind: Kind, cast = SCNNode(), set: SetPiece
-    private var t: Float = 0, heard = 0, last: CFTimeInterval = 0, link: CADisplayLink?, target: Proxy?
+    private var t: Float = 0, heard = 0, last: CFTimeInterval = 0, link: CADisplayLink?, target: Proxy?, stopped = false
 
     /// A display link keeps hold of its target, so it is given this instead of the stage.
     private final class Proxy {
@@ -44,6 +44,11 @@ final class Stage {
         cast.add(dad.root, pram.root)
         dad.root.simdPosition = [0, 0, PramFigure.reach]
         dress()
+        move(0.016)
+    }
+    /// Nothing moves until the first picture is up. Moving things while iOS is still making that picture holds up the whole screen.
+    func run() {
+        guard link == nil, !stopped else { return }
         let p = Proxy { [weak self] in self?.step($0) }
         target = p
         let l = CADisplayLink(target: p, selector: #selector(Proxy.go))
@@ -60,6 +65,7 @@ final class Stage {
     }
 
     func stop() {
+        stopped = true
         link?.invalidate()
         link = nil
     }
@@ -92,6 +98,9 @@ final class Stage {
     private func step(_ l: CADisplayLink) {
         let dt = Float(last == 0 ? 0.016 : min(0.05, l.timestamp - last))
         last = l.timestamp
+        move(dt)
+    }
+    private func move(_ dt: Float) {
         t += dt
         SCNTransaction.begin()
         SCNTransaction.disableActions = true

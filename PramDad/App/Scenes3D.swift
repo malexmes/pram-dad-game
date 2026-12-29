@@ -12,7 +12,10 @@ struct Set3D: UIViewRepresentable {  // a small set with Dad in it
         func renderer(_ r: SCNSceneRenderer, didRenderScene scene: SCNScene, atTime time: TimeInterval) {
             guard !seen else { return }
             seen = true
-            DispatchQueue.main.async { [weak self] in self?.sign?.removeFromSuperview() }
+            DispatchQueue.main.async { [weak self] in
+                self?.sign?.removeFromSuperview()
+                self?.s?.run()
+            }
         }
     }
     func makeCoordinator() -> Keep { Keep() }
