@@ -74,6 +74,8 @@ final class Racer {
         }
         return n
     }
+    /// Metres between the two of them, near enough to stay in the picture.
+    private static let apart: Float = 1.45
     func rest() {
         (act, wait, clock, run, turn, stuck, cheeky) = (.waiting, Racer.soon ?? Float.random(in: 20...36), 0, 0, 0, 0, false)
         showing = false
@@ -99,6 +101,8 @@ final class Racer {
             return nil
         }
         clock += dt
+        // side by side means turning when the pram turns, or the race ends up off the edge of the screen
+        if act == .racing { way += atan2f(sinf(heading - way), cosf(heading - way)) * min(1, dt * 2) }
         showing = act == .racing || act == .ready && clock < 6 || act == .won && clock < 3.5
         let f = SIMD2(sinf(way), cosf(way))
         let left = SIMD2(cosf(way), -sinf(way))
@@ -125,7 +129,7 @@ final class Racer {
                 cheeky = true
                 news = 1
             }
-            if run > 15 || clock > 11 || stuck > 25 {
+            if run > 15 || clock > 11 || stuck > 25 || !clear(at + f * 2.5, city, quiet) {
                 (act, clock) = (.won, 0)
                 news = 2
             }
@@ -146,7 +150,7 @@ final class Racer {
         if pace > 0 {
             let side = simd_dot(at - dad, left)
             let was = at
-            at += f * pace * dt + left * (1.7 - side) * min(1, dt * 1.2) * (act == .racing ? 1 : 0)
+            at += f * pace * dt + left * (Racer.apart - side) * min(1, dt * 1.2) * (act == .racing ? 1 : 0)
             let (s, hit) = city.walls.slide(spot(at), radius: 0.45)
             at = [Float(s.x), Float(s.z)]
             stuck = hit ? stuck + 1 : 0
@@ -165,12 +169,15 @@ final class Racer {
         return news
     }
 
+    private func clear(_ p: SIMD2<Float>, _ city: City, _ quiet: (Spot) -> Bool) -> Bool {
+        !city.inRoad(spot(p)) && !city.wet(spot(p)) && quiet(spot(p))
+    }
     /// Only where there is a clear, straight way for them both, with no road beside it.
     private func set(off dad: SIMD2<Float>, _ heading: Float, _ city: City, _ quiet: (Spot) -> Bool) {
         let f = SIMD2(sinf(heading), cosf(heading))
         let left = SIMD2(cosf(heading), -sinf(heading))
         for k in stride(from: Float(0), through: 26, by: 1) {
-            let p = spot(dad + f * k + left * 1.7)
+            let p = spot(dad + f * k + left * Racer.apart)
             if city.walls.slide(p, radius: 0.55).1 || city.inRoad(p) || city.wet(p) || city.wet(spot(dad + f * k)) || !quiet(p)
                 || !quiet(spot(dad + f * k))
             {
@@ -179,7 +186,7 @@ final class Racer {
             }
         }
         way = heading
-        at = dad + f * 11 + left * 1.7
+        at = dad + f * 11 + left * Racer.apart
         (act, clock, run, turn, stuck, pace, cheeky) = (.ready, 0, 0, 0, 0, 0, false)
         root.opacity = 1
     }
