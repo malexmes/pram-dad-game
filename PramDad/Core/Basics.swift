@@ -48,15 +48,15 @@ public enum Need: String, Codable, CaseIterable, Identifiable {
 
 /// The little games. Each gives a quality from 0 to 1.
 public enum Game: String, Codable, CaseIterable {
-    case bottle   // hold the bottle at the right angle
-    case nappy    // the right things in the right order, while the baby wriggles
-    case rock     // rock the pram in time with the lullaby
-    case catching // catch what the baby throws
-    case photo    // frame the view while the baby looks up
-    case bump     // take the pram down the steps, one at a time
-    case grip     // hold on to something: a phone, a hat, an umbrella
-    case dash     // run, without spilling anything
-    case ask      // find the nerve to ask a stranger. They always say yes
+    case bottle  // hold the bottle at the right angle
+    case nappy  // the right things in the right order, while the baby wriggles
+    case rock  // rock the pram in time with the lullaby
+    case catching  // catch what the baby throws
+    case photo  // frame the view while the baby looks up
+    case bump  // take the pram down the steps, one at a time
+    case grip  // hold on to something: a phone, a hat, an umbrella
+    case dash  // run, without spilling anything
+    case ask  // find the nerve to ask a stranger. They always say yes
 }
 
 public enum Care: String, Codable, CaseIterable, Identifiable {

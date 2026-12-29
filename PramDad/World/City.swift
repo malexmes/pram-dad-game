@@ -1,0 +1,148 @@
+import SceneKit
+
+/// The map round Dad: a ring of small tiles, the landmarks near them and the trees. Everything else is let go, so memory stays flat.
+final class City {
+    static let reach = 2  // tiles each way: about 600 metres of London
+    private static let tall: Set = ["elizabeth_tower", "st_pauls", "westminster_palace", "tower_bridge", "great_fire_monument"]
+
+    private(set) var walls = Walls()
+    private let scene: SCNScene, grove: Grove, materials = Surface.city(), plain = Surface.plain()
+    private let queue = DispatchQueue(label: "tiles", qos: .userInitiated)
+    private var tiles: [String: Tile] = [:], asked: Set<String> = [], marks: [String: SCNNode] = [:]
+
+    init(_ scene: SCNScene) {
+        self.scene = scene
+        grove = Grove(scene.rootNode)
+    }
+
+    var held: Int { tiles.count }
+    var streets: [Street] { tiles.values.flatMap(\.streets) }
+
+    /// Reads what is missing and drops what is far. `then` runs on the main thread when the last tile is in.
+    func stream(_ at: Spot, all: Bool = false, then: (() -> Void)? = nil) {
+        let ci = Int((at.x / 256).rounded(.down))
+        let cj = Int((at.z / 256).rounded(.down))
+        drop(ci, cj, all: all)
+        var want: [(Int, Int)] = []
+        for i in -City.reach...City.reach { for j in -City.reach...City.reach { want.append((ci + i, cj + j)) } }
+        want.sort { abs($0.0 - ci) + abs($0.1 - cj) < abs($1.0 - ci) + abs($1.1 - cj) }
+        let new = want.filter { tiles[key($0.0, $0.1)] == nil && !asked.contains(key($0.0, $0.1)) }
+        new.forEach { asked.insert(key($0.0, $0.1)) }
+        let materials = materials
+        queue.async { [weak self] in
+            for (i, j) in new {
+                autoreleasepool {
+                    let tile = TileReader.read(i, j, materials: materials)
+                    DispatchQueue.main.async { self?.add(tile, i, j) }
+                }
+            }
+            DispatchQueue.main.async { then?() }
+        }
+        landmarks(at)
+        plant(at)
+    }
+
+    /// Runs away from the main thread, then hands back the way to a goal.
+    func trail(to goal: Spot?, then: @escaping (Trail?) -> Void) {
+        let walls = walls
+        queue.async {
+            let trail = goal.map { Trail(goal: $0, walls: walls) }
+            DispatchQueue.main.async { then(trail) }
+        }
+    }
+
+    func bench(near at: Spot) -> Bool {
+        let p = SIMD2(Float(at.x), Float(at.z))
+        return tiles.values.contains { close($0, at, 12) && $0.benches.contains { simd_distance($0, p) < 5 } }
+    }
+
+    func inRoad(_ p: Spot) -> Bool {
+        let q = SIMD2(Float(p.x), Float(p.z))
+        for tile in tiles.values where close(tile, p, 70) {
+            for street in tile.streets where street.points.count > 1 {
+                for k in 1..<street.points.count {
+                    let a = street.points[k - 1]
+                    let d = street.points[k] - a
+                    let l = simd_length_squared(d)
+                    if l > 0, simd_distance(a + d * min(1, max(0, simd_dot(q - a, d) / l)), q) < street.width / 2 { return true }
+                }
+            }
+        }
+        return false
+    }
+
+    func clear() {
+        tiles.values.forEach(remove)
+        tiles = [:]
+        marks.values.forEach { $0.removeFromParentNode() }
+        marks = [:]
+        grove.clear()
+        walls = Walls()
+    }
+
+    // MARK: inside
+
+    private func key(_ i: Int, _ j: Int) -> String { "\(i),\(j)" }
+    private func close(_ t: Tile, _ p: Spot, _ more: Double) -> Bool {
+        abs(Double(t.i) * 256 + 128 - p.x) < 128 + more && abs(Double(t.j) * 256 + 128 - p.z) < 128 + more
+    }
+
+    private func add(_ tile: Tile?, _ i: Int, _ j: Int) {
+        asked.remove(key(i, j))
+        guard let tile else { return }
+        tiles[key(i, j)] = tile
+        scene.rootNode.addChildNode(tile.node)
+        wall(tile)
+    }
+
+    private func remove(_ tile: Tile) {
+        tile.node.removeFromParentNode()
+        tile.node.geometry = nil
+    }
+
+    private func drop(_ ci: Int, _ cj: Int, all: Bool) {
+        let edge = City.reach + (all ? 0 : 1)
+        let far = tiles.filter { abs($0.value.i - ci) > edge || abs($0.value.j - cj) > edge }
+        guard !far.isEmpty else { return }
+        for (k, t) in far {
+            remove(t)
+            tiles[k] = nil
+        }
+        walls = Walls()
+        tiles.values.forEach(wall)
+    }
+
+    private func wall(_ t: Tile) {
+        for i in stride(from: 0, to: t.segs.count - 3, by: 4) {
+            walls.add(t.segs[i], t.segs[i + 1], t.segs[i + 2], t.segs[i + 3])
+        }
+    }
+
+    private func plant(_ at: Spot) {
+        let me = SIMD2(Float(at.x), Float(at.z))
+        grove.update(me, tiles.values.filter { close($0, at, 60) }.flatMap(\.trees))
+    }
+
+    private func landmarks(_ at: Spot) {
+        for m in Places.marks {
+            let d = m.spot.far(at)
+            let tall = City.tall.contains(m.id)
+            if let up = marks[m.id] {
+                guard d > (tall ? 900 : 560) else { continue }
+                up.removeFromParentNode()
+                up.childNodes.forEach { $0.geometry = nil }
+                marks[m.id] = nil
+            } else if d < (tall ? 760 : 420) {
+                let holder = SCNNode()
+                let plain = plain
+                marks[m.id] = holder
+                holder.simdPosition = [Float(m.spot.x), 0, Float(m.spot.z)]
+                scene.rootNode.addChildNode(holder)
+                queue.async {
+                    let model = TileReader.model(m.id, plain)
+                    DispatchQueue.main.async { if let model, holder.parent != nil { holder.addChildNode(model) } }
+                }
+            }
+        }
+    }
+}

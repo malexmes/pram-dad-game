@@ -1,14 +1,14 @@
 // Cuts the open map of central London into small tiles that the app can stream.
-//   node tools/bake-map.mjs <folder of the LDN-Phone-Snatch-Game repository>
+//   node tools/bake-map.mjs <folder with the packed map data> [folder of another piece ...]
 // Input: OpenStreetMap and Overture data already packed there (ODbL). Output: PramDad/Resources/Map/*.pdt
 import fs from 'node:fs'; import path from 'node:path'; import zlib from 'node:zlib'; import { pathToFileURL, fileURLToPath } from 'node:url';
 const SRC = path.resolve(process.argv[2]), OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), '../PramDad/Resources/Map');
 const { readPack, project, hash } = await import(pathToFileURL(SRC + '/src/data.js'));
 const { ShapeUtils, Vector2 } = await import(pathToFileURL(SRC + '/node_modules/three/build/three.module.js'));
-const pack = n => { const b = Buffer.from(JSON.parse(fs.readFileSync(`${SRC}/public/data/${n}.json`)).join(''), 'base64'), u = new Uint8Array(b.length); u.set(b); return readPack(u, n); };
-const G = pack('ground'), B = pack('buildings'), S = pack('streets'), T = 256;
-const LM = JSON.parse(fs.readFileSync(path.join(OUT, '../Models/landmarks.json')));   // landmarks that stand in for map buildings
-const replaced = new Set(LM.flatMap(l => l.replaces || []));
+const T = 256, pack = (dir, n) => { const b = Buffer.from(JSON.parse(fs.readFileSync(`${dir}/${n}.json`)).join(''), 'base64'), u = new Uint8Array(b.length); u.set(b); return readPack(u, n); };
+// The centre, the north-west, and any other piece named on the command line.
+const DIRS = [`${SRC}/public/data`, `${SRC}/public/data/north`, ...process.argv.slice(3).map(d => path.resolve(d))];
+const LM = JSON.parse(fs.readFileSync(path.join(OUT, '../Models/landmarks.json')));   // landmarks that stand in for map buildings, all in the centre
 
 // ---- one tile being filled. Groups: 0 plain colour, 1 masonry, 2 glass, 3 shop front, 4 water
 class Tile {
@@ -17,9 +17,16 @@ class Tile {
   quad(g, a, b, c, d) { this.g[g].push(a, b, c, a, c, d); }
 }
 const tiles = new Map(), at = (x, z) => tiles.get(Math.floor(x / T) + ',' + Math.floor(z / T));
-for (const t of G.head.tiles) tiles.set(t[0] + ',' + t[1], new Tile(t[0], t[1]));
 const mul = (c, k) => [16, 8, 0].reduce((o, s) => o | Math.max(0, Math.min(255, Math.round((c >> s & 255) * k))) << s, 0);
 const mix = (a, b, t) => [16, 8, 0].reduce((o, s) => o | Math.round((a >> s & 255) * (1 - t) + (b >> s & 255) * t) << s, 0);
+
+// ---- one piece of the map after another
+let hips = 0;
+for (const d of DIRS) for (const t of pack(d, 'ground').head.tiles) if (!tiles.has(t[0] + ',' + t[1])) tiles.set(t[0] + ',' + t[1], new Tile(t[0], t[1]));   // a house may stand on a neighbour's tile
+DIRS.forEach((dir, piece) => {
+const G = pack(dir, 'ground'), B = pack(dir, 'buildings'), S = pack(dir, 'streets'), replaced = new Set(piece ? [] : LM.flatMap(l => l.replaces || []));
+// Corners shared with a neighbour carry the neighbour's number, so that traffic can cross over.
+const same = new Map(); ['centre', 'north'].forEach((n, q) => { const l = S.head.joins?.[n] || []; for (let i = 0; i + 1 < l.length; i += 2) same.set(l[i], l[i + 1] + q * 1e6); }); const corner = v => same.get(v) ?? v + piece * 1e6;
 
 // ---- ground
 const V = G.get('v'), I = G.get('i'), LAYER = [[0, 0x6f7278], [.12, 0xcfc6b8], [.135, 0x86b85a], [.125, 0xdcc79a]];
@@ -47,7 +54,7 @@ const C = G.lines('centre'); for (let i = 0; i < C.n; i++) { const l = C.of(i); 
 
 // ---- buildings: walls with whole bays of windows, simple roofs
 const PAL = [[0xc79a6b, 0xb98a5e, 0xd4ad7e, 0xbf9468], [0xb5573f, 0xc26a4c, 0xa84c3a, 0xc97a5a], [0xf4ece0, 0xf1e2cc, 0xf3dcd2, 0xe3ebe8, 0xf6edc9], [0xe2d5bb, 0xd9ccb2, 0xe8dfca], [0x9fc4d4, 0x8fb4cc, 0xb4d3d8], [0xb9b4aa, 0xc6c0b4], [0xdccfb4, 0xd3c3a2], [0x9fa9ad, 0xb1b8ba]], ROOF = [0x7c8088, 0x8a7466, 0x9b5e4a, 0x6f7a83, 0xa09a90];
-const ring = B.lines('ring'), at0 = B.get('rings'), f = Object.fromEntries(['h', 'mh', 'mat', 'col', 'rcol', 'roof', 'use', 'seed', 'rh'].map(k => [k, B.get(k)])); let hips = 0;
+const ring = B.lines('ring'), at0 = B.get('rings'), f = Object.fromEntries(['h', 'mh', 'mat', 'col', 'rcol', 'roof', 'use', 'seed', 'rh'].map(k => [k, B.get(k)]));
 for (let b = 0; b < f.h.length; b++) {
   const outer = ring.of(at0[b]), h = f.h[b], y0 = f.mh[b], m = f.mat[b], r = hash(f.seed[b], 3); let cx = 0, cz = 0; const n = outer.length / 2; for (let k = 0; k < n; k++) { cx += outer[k * 2] / n; cz += outer[k * 2 + 1] / n; }
   const t = at(cx, cz); if (!t || n < 3) continue; const rings = []; for (let q = at0[b]; q < at0[b + 1]; q++) rings.push(ring.of(q));
@@ -71,7 +78,9 @@ for (let b = 0; b < f.h.length; b++) {
 // ---- things on the pavement, and streets for the traffic
 const KIND = { tree: 0, lamp: 1, bench: 2, phone: 3, post: 4, busstop: 5, bin: 6, belisha: 7, bollard: 8, signal: 9 }, kinds = S.head.kinds, pts = S.get('pts');
 for (let i = 0; i < pts.length; i += 6) { const k = KIND[kinds[pts[i]]]; if (k === undefined) continue; const [x, z, raw] = pts.subarray(i + 1, i + 4), t = at(x, z); if (t) t.props.push([k, x - t.i * T - T / 2, z - t.j * T - T / 2, (raw % 6.2832 + 6.2832) % 6.2832, hash(i, 4)]); }
-const E = S.get('edges'), EL = S.lines('edge'); for (let e = 0; e < EL.n; e++) { const [a, b, , rank, one, w] = E.subarray(e * 8, e * 8 + 6); if (rank > 5) continue; const l = EL.of(e), k = Math.floor(l.length / 4) * 2, t = at(l[k], l[k + 1]); if (t) t.edges.push({ a, b, one, w: w / 10, l }); }
+let E = S.get('edges'), EL = S.lines('edge'); for (let e = 0; e < EL.n; e++) { const [a, b, , rank, one, w] = E.subarray(e * 8, e * 8 + 6); if (rank > 5) continue; const l = EL.of(e), k = Math.floor(l.length / 4) * 2, t = at(l[k], l[k + 1]); if (t) t.edges.push({ a: corner(a), b: corner(b), one, w: w / 10, l }); }
+
+});
 
 // ---- write
 fs.mkdirSync(OUT, { recursive: true }); for (const q of fs.readdirSync(OUT)) if (q.endsWith('.pdt')) fs.unlinkSync(path.join(OUT, q));

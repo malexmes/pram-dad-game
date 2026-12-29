@@ -3,10 +3,10 @@
 import fs from 'node:fs'; import path from 'node:path'; import zlib from 'node:zlib'; import { pathToFileURL, fileURLToPath } from 'node:url'; import { createRequire } from 'node:module';
 const SRC = path.resolve(process.argv[2]), OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), '../PramDad/Resources/Models'); fs.mkdirSync(OUT, { recursive: true });
 const { serve } = await import(pathToFileURL(SRC + '/tools/serve.mjs')), { chromium } = createRequire(import.meta.url)('playwright');
-const THINGS = ['street_lamp', 'park_bench', 'k6', 'pillar_box', 'bus_stop', 'litter_bin', 'belisha_beacon', 'bollard', 'traffic_light', 'routemaster', 'pigeon', 'news_stand', 'cafe_set', 'road_works', 'corgi', 'red_fox', 'boris_bike', 'tube_entrance'];
+const THINGS = ['street_lamp', 'park_bench', 'litter_bin', 'belisha_beacon', 'bollard', 'traffic_light', 'pigeon', 'cafe_set', 'road_works', 'corgi', 'red_fox'];
 const s = await serve(SRC), b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), p = await b.newPage(); p.on('pageerror', e => console.error('page', e.message.slice(0, 200))); await p.goto(`http://127.0.0.1:${s.port}/tools/blank.html`);
-const DROP = /^(imperial_(?!war)|harrods|fortnum_clock|liberty_store|peter_jones|michelin_house|ritz_hotel|oxo_tower|cheshire_cheese|piccadilly_lights|blackfriar_pub|battle_of_britain|dolphin_square|old_curiosity_shop|smallest_police_station|lloyds|central_saint_giles)/; // businesses, and places the game does not need
-const marks = fs.readdirSync(SRC + '/src/models').filter(f => /^[a-z0-9]/.test(f) && f !== 'index.js' && !DROP.test(f) && /kind: 'landmark'/.test(fs.readFileSync(`${SRC}/src/models/${f}`, 'utf8'))).map(f => f.slice(0, -3)); const list = [], only = process.argv.slice(3);
+const KEEP = new Set(JSON.parse(fs.readFileSync(OUT + "/landmarks.json", "utf8")).map(m => m.id)); // only designs old enough to belong to nobody; see docs/ASSET_LICENSING.md
+const marks = fs.readdirSync(SRC + '/src/models').filter(f => /^[a-z0-9]/.test(f) && f !== 'index.js' && /kind: 'landmark'/.test(fs.readFileSync(`${SRC}/src/models/${f}`, 'utf8'))).map(f => f.slice(0, -3)).filter(id => KEEP.has(id)); const list = [], only = process.argv.slice(3);
 for (const id of [...THINGS, ...marks]) {
   if (only.length && !only.includes(id)) continue; const mark = marks.includes(id);
   const r = await p.evaluate(async ([id, mark]) => { try {

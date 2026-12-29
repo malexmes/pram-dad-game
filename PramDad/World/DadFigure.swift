@@ -1,0 +1,42 @@
+import SceneKit
+import UIKit
+
+/// Pram Dad. Same trousers since Tuesday.
+final class DadFigure {
+    let root = SCNNode()
+    private var man: Person?
+    private let kit: Int, look: Look
+    private(set) var marks: [String] = []
+    var tired: Float = 0.2, happy: Float = 0.6, speed: Float = 0, pushing = true, startled: Float = 0, act: String?
+    init(look: Look, kit: Int, stains: [String] = []) {
+        self.look = look
+        self.kit = max(0, kit) % 6
+        let f = Family.at(look.dad)
+        let k = Palette.kits[self.kit]
+        marks = stains
+        man = Person(
+            "dad_" + Family.id(look.dad),
+            dyes: Family.dyes([
+                f.hair, self.kit == 0 ? f.shirt : k.shirt,
+                Palette.gilet(look),
+                self.kit == 0 ? f.trousers : k.trousers, f.shoes, f.bag, 0xb08040
+            ]), start: "idle", stains: DadFigure.spill(stains))
+        if let man { root.addChildNode(man.root) }
+    }
+    private static func spill(_ m: [String]) -> [(Int, Int)] {
+        m.prefix(5).enumerated().map {
+            (["coffee": 0x5a3a22, "milk": 0xfaf6ea, "shirt": 0xb98a2f, "scarf": 0xb98a2f][$1] ?? 0xe07b2a, $0 * 3 + 1)
+        }
+    }
+    func mark(_ m: [String]) {
+        guard m != marks else { return }
+        marks = m
+        man?.repaint(DadFigure.spill(m))
+    }
+    func tick(_ dt: Float) {
+        startled = max(0, startled - dt)
+        guard let man else { return }
+        man.play(act ?? (speed > 2.35 ? "run" : speed > 0.12 ? (tired > 0.75 ? "tired" : "walk") : "idle"))
+        man.tick(dt, ground: act == "lift" ? 0.62 * dt : speed * dt)
+    }
+}

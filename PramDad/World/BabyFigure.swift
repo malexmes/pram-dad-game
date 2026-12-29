@@ -1,0 +1,73 @@
+import SceneKit
+import UIKit
+
+enum BabyMood: String { case happy, calm, sad, crying, asleep, amazed, proud }
+
+/// The baby. Two bodies carry her from two months to nearly two years, each at the size and with the head of her age.
+final class BabyFigure {
+    enum Place { case cot, seat, feet }
+    let root = SCNNode(), months: Double, size: Float
+    private let look: Look, grown: Growth
+    private var self_: Person?, shown = ""
+    var speed: Float = 0, act: String?
+    var place: Place = .seat {
+        didSet {
+            if place != oldValue {
+                shown = ""
+                wear()
+            }
+        }
+    }
+    var mood: BabyMood = .calm { didSet { if mood != oldValue { wear() } } }
+    var older: Bool { months >= 10 }
+    init(look: Look, months: Double) {
+        self.look = look
+        self.months = months
+        grown = Growth.at(months)
+        size = grown.length / 1.75
+        place = months < 6 ? .cot : .seat
+        wear()
+    }
+    private var face: String {
+        switch mood {
+        case .happy, .proud: return "happy"
+        case .calm, .sad: return "calm"
+        case .crying: return "crying"
+        case .asleep: return "asleep"
+        case .amazed: return "amazed"
+        }
+    }
+    private var clip: String {
+        if let act { return act }
+        switch place {
+        case .cot: return mood == .happy || mood == .crying || mood == .amazed ? "lieup" : "lie"
+        case .feet: return speed > 1.7 ? "dash" : speed > 0.1 ? "toddle" : mood == .crying ? "up" : "stand"
+        case .seat:
+            return mood == .crying ? "wail" : mood == .asleep ? "doze" : mood == .happy || mood == .proud ? "play" : "rest"
+        }
+    }
+    private func wear() {
+        let id = (older ? "tot_" : "baby_") + Family.id(look.baby) + "_" + face
+        guard id != shown else { return }
+        let f = Family.at(look.baby)
+        let hat = Palette.hat(look)
+        let knit = older ? hat : f.knit
+        guard
+            let p = Person(
+                id,
+                dyes: Family.dyes([
+                    f.babyHair, knit, knit, older ? 0x4a5f78 : 0x8aa0a8, older ? 0x8a5c38 : 0xb98f5e, hat, 0xf2eee2
+                ]), part: place == .feet ? .whole : .above, start: clip)
+        else { return }
+        p.headSize = grown.head
+        p.root.simdScale = [size, size, size]
+        self_?.root.removeFromParentNode()
+        self_ = p
+        shown = id
+        root.addChildNode(p.root)
+    }
+    func tick(_ dt: Float) {
+        self_?.play(clip)
+        self_?.tick(dt, ground: speed * dt / size)
+    }
+}

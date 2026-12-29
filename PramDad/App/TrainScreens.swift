@@ -1,0 +1,184 @@
+import SwiftUI
+
+struct Board: View {
+    @EnvironmentObject var g: Director
+    var body: some View {
+        let d = g.day
+        let home = g.goingHome
+        let b = WayBack.of(d?.episode ?? 1, home: d?.home ?? "")
+        let from = home ? b.to : (d?.home ?? "")
+        Page(title: from, note: home ? "Homeward. Nearly." : "Platform found. Eventually.") {
+            if home {
+                Card(tilt: 0.5, hole: false) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(b.line).font(.text(18, bold: true))
+                        Text("\(b.from) to \(b.to)").font(.text(16))
+                        Text(b.note).font(.biro(18)).foregroundStyle(Ink.biro)
+                    }
+                }
+            }
+            if !home, let d {
+                Card(tilt: 0.4, hole: false) {
+                    HStack {
+                        Text("Get off at").font(.text(17, bold: true))
+                        Spacer()
+                        Picker("Get off at", selection: Binding(get: { d.arrival }, set: { g.day?.arrival = $0 })) {
+                            ForEach(Railway.arrivals.filter { $0 != d.home }, id: \.self) { a in
+                                Text(a == Railway.arrival(d.story, from: d.home) ? "\(a) (nearest)" : a).tag(a)
+                            }
+                        }.tint(Ink.biro)
+                    }
+                }
+            }
+            VStack(alignment: .leading, spacing: 16) {
+                HStack {
+                    Text(d?.time ?? "").monospacedDigit()
+                    Spacer()
+                    Text("Simulated trains")
+                }.font(.text(16, bold: true)).foregroundStyle(Color(hex: 0xffb547))
+                ForEach(Array((d?.departures() ?? []).enumerated()), id: \.offset) { i, t in
+                    Button {
+                        g.board(t, home: home)
+                    } label: {
+                        HStack {
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(home ? "to \(d?.home ?? "")" : "to \(d?.arrival ?? "")").font(.text(18, bold: true))
+                                Text(
+                                    t.roomy
+                                        ? "12 carriages. Room for a pram and its opinions."
+                                        : "8 carriages. Everybody breathes in."
+                                ).font(.text(15)).fixedSize(horizontal: false, vertical: true)
+                                if t.late > 0 {
+                                    Text("Running \(t.late) min late").font(.text(15, bold: true)).foregroundStyle(
+                                        Color(hex: 0xff8a7a))
+                                }
+                            }.multilineTextAlignment(.leading)
+                            Spacer()
+                            Text("\(t.wait) min").font(.loud(20))
+                        }.foregroundStyle(Color(hex: 0xffc56b)).padding(15).background(
+                            RoundedRectangle(cornerRadius: 10).fill(.white.opacity(0.08)))
+                    }.buttonStyle(.plain)
+                }
+            }.padding(16).background(RoundedRectangle(cornerRadius: 14).fill(Color(hex: 0x15191f))).overlay(
+                RoundedRectangle(cornerRadius: 14).stroke(Color(hex: 0x4a525c), lineWidth: 5))
+            Card(hole: false) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("From Dad's plan").font(.biro(20)).foregroundStyle(Ink.biro)
+                    Text(
+                        "Use the lift. Stand back from the edge, brake on. Carriage with the wheelchair space has the most room. Train miles do not count towards the 10 km, however hard it was."
+                    ).font(.text(16)).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        } foot: {
+            Text("Tap a train").font(.biro(20)).foregroundStyle(Ink.biro)
+        }
+    }
+}
+
+struct Train: View {
+    @EnvironmentObject var g: Director
+    let home: Bool
+    @State private var ready = false
+    var body: some View {
+        ZStack {
+            Set3D {
+                Stage(
+                    .train, look: g.me.look, episode: g.day?.episode ?? 1, stains: g.day?.stains ?? [],
+                    mood: home ? .asleep : .amazed, tired: home ? 0.8 : 0.3)
+            }.ignoresSafeArea()
+            VStack {
+                VStack(spacing: 2) {
+                    Text(home ? "Next stop, home" : "Next stop, London").font(.loud(24))
+                    Text(home ? "Asleep on the train. Of course." : "Nose on the window. Hers, too.").font(.biro(19))
+                        .foregroundStyle(Ink.biro)
+                }.padding(16).frame(maxWidth: .infinity).background(RoundedRectangle(cornerRadius: 14).fill(Ink.paper)).padding(
+                    .horizontal, 18
+                ).padding(.top, 8)
+                Spacer()
+                Button(home ? "Home" : "This is us") { g.alight(home: home) }.buttonStyle(BigButton()).padding(.horizontal, 24)
+                    .padding(.bottom, 18).opacity(ready ? 1 : 0).disabled(!ready)
+            }
+        }.task {
+            try? await Task.sleep(for: .seconds(1.8))
+            if !home { g.trainTrouble() }
+            ready = true
+        }
+    }
+}
+
+/// The train is in. Dad is nearly at the doors. Missing it costs nine minutes and a little pride.
+struct Platform: View {
+    @EnvironmentObject var g: Director
+    let home: Bool
+    @State private var t = 0.0
+    @State private var push = 0.0
+    @State private var held = false
+    @State private var cue = 0
+    @State private var last: Date?
+    private let arrives = 2.6, open = 5.5
+    private var gone: Bool { cue % 2 == 1 }
+    private var auto: Bool { g.bot != nil && !(g.day?.episode == 2 && g.day?.missed == 0) }
+    private var line: String {
+        gone
+            ? "Missed it. By one shoe."
+            : t < arrives ? "Here it comes. Brake off." : push > 0.6 ? "Nearly on" : "Doors open. Go, go, go"
+    }
+    var body: some View {
+        TimelineView(.animation) { c in
+            ZStack {
+                Set3D(cue: cue) {
+                    Stage(
+                        .platform, look: g.me.look, episode: g.day?.episode ?? 1, stains: g.day?.stains ?? [], mood: .amazed,
+                        tired: 0.3)
+                }.ignoresSafeArea()
+                VStack(spacing: 14) {
+                    VStack(spacing: 8) {
+                        Text(line).font(.loud(22))
+                        Text(gone ? "Another in nine minutes, and it has more room." : "Hold to push the pram aboard").font(
+                            .biro(19)
+                        )
+                        .foregroundStyle(Ink.biro)
+                        if !gone { Bar(value: t < arrives ? 1 : max(0, 1 - (t - arrives) / open), tint: Ink.red, height: 9) }
+                    }.padding(16).frame(maxWidth: .infinity).background(RoundedRectangle(cornerRadius: 14).fill(Ink.paper))
+                        .padding(.top, 8)
+                    Spacer()
+                    if gone {
+                        Button("Wait for the next one") { again() }.buttonStyle(BigButton())
+                    } else {
+                        Bar(value: push, tint: Ink.green, height: 14)
+                        Text(held ? "Pushing" : "Hold to push").font(.loud(22)).foregroundStyle(.white).frame(
+                            maxWidth: .infinity, minHeight: 72
+                        )
+                        .background(RoundedRectangle(cornerRadius: 18).fill(t < arrives ? Ink.grey : held ? Ink.green : Ink.red))
+                        .gesture(
+                            DragGesture(minimumDistance: 0).onChanged { _ in held = true }.onEnded { _ in held = false }
+                        ).accessibilityAddTraits(.isButton).accessibilityAction { g.caught(home: home) }
+                    }
+                }.padding(.horizontal, 20).padding(.bottom, 18)
+            }.onChange(of: c.date) { _, d in step(d) }
+        }
+    }
+    private func again() {
+        g.tap()
+        (t, push, held) = (0, 0, false)
+        cue += 1
+    }
+    private func step(_ d: Date) {
+        let dt = min(0.05, last.map { d.timeIntervalSince($0) } ?? 0)
+        last = d
+        t += dt
+        if gone {
+            if g.bot != nil && t > 3 { again() }
+            return
+        }
+        guard t > arrives else { return }
+        push = held || auto ? push + dt / 2.4 : max(0, push - dt * 0.3)
+        if push >= 1 {
+            g.caught(home: home)
+        } else if t > arrives + open {
+            t = 0
+            cue += 1
+            g.missed()
+        }
+    }
+}

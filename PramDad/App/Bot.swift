@@ -1,0 +1,149 @@
+import SwiftUI
+
+/// Plays the game by itself, as a person would, so that every build can be watched and measured. It only runs when a test asks for it.
+final class Bot {
+    unowned let g: Director
+    private var wait = 8, log: FileHandle?, peak = 0.0, beats = 0
+    let only: [Int], fast: Bool
+    private var stage = "", next = 0
+    init(_ d: Director) {
+        g = d
+        func arg(_ k: String) -> String? { d.args.firstIndex(of: k).flatMap { $0 + 1 < d.args.count ? d.args[$0 + 1] : nil } }
+        only = (arg("-eps") ?? "1").split(separator: ",").compactMap { Int($0) }
+        fast = d.args.contains("-fast")
+        let u = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("bot.log")
+        FileManager.default.createFile(atPath: u.path, contents: nil)
+        log = try? FileHandle(forWritingTo: u)
+        note("start eps \(only)")
+    }
+    static func memory() -> Double {
+        var i = task_vm_info_data_t()
+        var c = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<natural_t>.size)
+        let k = withUnsafeMutablePointer(to: &i) {
+            $0.withMemoryRebound(to: integer_t.self, capacity: Int(c)) {
+                task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &c)
+            }
+        }
+        return k == KERN_SUCCESS ? Double(i.phys_footprint) / 1_048_576 : 0
+    }
+    func note(_ s: String) {
+        let l = String(format: "%.1f ", ProcessInfo.processInfo.systemUptime) + s + "\n"
+        log?.write(l.data(using: .utf8)!)
+        print("BOT", l, terminator: "")
+    }
+    private var walking: Bool {
+        if case .street = g.screen { return true }
+        return g.screen == .wander && g.errand != nil
+    }
+    func tick() {
+        beats += 1
+        let m = Bot.memory()
+        peak = max(peak, m)
+        if beats % 20 == 0 {
+            note(
+                String(
+                    format: "memory %.0f peak %.0f tiles %d frames %d slow %d screen %@", m, peak, g.world?.tilesHeld ?? 0,
+                    g.world?.frames ?? 0, g.world?.slowFrames ?? 0, "\(g.screen)"))
+        }
+        if walking, g.sheet == nil, let w = g.world, w.ready {
+            w.steer()
+            if w.speed < 0.3 {
+                next += 1
+                if next > 24 {
+                    note("STUCK at \(w.at.x) \(w.at.z)")
+                    next = 0
+                    w.stick = CGPoint(x: 1, y: 0.3)
+                }
+            } else {
+                next = 0
+            }
+            if let d = g.day, d.needs[d.worst]! < 34, d.can(cure(d.worst)) == nil {
+                w.stick = .zero
+                g.openCare()
+                wait = 8
+            }
+            return
+        }
+        wait -= 1
+        if wait > 0 { return }
+        wait = fast ? 4 : 11
+        act()
+    }
+    private func cure(_ n: Need) -> Care {
+        [.food: .feed, .cleanliness: .change, .rest: .rock, .fun: .play, .happiness: .play, .warmth: .layers, .comfort: .rock][n]!
+    }
+    private func act() {
+        if let s = g.sheet {
+            switch s {
+            case .hint, .play: wait = 1
+            case .spanner(let q):
+                let ok = q.choices.filter { g.day?.has($0.needs) ?? true }
+                g.choose(q, ok.first { $0.game != nil } ?? ok[0])
+            case .outcome: g.dismiss()
+            case .again(let t, _):
+                var e = t
+                e.easy = true
+                g.sheet = .play(e)
+            case .care: if let d = g.day { g.care(cure(d.worst)) }
+            case .cafe: g.order(0)
+            case .pause: g.sheet = nil
+            case .job(let n): g.job(n)
+            case .errand(let e): g.play(e)
+            }
+            return
+        }
+        switch g.screen {
+        case .title:
+            if stage == "" {
+                stage = "a"
+                g.go(.homes)
+            } else if stage == "end" {
+                wait = 9999
+            } else if g.me.best.count < only.count {
+                g.go(.episodes)
+            } else {
+                note("ALL DONE peak \(Int(peak))")
+                g.me.found.formUnion([1, 4, 9])
+                g.go(.notebook)
+            }
+        case .homes:
+            g.me.home = Railway.homes[0].name
+            g.go(.dress)
+        case .dress: g.go(.episodes)
+        case .episodes: if let n = only.first(where: { g.me.best[$0] == nil }) { g.go(.brief(n)) } else { g.go(.title) }
+        case .brief(let n):
+            note("EPISODE \(n)")
+            g.begin(n)
+        case .bag: g.pack([.nappies, .wipes, .milk, .snack, .spareClothes, .blanket])
+        case .board: if let d = g.day { g.board(d.departures()[1], home: g.goingHome) }
+        case .platform: wait = 1
+        case .train(let h):
+            wait = 4
+            g.alight(home: h)
+        case .plan(let n): g.take(g.routes(n)[n == 0 ? 0 : g.day?.episode == 2 && n == 1 ? 5 : 1], n)
+        case .stride: wait = 1
+        case .extra: if (g.day?.walked ?? 10) < 9.2 { g.lap(1) } else { g.headHome() }
+        case .result:
+            note("RESULT \(g.result?.medal.title ?? "") \(g.result?.total ?? 0)")
+            g.screen = .title
+        case .notebook: g.go(.settings)
+        case .settings: g.go(.credits)
+        case .credits: g.go(.pick)
+        case .pick:
+            if let e = Story.errands.first(where: { !g.me.errands.contains($0.id) }), g.me.errands.count < 2 {
+                note("ERRAND \(e.id)")
+                g.run(e)
+            } else {
+                note("FINISHED")
+                g.go(.title)
+                stage = "end"
+            }
+        case .wander:
+            if g.errand == nil {
+                g.leave()
+                g.go(.pick)
+            }
+        case .street: break
+        }
+    }
+}
