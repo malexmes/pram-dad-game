@@ -89,7 +89,7 @@ final class World: NSObject {
         let f = face ?? goal ?? Spot(start.x, start.z + 10)
         heading = Float(atan2(f.x - start.x, f.z - start.z))
         settle()
-        city.stream(at, all: true) { [weak self] in self?.city.trail(to: goal) { self?.open($0) } }
+        city.stream(at, all: true) { [weak self] in self?.city.trail(from: start, to: goal) { self?.open($0) } }
     }
 
     private func open(_ t: Trail?) {

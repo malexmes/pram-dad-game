@@ -38,9 +38,9 @@ final class ChaseCamera {
         var to: SIMD3<Float>
         var k: Float
         if close {
-            let y = heading + (over ? 0.98 : 0.55)
-            want = p + SIMD3(sinf(y), 0, cosf(y)) * (over ? 2.35 : 2.7) + [0, over ? 2.05 : 1.62, 0]
-            to = p + SIMD3(sinf(heading), 0, cosf(heading)) * (over ? -0.3 : -0.45) + [0, over ? 0.92 : 1.12, 0]
+            let y = heading + (over ? 0.8 : 0.55)
+            want = p + SIMD3(sinf(y), 0, cosf(y)) * (over ? 2.95 : 2.7) + [0, over ? 2.4 : 1.62, 0]
+            to = p + SIMD3(sinf(heading), 0, cosf(heading)) * (over ? -0.3 : -0.45) + [0, over ? 0.62 : 1.12, 0]
             k = 3.2
         } else {
             let y = heading + look

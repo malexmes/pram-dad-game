@@ -132,7 +132,7 @@ final class PramFigure {
         if b.months < 6 {
             b.place = .cot
             b.root.simdEulerAngles = [-.pi / 2 + 0.10, 0, 0]
-            b.root.simdPosition = [0, 0.735, -0.33 + b.size * 1.75]
+            b.root.simdPosition = [0, 0.735, -0.28 + b.size * 1.75]
         } else {
             b.place = .seat
             let q = simd_quatf(angle: ahead ? .pi : 0, axis: [0, 1, 0]) * simd_quatf(angle: -0.22, axis: [1, 0, 0])

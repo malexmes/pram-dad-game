@@ -86,8 +86,7 @@ public final class Trail {
     let n: Int, ox: Double, oz: Double, cell = 1.5
     private(set) var d: [Int32]
     private var last = -1  // the last open square: next to a wall, stay on the side we came from
-    public init(goal: Spot, walls: Walls, half: Double = 420) {
-        self.goal = goal
+    public init(goal: Spot, walls: Walls, half: Double = 420, from start: Spot? = nil) {
         n = Int(half * 2 / 1.5)
         ox = goal.x - half
         oz = goal.z - half
@@ -117,17 +116,23 @@ public final class Trail {
                 }
             }
         }
-        var g = min(n - 2, max(1, Int((half / c).rounded()))) * (n + 1)
-        if shut[g] {
-            search: for q in 1..<20 {
-                for a in -q...q {
-                    for b in -q...q where !shut[g + a + b * n] {
-                        g += a + b * n
-                        break search
-                    }
+        // The finish is the nearest open square to the goal that Dad can get to from where he stands.
+        let mid = min(n - 2, max(1, Int((half / c).rounded()))) * (n + 1)
+        let home = start.flatMap { Trail.ground($0, shut, n, ox, oz, c) }
+        func fits(_ k: Int) -> Bool { home.map { $0[k] } ?? !shut[k] }
+        var g = mid
+        if !fits(mid) {
+            var nearest = Int.max
+            for b in -60...60 {
+                for a in -60...60 where a * a + b * b < nearest {
+                    let k = mid + a + b * n
+                    guard k >= 0, k < n * n, fits(k) else { continue }
+                    g = k
+                    nearest = a * a + b * b
                 }
             }
         }
+        self.goal = g == mid ? goal : Spot(ox + Double(g % n) * c, oz + Double(g / n) * c)
         var queue = [Int32(g)]
         var h = 0
         d[g] = 0
@@ -143,6 +148,37 @@ public final class Trail {
                 queue.append(Int32(k + o))
             }
         }
+    }
+    /// Every square that can be reached from here. Small sealed pockets do not count, so it looks a little further when it has to.
+    private static func ground(_ p: Spot, _ shut: [Bool], _ n: Int, _ ox: Double, _ oz: Double, _ c: Double) -> [Bool]? {
+        let a = Int(((p.x - ox) / c).rounded())
+        let b = Int(((p.z - oz) / c).rounded())
+        var tried = [Bool](repeating: false, count: n * n)
+        for q in 0...12 {
+            for i in -q...q {
+                for j in -q...q where max(abs(i), abs(j)) == q {
+                    let x = a + i
+                    let z = b + j
+                    guard x > 0, z > 0, x < n - 1, z < n - 1, !shut[z * n + x], !tried[z * n + x] else { continue }
+                    var seen = [Bool](repeating: false, count: n * n)
+                    var queue = [z * n + x]
+                    var h = 0
+                    seen[z * n + x] = true
+                    while h < queue.count {
+                        let k = queue[h]
+                        h += 1
+                        tried[k] = true
+                        guard k % n > 0, k % n < n - 1, k / n > 0, k / n < n - 1 else { continue }
+                        for o in [1, -1, n, -n] where !shut[k + o] && !seen[k + o] {
+                            seen[k + o] = true
+                            queue.append(k + o)
+                        }
+                    }
+                    if queue.count > 2000 { return seen }
+                }
+            }
+        }
+        return nil
     }
     func index(_ p: Spot) -> Int? {
         let a = Int(((p.x - ox) / cell).rounded())

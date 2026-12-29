@@ -16,12 +16,12 @@ struct Title: View {
                         ZStack {
                             Text(w).foregroundStyle(Ink.ink).offset(x: 4, y: 5)
                             Text(w).foregroundStyle(w == "DAD" ? Ink.red : Ink.paper)
-                        }.font(.loud(78))
+                        }.font(.loud(70))
                     }
                 }.rotationEffect(.degrees(-3)).padding(.top, 14).accessibilityElement().accessibilityLabel("Pram Dad")
                 Text("London is hard enough.\nTry doing it with a baby.").font(.biro(23)).foregroundStyle(Ink.paper)
                     .shadow(color: Ink.ink, radius: 3, y: 1).shadow(color: Ink.ink.opacity(0.6), radius: 9)
-                    .multilineTextAlignment(.center).padding(.top, 8)
+                    .multilineTextAlignment(.center).padding(.top, 2)
                 Spacer()
                 VStack(spacing: 14) {
                     if g.me.today != nil { Button("Carry on") { g.resume() }.buttonStyle(BigButton()) }

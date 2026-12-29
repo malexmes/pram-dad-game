@@ -43,10 +43,10 @@ final class City {
     }
 
     /// Runs away from the main thread, then hands back the way to a goal.
-    func trail(to goal: Spot?, then: @escaping (Trail?) -> Void) {
+    func trail(from at: Spot, to goal: Spot?, then: @escaping (Trail?) -> Void) {
         let walls = walls
         queue.async {
-            let trail = goal.map { Trail(goal: $0, walls: walls) }
+            let trail = goal.map { Trail(goal: $0, walls: walls, from: at) }
             DispatchQueue.main.async { then(trail) }
         }
     }

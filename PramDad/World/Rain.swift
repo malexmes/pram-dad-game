@@ -19,7 +19,7 @@ final class Rain {
         p.birthLocation = .volume
         p.particleVelocity = 15
         p.emittingDirection = SCNVector3(0.06, -1, 0)
-        p.particleSize = 0.010
+        p.particleSize = 0.006
         p.stretchFactor = 0.03
         p.particleColor = UIColor(white: 0.95, alpha: 0.6)
         p.isLightingEnabled = false
@@ -29,7 +29,8 @@ final class Rain {
         node = n
     }
 
+    /// Falls from just behind Dad to well ahead, never right in front of the lens.
     func follow(_ at: Spot, _ heading: Float) {
-        node?.simdPosition = [Float(at.x) + sinf(heading) * 3, 9, Float(at.z) + cosf(heading) * 3]
+        node?.simdPosition = [Float(at.x) + sinf(heading) * 7, 9, Float(at.z) + cosf(heading) * 7]
     }
 }

@@ -1,0 +1,17 @@
+# Diary: how the game grew, with pictures
+
+Times are GMT. "Look test" means a picture of the models, made on a computer. "In the app" means the real iPhone app, running in Apple's simulator. Nothing here is from a physical iPhone yet.
+
+## 28 to 29 December 2026
+
+| Time | What changed | Seen in |
+|---|---|---|
+| 28 Dec, evening | The first native version: clay people, six days, the real map | In the app |
+| 29 Dec, early | A more realistic look was asked for. Six dads and six babies were made, shown and approved | Look test |
+| 01:30 | Six new days, set in the places you chose. Eleven side missions. A new band. A new icon | Written |
+| 01:57 | The rebuilt game compiled first time, for the simulator and for a real iPhone | Built |
+| 02:14 | Day 2 played from start to finish by the test player. 222 MB of memory at most. No crash | In the app |
+| 02:20 | Day 4 was closed by iOS while it was opening, on a very slow test computer. The app now opens first and builds its scenery second | Found and changed |
+| 02:30 | The hood folds down in close-ups, so that the baby can be seen. Faces are lit. The title can be read | Built |
+| 03:00 | Day 4 played to the end on the new build. Gold Dad, 320 MB at most | In the app |
+| 03:15 | A bug found by the test player: at six of the 29 stops the finish was sealed off by walls, so the arrows vanished. Every stop was moved on to open ground, and a new test now walks all 29 on every build | Found and fixed |

@@ -36,7 +36,7 @@ final class ParkSet: SetPiece {
     override init() {
         super.init()
         eye = [0.62, 1.5, 4.7]
-        aim = [0.02, 1.36, 0]
+        aim = [0.02, 1.52, 0]
         lens = 46
         pace = 1.25
         turn = 0

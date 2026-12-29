@@ -36,6 +36,7 @@ final class Stage {
         if pram.cot && kind != .steps {
             pram.open = true
             set.turn += 0.5
+            if kind != .home { set.mark.x += 0.42 }
             set.eye.y += 0.62
             set.aim.y -= 0.04
         }

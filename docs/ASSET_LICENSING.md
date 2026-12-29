@@ -41,6 +41,6 @@ Checked on 29 December 2026. This is a working register, not legal advice. Nothi
 
 | # | Point | State |
 |---|---|---|
-| 1 | The name "Pram Dad" has not been searched on the UK trade mark register | Owner to search before launch, free, at gov.uk/search-for-trademark |
+| 1 | The name "Pram Dad". A web search on 29 December 2026 found no other game or brand with it. The UK register and the App Store refuse automatic searches, so neither has been searched | Owner to search both by hand before launch, free, at gov.uk/search-for-trademark |
 | 2 | Station and place names are used as plain facts, without logos or a claim of connection | Usual practice for maps and guides. A solicitor can confirm |
 | 3 | This repository is public under MIT, so others may reuse the code | Owner may make a private copy for anything new. Point 2 above still applies to the map files |
