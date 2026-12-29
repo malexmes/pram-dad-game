@@ -5,14 +5,14 @@ import UIKit
 final class Sound {
     static let shared = Sound(); enum Cue: String, CaseIterable { case tap, pop, good, poor, coo, cry, rumble, step, shutter, chime, coffee, honk }
     private let engine = AVAudioEngine(), rate = 22050.0; private var voices: [AVAudioPlayerNode] = [], band = AVAudioPlayerNode(), clips: [Cue: AVAudioPCMBuffer] = [:], tunes: [String: AVAudioPCMBuffer] = [:], turn = 0, playing = "", ok = false
-    var on = true, music = true { didSet { band.volume = music ? 0.34 : 0 } }
+    var on = true; var music = true { didSet { band.volume = music ? 0.34 : 0 } }
     private lazy var format = AVAudioFormat(standardFormatWithSampleRate: rate, channels: 1)!
     func start() {
         guard !ok else { resume(); return }; ok = true; try? AVAudioSession.sharedInstance().setCategory(.ambient, options: .mixWithOthers)
         for _ in 0..<5 { let v = AVAudioPlayerNode(); engine.attach(v); engine.connect(v, to: engine.mainMixerNode, format: format); voices.append(v) }; engine.attach(band); engine.connect(band, to: engine.mainMixerNode, format: format); band.volume = music ? 0.34 : 0; resume()
         NotificationCenter.default.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] n in if (n.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt) == AVAudioSession.InterruptionType.ended.rawValue { self?.resume() } }
         NotificationCenter.default.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main) { [weak self] _ in self?.resume() }
-        DispatchQueue.global(qos: .utility).async { var c: [Cue: AVAudioPCMBuffer] = [:]; for q in Cue.allCases { c[q] = self.make(q) }; let t = ["street": self.tune(false), "lullaby": self.tune(true)]; DispatchQueue.main.async { self.clips = c; self.tunes = t; let p = self.playing; self.playing = ""; self.tune(p) } }
+        DispatchQueue.global(qos: .utility).async { var c: [Cue: AVAudioPCMBuffer] = [:]; for q in Cue.allCases { c[q] = self.make(q) }; let t: [String: AVAudioPCMBuffer] = ["street": self.tune(false), "lullaby": self.tune(true)].compactMapValues { $0 }; DispatchQueue.main.async { self.clips = c; self.tunes = t; let p = self.playing; self.playing = ""; self.tune(p) } }
     }
     func resume() { guard ok else { return }; try? AVAudioSession.sharedInstance().setActive(true); if !engine.isRunning { engine.prepare(); do { try engine.start() } catch { return } }; if !playing.isEmpty, !band.isPlaying { let p = playing; playing = ""; tune(p) } }
     func pause() { guard ok else { return }; voices.forEach { $0.stop() }; band.stop(); engine.pause() }

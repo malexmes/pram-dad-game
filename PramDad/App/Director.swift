@@ -10,7 +10,7 @@ struct Bubble: Equatable { let who: String, text: String, id = UUID(); static fu
 final class Director: ObservableObject {
     @Published var screen = Screen.title { didSet { if screen != oldValue { sheet = nil; bubble = nil } } }
     @Published var sheet: Sheet? { didSet { world?.paused = sheet != nil; world?.stick = .zero; world?.close = close(sheet) } }
-    @Published var me = Profile(), day: Day?, bubble: Bubble?, loading = false, result: Result?, badges: [Badge] = [], route: Route?, left = 0.0, episode = 1
+    @Published var me = Profile(); @Published var day: Day?; @Published var bubble: Bubble?; @Published var loading = false; @Published var result: Result?; @Published var badges: [Badge] = []; @Published var route: Route?; @Published var left = 0.0; @Published var episode = 1
     private(set) var world: World?; private let store: Store, disk = DispatchQueue(label: "save"), clock = Timer.publish(every: 0.25, on: .main, in: .common).autoconnect(); private var bag: Any?, beat = 0, sinceTalk = 0, after: (() -> Void)?, dice = Dice(UInt64.random(in: 1...UInt64.max))
     var bot: Bot?
     let args = ProcessInfo.processInfo.arguments

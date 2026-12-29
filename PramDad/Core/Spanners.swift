@@ -37,27 +37,26 @@ public enum Trouble {
             hint: "Silence. Suspicious silence.", hurt: [.cleanliness: 60, .comfort: 25, .happiness: 12], place: .street, from: 1, to: 6, choices: [
                 Choice("table", "Run for the changing table", game: .dash, min: 12, [.cleanliness: 75, .comfort: 30], mood: 4, good: "Clean, dry, smug. The baby, too.", bad: "You made it. Most of it made it with you."),
                 Choice("bench", "Improvise on a bench", game: .nappy, min: 7, [.cleanliness: 62, .comfort: 18], mood: 2, needs: .nappies, good: "Four minutes flat. A jogger saluted.", bad: "It is on the bench. It is on the tote bag. It is on the plan."),
-                Choice("parent", "Catch another parent's eye", min: 9, [.cleanliness: 66, .comfort: 24], mood: 9, kind: true, good: "She says nothing. She opens a bag. There is a mat, a light and a second pair of hands."),
+                Choice("parent", "Ask another parent", game: .ask, min: 9, [.cleanliness: 66, .comfort: 24], mood: 9, kind: true, good: "\"Oh, you poor thing. We have all been there.\" A mat, a light and a second pair of hands. All you had to do was ask."),
             ])
     }
 
-    public static let steps = Spanner(id: "steps", title: "Steps", text: "Down they go. No ramp in sight. If there is a lift, nobody has mapped it.", hint: "The pavement appears to be ending.", hurt: [:], place: .steps, from: 1, to: 6, choices: [
+    public static let steps = Spanner(id: "steps", title: "Steps", text: "Lots of them. No ramp, and no lift on our map. People are walking past. They are not unkind. They just have not been asked.", hint: "The pavement appears to be ending.", hurt: [:], place: .steps, from: 1, to: 6, choices: [
         Choice("bump", "Bump down gently, one at a time", game: .bump, min: 4, [.comfort: 4, .fun: 8], mood: 3, good: "Bump. Bump. Bump. Giggling from the pram.", bad: "Bump. Bump. BUMP. A look from the pram."),
-        Choice("ask", "Ask a stranger for a hand", min: 3, [.happiness: 4], mood: 7, kind: true, good: "ask"),
+        Choice("ask", "Ask somebody for a hand", game: .ask, min: 3, [.happiness: 4], mood: 7, kind: true, good: "ask"),
         Choice("round", "Go the long way round", min: 9, [.rest: 6], mood: -1, good: "Eight minutes longer. Zero drama. Very grown up."),
     ])
+    /// Nobody offers, because nobody can read minds. Everybody says yes, because people are nice.
     public static let strangers = [
-        "A man with a cello says yes. You carry the pram. He carries the cello. Nobody planned this well.",
-        "A nurse coming off nights takes the front wheels without breaking stride. Hero.",
-        "Two teenagers lift it like it weighs nothing. \"Safe, boss.\" You are boss.",
-        "Another dad. No words. A nod. You both know.",
-        "A station cleaner has done this nine times today. \"Mind the third step.\" The third step was indeed bad.",
+        "\"Course I can.\" A man with a cello. You carry the pram. He carries the cello. Nobody planned this well.",
+        "\"Oh, bless. Which end?\" A nurse coming off nights takes the front wheels without breaking stride.",
+        "Two teenagers lift it like it weighs nothing. \"No worries, boss.\" You are boss.",
+        "\"Been there, mate.\" Another dad. A nod at the bottom. You both know.",
+        "\"Mind the third step.\" A station cleaner, ninth pram today. The third step was indeed bad.",
+        "She was running for a train. She stopped anyway. \"There is always another train.\"",
     ]
-    public static let refusals = [
-        "\"Sorry, my back.\" Fair. Yours too, soon. You bump it down yourself.",
-        "She is late for a train and says so while running. Understood. You manage alone.",
-        "He would love to help. He is holding eleven coffees. You bump it down yourself.",
-    ]
+    /// What comes out while Dad finds his nerve.
+    public static let asking = ["Er.", "Sorry. Hello. Sorry.", "I wonder, um, if it is not too much...", "Could you possibly give me a hand?"]
 
     public static let all: [Spanner] = [
         Spanner(id: "dummy", title: "Dummy down", text: "The dummy has left the pram. It bounced twice and stopped against a pigeon.", hint: "Ptoo.", hurt: [.comfort: 18, .happiness: 8], place: .street, from: 1, to: 4, choices: [

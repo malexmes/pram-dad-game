@@ -8,3 +8,8 @@ node_modules/
 *.p12
 *.mobileprovision
 *.cer
+node_modules
+out/
+shots/
+tools/people/out/
+__pycache__

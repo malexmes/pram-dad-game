@@ -159,7 +159,7 @@ public struct Day: Codable, Equatable {
         if s.id == "poo" { tally.changes += 1; if c.id != "parent" { use(.nappies) }; stains.append(has(.spareClothes) ? "scarf" : "shirt"); if has(.spareClothes) { use(.spareClothes); add([.comfort: 8]) } else { add([.warmth: -10]) } }
         if s.id == "coffee" { stains.append("coffee") }
         var line = q > 0.55 || c.game == nil ? c.good : c.bad
-        if c.id == "ask" { if dice.chance(0.72) { line = dice.pick(Trouble.strangers); tally.kindness += 1 } else { line = dice.pick(Trouble.refusals); pass(3); add([.comfort: -4]) } } else if c.kind { tally.kindness += 1 }
+        if c.id == "ask" { line = dice.pick(Trouble.strangers) }; if c.kind { tally.kindness += 1 }
         if s.id == "steps" && c.id == "round" { tally.stepFree += 1 }
         last = line; return line
     }
