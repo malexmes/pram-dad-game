@@ -172,7 +172,8 @@ import SwiftUI
                 g.screen = .title
             case .notebook: g.go(.settings)
             case .rush: g.startRush()
-            case .settings: g.go(.credits)
+            case .settings: g.go(Account.offered ? .join : .credits)
+            case .join: g.go(.credits)
             case .credits: g.go(.pick)
             case .pick:
                 if let e = Story.errands.first(where: { !g.me.errands.contains($0.id) }), g.me.errands.count < 2 {

@@ -8,7 +8,7 @@ case $EPS in 2) N=$(want "iPhone 1[67] Pro Max");; 3) N=$(want "iPhone 1[67]e");
 if [ "$EPS" = 7 ]; then S=$(xcrun simctl create Small com.apple.CoreSimulator.SimDeviceType.iPhone-SE-3rd-generation) && ID=$S; fi   # the smallest screen we support
 if [ "$EPS" = 8 ]; then ID=$(xcrun simctl list devices available | grep -m1 "iPad" | grep -oE "[0-9A-F-]{36}"); EPS=7; fi   # an iPhone app must also open on an iPad
 xcrun simctl list devices | grep $ID; xcrun simctl boot $ID; xcrun simctl bootstatus $ID -b > /dev/null; sleep 40; xcrun simctl install $ID out/Release-iphonesimulator/PramDad.app
-xcrun simctl launch $ID com.malexmes.pramdad -bot -eps $EPS
+xcrun simctl launch $ID com.malexmes.pramdad -bot -eps $EPS $([ $EPS = 7 ] && echo -account)
 xcrun simctl io $ID recordVideo --codec hevc --force full.mov & REC=$!
 DATA=$(xcrun simctl get_app_container $ID com.malexmes.pramdad data)
 END=$((SECONDS + ${LIMIT:-1080})); i=0   # a day that takes longer than this has gone wrong
