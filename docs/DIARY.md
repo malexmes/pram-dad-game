@@ -20,3 +20,13 @@ Times are GMT. "Look test" means a picture of the models, made on a computer. "I
 | 03:50 | Dad's remarks now match what he passes, and do not repeat. The close-up camera looks for a clear view first, after it ended up inside a wall in Trafalgar Square and by London Bridge | Found and fixed |
 | 03:57 | Day 1 played to the end. Gold Dad, 252 MB at most | In the app |
 | 04:00 | The arrows had been leading Dad and the pram along the middle of the road. They now keep to the pavement and cross only where they must. No stop is in the road | Found and fixed |
+| 04:47 | All six days and the side missions played to the end on one build. 338 MB at most. No crash | In the app |
+| 04:48 | The view had paused the first time a dog, a walker or a new kind of tree appeared. The camera now looks all round once behind the loading screen. Rain is lighter, and the birthday day is always dry | Found and changed |
+
+## Pictures from the app, 29 December 2026
+
+| Day 1, two months | At the platform | Day 6, nearly two |
+|---|---|---|
+| ![Bankside](pictures/2-bankside.jpg) | ![Platform](pictures/3-platform.jpg) | ![Heath ponds](pictures/4-heath-ponds.jpg) |
+
+Films and pictures of each day are kept for 30 days with every build: open [Actions](https://github.com/malexmes/pram-dad-game/actions), choose a build and scroll to Artifacts.

@@ -12,6 +12,12 @@ A native iPhone game. You are a dad with a pram, a plan and not enough sleep. Ta
 | Costs to run | Nothing. No server, no account |
 | State | See [docs/AUDIT.md](docs/AUDIT.md) for what is proved and what is not |
 
+| | | | |
+|---|---|---|---|
+| ![Title](docs/pictures/1-title.jpg) | ![Bankside at two months](docs/pictures/2-bankside.jpg) | ![Catching the train](docs/pictures/3-platform.jpg) | ![The Heath ponds at nearly two](docs/pictures/4-heath-ponds.jpg) |
+
+Pictures from the real app, running in Apple's iPhone simulator.
+
 ## Play it
 
 | You have | Do this |
