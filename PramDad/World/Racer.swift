@@ -1,7 +1,7 @@
 import SceneKit
 
 /// Doreen or Ron, with a walking frame, tennis balls and a flag. Whoever it is waits for the pram, races it for a few seconds, wins and
-/// waves. Once in a walk, on Dad's left, and never in the road.
+/// waves. It is a walking race: no running, and only where there is no traffic near. Once in a walk, on Dad's left.
 final class Racer {
     private enum Act { case waiting, ready, racing, won, done }
     let root = SCNNode(), name: String
@@ -9,9 +9,15 @@ final class Racer {
     private var act = Act.waiting, wait: Float = 40, at = SIMD2<Float>(0, 0), way: Float = 0, pace: Float = 0, clock: Float = 0,
         run: Float = 0, turn: Float = 0, stuck = 0, cheeky = false
     var busy: Bool { act == .ready || act == .racing || act == .won }
+    private(set) var showing = false
+    /// They take turns.
+    private static var she = Bool.random()
+    /// Seconds before the first race, when a test wants one soon.
+    static var soon: Float?
 
     init() {
-        let she = Bool.random()
+        Racer.she.toggle()
+        let she = Racer.she
         let id = she ? "old_woman" : "old_man"
         name = she ? "Doreen, 84" : "Ron, 87"
         let d = Walker.folk[id]?.dyes.randomElement() ?? []
@@ -39,7 +45,8 @@ final class Racer {
         rest()
     }
     func rest() {
-        (act, wait, clock, run, turn, stuck, cheeky) = (.waiting, Float.random(in: 26...48), 0, 0, 0, 0, false)
+        (act, wait, clock, run, turn, stuck, cheeky) = (.waiting, Racer.soon ?? Float.random(in: 20...36), 0, 0, 0, 0, false)
+        showing = false
         root.isHidden = true
         root.opacity = 1
     }
@@ -50,15 +57,19 @@ final class Racer {
     private func spot(_ p: SIMD2<Float>) -> Spot { Spot(Double(p.x), Double(p.y)) }
 
     /// 0 when the race is offered, 1 part of the way along and 2 when it has been won. Not by Dad.
-    func tick(_ dt: Float, me: Spot, heading: Float, speed: Float, free: Bool, eye: SIMD3<Float>, _ city: City) -> Int? {
+    func tick(
+        _ dt: Float, me: Spot, heading: Float, speed: Float, free: Bool, eye: SIMD3<Float>, _ city: City,
+        _ quiet: (Spot) -> Bool
+    ) -> Int? {
         let dad = SIMD2(Float(me.x), Float(me.z))
         if act == .done { return nil }
         if act == .waiting {
             wait -= dt
-            if wait < 0 && free && speed > 1.2 { set(off: dad, heading, city) }
+            if wait < 0 && free && speed > 1.2 { set(off: dad, heading, city, quiet) }
             return nil
         }
         clock += dt
+        showing = act == .racing || act == .won && clock < 3.5
         let f = SIMD2(sinf(way), cosf(way))
         let left = SIMD2(cosf(way), -sinf(way))
         let lead = simd_dot(at - dad, f)
@@ -78,7 +89,7 @@ final class Racer {
             }
         case .racing:
             person?.play("race")
-            let want = min(5.2, max(1.7, speed + (3.4 - lead) * 0.55))  // always just in front, however fast the pram goes
+            let want = min(3.9, max(1.7, speed + (3.4 - lead) * 0.55))  // always just in front, however fast the pram goes
             pace += (want - pace) * min(1, dt * 4)
             if !cheeky && clock > 2.2 {
                 cheeky = true
@@ -94,6 +105,7 @@ final class Racer {
             root.opacity = CGFloat(max(0, 1 - max(0, clock - 4.5)))
             if clock > 5.5 {
                 act = .done
+                showing = false
                 root.isHidden = true
                 return nil
             }
@@ -122,13 +134,15 @@ final class Racer {
         return news
     }
 
-    /// Only where there is a clear, straight piece of pavement on Dad's left.
-    private func set(off dad: SIMD2<Float>, _ heading: Float, _ city: City) {
+    /// Only where there is a clear, straight way for them both, with no road beside it.
+    private func set(off dad: SIMD2<Float>, _ heading: Float, _ city: City, _ quiet: (Spot) -> Bool) {
         let f = SIMD2(sinf(heading), cosf(heading))
         let left = SIMD2(cosf(heading), -sinf(heading))
-        for k in stride(from: Float(8), through: 27, by: 1) {
+        for k in stride(from: Float(0), through: 26, by: 1) {
             let p = spot(dad + f * k + left * 1.7)
-            if city.walls.slide(p, radius: 0.55).1 || city.inRoad(p) || city.wet(p) {
+            if city.walls.slide(p, radius: 0.55).1 || city.inRoad(p) || city.wet(p) || city.wet(spot(dad + f * k)) || !quiet(p)
+                || !quiet(spot(dad + f * k))
+            {
                 wait = 1.5
                 return
             }

@@ -24,6 +24,9 @@ final class World: NSObject {
     // what the player does
     var stick = CGPoint.zero, paused = false, hint = true
     var dash = false  // the run button
+    private var byRoad = true
+    static let margin: Float = 2.5  // metres from the kerb. Nearer than that, nobody runs and nobody races
+    var racing: Bool { regulars.racing }
     var works = false  // builders have put steps on this walk
     private(set) var stirred = false  // somebody has worked out how to walk
     var look: Float {
@@ -275,7 +278,7 @@ final class World: NSObject {
         frame += 1
         move(dt)
         place()
-        (dad.speed, baby.speed, dad.jogs) = (speed, speed, fast && baby.months >= 6)
+        (dad.speed, baby.speed, dad.jogs) = (speed, speed, fast && baby.months >= 6 && !byRoad && !regulars.racing)
         chase.fast = fast
         dad.tick(dt)
         baby.tick(dt)
@@ -286,7 +289,10 @@ final class World: NSObject {
                 seconds += Double(dt)
                 events(dt)
                 chase.aside = regulars.show
-                if let e = regulars.tick(dt, me: at, heading: heading, speed: max(0, speed), eye: chase.node.simdPosition) {
+                if let e = regulars.tick(
+                    dt, me: at, heading: heading, speed: max(0, speed), eye: chase.node.simdPosition,
+                    quiet: { [self] in !onRoad($0, -World.margin) })
+                {
                     if case .nearly = e { dad.startled = 0.8 }
                     onEvent?(e)
                 }
@@ -306,6 +312,7 @@ final class World: NSObject {
         if frame % 20 == 0 { city.stream(at) }
         if frame % 120 == 0 { comfort(120 / Double(ease.frames)) }
         if frame % 6 == 0 {
+            byRoad = onRoad(at, -World.margin)
             let next = hint && ready ? trail?.ahead(at, points: props.ahead, every: 3.4) ?? [] : []
             props.point(next)
             way = next.count > 1 ? Float(atan2(next[1].x - at.x, next[1].z - at.z)) : nil
@@ -323,7 +330,8 @@ final class World: NSObject {
         var top = DadFigure.pace * (onFeet ? 0.72 : 1) * (dad.tired > 0.75 ? 0.85 : 1)
         if dash && !onFeet {
             let care = kerb > 0 || roadWait > 9 || crowd.close(ahead: at, heading)
-            top *= care ? 1 : baby.months < 6 ? 1.4 : 1.8  // a quick step while she is tiny, and a proper jog when she sits up
+            // a proper jog only where there is no traffic near and she is big enough to sit up. Anywhere else it is a quick walk
+            top *= care ? 1 : baby.months < 6 || byRoad || regulars.racing ? 1.35 : 1.8
         }
         if kerb > 0 { top *= 0.3 }
         drive.step(

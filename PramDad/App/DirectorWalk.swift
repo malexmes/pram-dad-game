@@ -14,11 +14,11 @@ extension Director {
         w.go(to: s, goal: nil, face: face)
     }
     /// A side mission: one real place, one little game, one stamp.
-    func run(_ s: Stop) {
+    func run(_ s: Stop, age: Int = 1) {
         guard let p = Places.all.stops[s.id] else { return }
         tap()
         day = nil
-        episode = 1
+        episode = age
         errand = s
         tell { $0.note { $0.began("mission \(s.id)") } }
         screen = .wander
@@ -58,21 +58,43 @@ extension Director {
         bot?.saw("RACE \(n) \(who)")
         switch n {
         case 0:
+            world?.walks(false)  // she races from her seat, strapped in
             Sound.shared.play(.honk, 0.3)
             Buzz.tap()
             say(who, fresh(Words.challenge), hold: 2.6)
-        case 1: say(who, fresh(Words.racing), hold: 2.6)
+        case 1:
+            say(who, fresh(Words.racing), hold: 2.6)
+            laugh()
         default:
             me.raced = (me.raced ?? 0) + 1
             day?.whee()
             Sound.shared.play(.chime, 0.5)
             Buzz.good()
             say(who, fresh(Words.won), hold: 3)
-            DispatchQueue.main.asyncAfter(deadline: .now() + 3.5) { [weak self] in
-                guard let self, self.sheet == nil, self.world != nil else { return }
-                self.say("Dad", self.fresh(Words.lost), hold: 2)
-            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.9) { [weak self] in self?.photoFinish() }
         }
+    }
+    /// A look at the two of them from the front. She thinks it is the funniest thing that has ever happened.
+    private func photoFinish() {
+        guard sheet == nil, rush == nil, let w = world, !w.paused else { return }
+        w.stick = .zero
+        w.paused = true
+        w.close = true
+        laugh()
+        say("Dad", fresh(Words.lost), hold: 3)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3.6) { [weak self, weak w] in
+            guard let self, let w, self.world === w, self.sheet == nil else { return }
+            w.close = false
+            w.paused = false
+        }
+    }
+    /// A real laugh comes at about four months. Until then, it is a coo.
+    private func laugh() {
+        guard let w = world, day?.asleep != true, day?.crying != true, rush?.open.contains(.cry) != true else { return }
+        Sound.shared.play(w.baby.months < 4 ? .coo : .giggle, 0.6)
+        giggling = true
+        w.baby.mood = .happy
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.6) { [weak self] in self?.giggling = false }
     }
     /// She laughs because he is running. Not when she is asleep or crying, and only a coo on her very first day out.
     private func whee(_ w: World) {
@@ -98,7 +120,7 @@ extension Director {
     /// She walks when she can, and rides when she is tired, cross or asleep, or when the player says so.
     func stretch(_ w: World, _ d: Day) {
         let was = w.onFeet
-        guard w.walks(!riding && !d.asleep && !d.crying && d.fuss < 70) else { return }
+        guard !w.racing, w.walks(!riding && !d.asleep && !d.crying && d.fuss < 70) else { return }
         if !was {
             say(me.look.babyName, fresh(Words.down))
             Sound.shared.play(.coo, 0.4)

@@ -162,24 +162,24 @@ extension Rush {
 extension Words {
     /// Doreen and Ron race prams, on walking frames, for fun. They have never lost.
     public static let challenge = [
-        "You. Pram. Me. First one to that lamp post.", "Eighty-four, and undefeated. Shall we?",
-        "On your marks! I've had a strong tea.", "I'll give you a head start. No, I won't.",
+        "Walking race! No running. One foot on the floor.", "Eighty-odd, and undefeated. Shall we?",
+        "Straps on? Good. You and me, to that lamp post.", "I'll give you a head start. No, I won't.",
         "New hip. Both sides. Try and keep up."
     ]
     public static let racing = [
-        "This is my slow one. My fast one's at home!", "Come on, slowcoach! I've a bus at ten past!",
-        "Mind your backs! Champion coming through!",
-        "I've not even changed gear yet!", "Is that thing in reverse, love?"
+        "Oi! That was nearly a jog! I'm watching your knees!", "This is my slow one. My fast one's at home!",
+        "Come on, slowcoach! I've a bus at ten past!", "Hello, sweetheart! Is he always this slow?",
+        "Is that thing in reverse, love?"
     ]
     public static let won = [
-        "Nine hundred and twelve in a row. Well raced, love.", "I let the baby come second. You came third.",
-        "Same time Thursday? Bring a faster baby.", "Lovely race. I'd have a sit down, but I'm not tired.",
-        "She can have my autograph when she can read."
+        "Won by a tennis ball!", "I let the baby come second. You came third.",
+        "Nine hundred and twelve in a row. Well walked, love.",
+        "Same time Thursday? Bring a faster baby.", "I'd have a sit down, but I'm not tired."
     ]
     public static let lost = [
-        "I've been overtaken. By tennis balls. On the inside.", "In my defence, that's four legs against two.",
-        "We don't tell Mummy about this one.", "I wasn't even racing. I was racing a bit.",
-        "She was hardly breathing. I'm mostly breathing."
+        "We walked it very safely. We lost it very safely.", "Overtaken. By tennis balls. And you're laughing!",
+        "In my defence, that's four legs against two.", "Whose side are you on? You're on hers. Fair enough.",
+        "We don't tell Mummy about this one."
     ]
     /// After three, five and ten goes at the phone.
     public static func goes(_ n: Int) -> String? {

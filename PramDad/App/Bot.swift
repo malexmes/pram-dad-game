@@ -7,9 +7,9 @@ import SwiftUI
         unowned let g: Director
         private let born = Date()
         private var wait = 8, log: FileHandle?, peak = 0.0, beats = 0
-        let only: [Int], fast: Bool, tour: Bool, rush: Bool
+        let only: [Int], fast: Bool, tour: Bool, rush: Bool, races: Bool
         private let rounds: Int  // of All at Once
-        private var stage = "", next = 0, later = 0, rushes = 0, blank = 0
+        private var stage = "", over = 0, rest = 0, next = 0, later = 0, rushes = 0, blank = 0
         init(_ d: Director) {
             g = d
             func arg(_ k: String) -> String? { d.args.firstIndex(of: k).flatMap { $0 + 1 < d.args.count ? d.args[$0 + 1] : nil } }
@@ -18,6 +18,8 @@ import SwiftUI
             tour = asked.contains(7)  // the notebook, the settings and two side missions
             rush = asked.contains(9) || asked.contains(10)  // All at Once, twice
             rounds = asked.contains(10) ? 8 : 2  // or eight times, on every setting from the richest street to the lightest
+            races = asked.contains(11)  // walking races, one after another, for a film
+            if races { Racer.soon = 3 }
             fast = d.args.contains("-fast")
             let u = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("bot.log")
             FileManager.default.createFile(atPath: u.path, contents: nil)
@@ -66,7 +68,10 @@ import SwiftUI
             log?.write(l.data(using: .utf8)!)
             print("BOT", l, terminator: "")
         }
-        func saw(_ s: String) { note("SAW \(s)") }
+        func saw(_ s: String) {
+            note("SAW \(s)")
+            if s.hasPrefix("RACE 2") { rest = 30 }  // stop and watch the winner
+        }
         private var walking: Bool {
             if case .street = g.screen { return true }
             return g.screen == .wander && (g.errand != nil || g.rush != nil)
@@ -92,6 +97,7 @@ import SwiftUI
                         blank = -9999
                     }
                 }
+                if races { return race(w) }
                 w.steer()
                 w.dash = beats % 160 > 90  // some of the way at a run
                 if beats % 200 < 7 && w.metres > 8 { w.stick = CGPoint(x: 0.15, y: 1) }  // and a little in reverse
@@ -126,6 +132,23 @@ import SwiftUI
             if wait > 0 { return }
             wait = fast ? 4 : 11
             act()
+        }
+        /// Walks until the race is over and the laughing has stopped, and then goes to the next place.
+        private func race(_ w: World) {
+            later += 1
+            w.steer()
+            w.dash = w.racing
+            if rest > 0 {
+                rest -= 1
+                w.stick = .zero
+            }
+            if w.racing { over = 1 } else if over > 0 { over += 1 }
+            if over > 14 || later > 420 {
+                note(over > 0 ? "RACED" : "NO RACE")
+                over = 0
+                g.errand = nil
+                wait = 6
+            }
         }
         private func cure(_ n: Need) -> Care {
             [
@@ -173,7 +196,7 @@ import SwiftUI
                     g.go(.episodes)
                 } else {
                     note("ALL DONE peak \(Int(peak))")
-                    if tour {
+                    if tour || races {
                         g.go(.notebook)
                     } else if rush && rushes < rounds {
                         g.go(.rush)
@@ -202,11 +225,24 @@ import SwiftUI
             case .result:
                 note("RESULT \(g.result?.medal.title ?? "") \(g.result?.total ?? 0)")
                 g.screen = .title
-            case .notebook: g.go(.settings)
+            case .notebook: g.go(races ? .pick : .settings)
             case .rush: g.startRush()
             case .settings: g.go(Account.offered ? .join : .credits)
             case .join: g.go(.credits)
             case .credits: g.go(.pick)
+            case .pick where races:
+                guard next < 6 else {
+                    note("FINISHED")
+                    stage = "end"
+                    return g.go(.title)
+                }
+                let e = Story.errands.filter {
+                    ["southbank", "serpentine", "embankment", "potters", "lincolns", "towerbridge"].contains($0.id)
+                }
+                note("RACE at \(e[next % e.count].id)")
+                later = 0
+                g.run(e[next % e.count], age: [4, 5, 3][next % 3])
+                next += 1
             case .pick:
                 if let e = Story.errands.first(where: { !g.me.errands.contains($0.id) }), g.me.errands.count < 2 {
                     note("ERRAND \(e.id)")

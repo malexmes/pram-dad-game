@@ -12,8 +12,8 @@ final class ChaseCamera {
     var over = false
     /// For people who feel sick when the view swings: it cuts instead.
     var calm = false
-    /// Something is happening on Dad's right: stand back a little and look that way. Not for people who like a steady view.
-    var aside = false
+    /// Something is happening on Dad's right (1) or left (-1): stand back a little and look that way. Not for people who like a steady view.
+    var aside: Float = 0
     /// Dad is running: the view opens up a little and keeps up. Not for people who like a steady view.
     var fast = false
     private var lean: Float = 0, rush: Float = 0
@@ -52,12 +52,12 @@ final class ChaseCamera {
         } else {
             let y = heading + look
             let f = SIMD3<Float>(sinf(y), 0, cosf(y))
-            lean += ((aside && !calm ? 1 : 0) - lean) * min(1, dt * 2.5)
-            let back = room(p, f, walls, 5.4 + lean * 1.5)
+            lean += ((calm ? 0 : aside) - lean) * min(1, dt * 2.5)
+            let back = room(p, f, walls, 5.4 + abs(lean) * 1.5)
             let right = SIMD3<Float>(-f.z, 0, f.x) * lean * 0.65
             want = p - f * back + [0, 1.35 + back * 0.29, 0]
             to = p + f * 2.4 + [0, 1.2, 0] + right
-            k = 2.6 + lean * 1.4 + rush * 1.6
+            k = 2.6 + abs(lean) * 1.4 + rush * 1.6
         }
         let more: Float = fast && !close && !calm ? 1 : 0
         if abs(more - rush) > 0.002 {

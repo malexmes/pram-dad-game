@@ -55,14 +55,18 @@ final class Regulars {
         for (i, f) in asking.enumerated() where f.here { f.rehearse(on ? Spot(at.x - 1.6 - Double(i), at.z + 1.6) : nil) }
     }
 
-    /// True while there is something worth seeing on Dad's right, so that the camera makes room for it.
-    var show: Bool { nigel.passing }
+    /// Where there is something worth seeing, so that the camera makes room for it: 1 is on Dad's right, -1 on his left.
+    var show: Float { racer.showing ? -1 : nigel.passing ? 1 : 0 }
+    /// A walking race is on. Dad keeps one foot on the ground, because those are the rules.
+    var racing: Bool { racer.busy }
 
-    func tick(_ dt: Float, me at: Spot, heading: Float, speed: Float, eye: SIMD3<Float>) -> StreetEvent? {
+    func tick(_ dt: Float, me at: Spot, heading: Float, speed: Float, eye: SIMD3<Float>, quiet: (Spot) -> Bool)
+        -> StreetEvent?
+    {
         for f in asking where f.here {
             if f.tick(dt, me: at, eye: eye) { return .fundraiser }
         }
-        if let n = racer.tick(dt, me: at, heading: heading, speed: speed, free: nigel.idle, eye: eye, city) {
+        if let n = racer.tick(dt, me: at, heading: heading, speed: speed, free: nigel.idle, eye: eye, city, quiet) {
             return .race(racer.name, n)
         }
         if racer.busy && nigel.idle { return nil }  // one at a time, please
