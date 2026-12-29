@@ -52,6 +52,10 @@ A slow frame took more than 0.036 seconds. These are simulator figures, on a sha
 
 **Still open: pauses in the simulator.** The picture sometimes stops for a while during a walk, then carries on. On the newest build the longest was about half a minute, on day 6. The likely causes are iOS preparing to draw something new and the overloaded test computer, but that is not proved. The camera now looks round behind the loading screen to prepare more in advance, which helped on some days and did not end it. On your phone, look for any stop longer than a blink and note where it was.
 
+## Not yet proved on the newest version
+
+On 29 December 2026 these were added after the builds measured below: Dad's new walk, kinder and funnier words, Nearly Nigel, the charity fundraisers and the CC0 music. The rule tests and `check.py` pass. The app has not yet been played from end to end with them, so the memory, crash and timing figures below are for the version before.
+
 ## 1. Your brief, line by line
 
 | # | Wish | Result | Proof | Gap, if any |
@@ -70,7 +74,7 @@ A slow frame took more than 0.036 seconds. These are simulator figures, on a sha
 | 12 | Everyday hazards, never frightening | Pass | `Core/Spanners.swift` | |
 | 13 | Short days | Pass | 5 to 7 minutes a day for the test player. A person who looks around takes longer | |
 | 14 | Medals, badges, lasting statistics | Pass | `Core/Score.swift`, the notebook screen on film | |
-| 15 | Realistic, homely, cute music, matching icon | Part | The films. Music in `Core/Tunes.swift`, tested for clean loops | Taste is yours to judge. It is a small game for a phone, not a studio's |
+| 15 | Realistic, homely, cute music, matching icon | Part | The films. Four CC0 tunes, in the licence register. The owner has heard samples and is happy with them for now | Taste is yours to judge. It is a small game for a phone, not a studio's |
 | 16 | Six dads, six babies, mix and match | Pass | The family screen, on film | |
 | 17 | Three or four buttons | Pass | Street screen: walk, care, map, look round | |
 | 18 | Native, iPhone only, offline, under 700 MB, no crashes | Part | 344 MB at most over every day played on the last three builds. One crash, answered at the top of this page | Measured in a simulator. A real iPhone has not been tried |
@@ -102,7 +106,7 @@ Checked against the [App Review Guidelines](https://developer.apple.com/app-stor
 | 2.5.1 | Public parts of iOS only | Pass | No private calls and no outside packages. The real iPhone build succeeds with Xcode 26 |
 | 2.5.2 | Everything inside the app | Pass | Nothing is downloaded |
 | 3.1 | Payments | Pass | There are none in this version |
-| 4.1 | Not a copycat | Pass | Own idea, words, look and music |
+| 4.1 | Not a copycat | Pass | Own idea, words and look. The music is CC0 and credited |
 | 4.2 | More than a thin app | Pass | Six days, eleven missions, nine little games, a 3D city |
 | 4.3 | Not spam | Pass | One app. No clones |
 | 5.2.1 | No protected material | Pass | The licence register. No logos, liveries, roundel, black cab, hire bike or modern landmark. Place names are used as plain facts |
@@ -128,7 +132,7 @@ That figure counts rules met, with proof. It is **not** a promise from Apple. A 
 | What reviewers and players complain about | Here | Proof |
 |---|---|---|
 | Generated pictures | None. No image generator was used. The icon and portraits are renders of our own 3D models | `tools/` holds the recipes |
-| Stock tunes | None. Written note by note for this game | `Core/Tunes.swift` |
+| Generated or stock music | No generated music. Four CC0 tunes by a named composer | [ASSET_LICENSING.md](ASSET_LICENSING.md) |
 | Empty filler text | Short lines, written for this dad | `Core/Words.swift`, `Core/Episodes.swift` |
 | Invented facts | Places come from a map with a date. Growth comes from the WHO | BABY.md, ASSET_LICENSING.md |
 | Copied game with a new skin | No code from the earlier game | `check.py` |

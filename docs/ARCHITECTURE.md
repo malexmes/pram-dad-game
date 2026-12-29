@@ -48,4 +48,4 @@ App     screens, sound, saves, and the Director, which joins it all up
 | SceneKit | On every iPhone, small, native | Apple now points new games to RealityKit. SceneKit still works and is still supported. `World` is the only part that would change |
 | Squares of map, 25 at a time | London is large and a phone is not | A quick turn can show a square arriving. Fog hides it |
 | Save after every action, with a spare copy | A phone call must not lose a day | None known |
-| Sound made in code | Nothing to license | It is simple music |
+| Sounds made in code. Music from four small CC0 files, read from the disk as it plays | Nothing to pay or ask for, and almost no memory | The tunes are not ours alone. Any other game may use them |

@@ -26,6 +26,8 @@ Times are GMT. "Look test" means a picture of the models, made on a computer. "I
 | 07:05 | The build with the new sound start opened five times out of five, and all five runs were played to the end. No crash | In the app |
 | 09:50 | A new mode was asked for: All at Once. The baby cries, home rings about the shop, it rains and work rings, and they overlap. Three new little games: mute, four plates and the shopping list | Written |
 | 10:37 | All at Once played to the end twice by the test player. The film showed what the player could not notice: the second walk had no street in it, only white. The rain cover was solid white and hid the baby. The game froze for 20 seconds the first time the cover was drawn. All three were changed, and the test player now fails when a street is missing | Found and changed |
+| 11:20 | Dad's walk changed: upright, easy, hands still on the handle. He never runs, and he slows at every kerb. The words were rewritten to be warmer, then funnier | Written, not yet seen in the app |
+| 11:37 | Nearly Nigel, who always misses the phone, the charity fundraisers and four CC0 tunes added | Written, not yet seen in the app |
 
 ## Pictures from the app, 29 December 2026
 
