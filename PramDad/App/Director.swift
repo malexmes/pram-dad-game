@@ -234,6 +234,8 @@ final class Director: ObservableObject {
         w.pram.cover.isHidden = !(d.weather == .rain && d.has(.rainCover))
         w.walks(!d.asleep && !d.crying)
         let start = d.x.map { Spot($0, d.z ?? 0) } ?? Spot(s.sx, s.sz)
+        riding = false
+        w.works = d.x == nil && (d.episode == 5 && n != 1 || d.episode == 6 && n == 1)  // not twice on one walk
         w.go(to: start, goal: Spot(s.x, s.z))
         w.troubled = d.met
         if resume, let p = d.pending { after = { [weak self] in self?.sheet = .spanner(p) } }

@@ -7,7 +7,6 @@ final class StreetSet {
     private(set) var cart: Spot?
     private var cartNode: SCNNode?, stall: SCNNode?
     var shop = false  // a corner shop at the end of the way
-    var works = false  // builders have put steps across the way
     private var board: (node: SCNNode, at: Spot, past: Spot)?, met = false
 
     init(_ root: SCNNode) { self.root = root }
@@ -45,15 +44,6 @@ final class StreetSet {
             s.simdEulerAngles.y = turn
             stall = s
         }
-        if works {
-            let k = Int(Double(way.count) * 0.74)
-            if k > 2, k + 3 < way.count {
-                let b = Props.works()
-                put(b, way[k])
-                b.simdEulerAngles.y = Float(atan2(way[k + 1].x - way[k].x, way[k + 1].z - way[k].z))
-                board = (b, way[k], way[k + 2])
-            }
-        }
         for (i, q) in [0.14, 0.27, 0.55, 0.68, 0.80, 0.90].enumerated() {
             let (g, turn) = beside(way, q, i % 2 == 0 ? 3.2 : -3.2, 0.6, walls)
             let kind = (i + abs(Int(trail.goal.z))) % 4
@@ -87,6 +77,28 @@ final class StreetSet {
 
     /// Things fade when they have been seen. This shows them very slightly faded, so that iOS has that ready as well.
     func ghost(_ on: Bool) { sights.forEach { $0.node.opacity = on ? 0.98 : 1 } }
+
+    /// Steps over a hole in the pavement, about three quarters of the way along: on a straight piece, clear of the walls and the cars.
+    func build(_ trail: Trail, from at: Spot, walls: Walls, pavement: (Spot) -> Bool) {
+        let way = trail.ahead(at, points: 200)
+        guard way.count > 14 else { return }
+        let mid = Int(Double(way.count) * 0.74)
+        let order = (5..<(way.count - 4)).sorted { abs($0 - mid) < abs($1 - mid) }
+        for room in [1.35, 0.7] {
+            for k in order {
+                let (a, b, c) = (way[k - 1], way[k], way[k + 2])
+                let turn = atan2(b.x - a.x, b.z - a.z) - atan2(c.x - b.x, c.z - b.z)
+                guard cos(turn) > 0.92, pavement(a), pavement(b), pavement(way[k + 1]), pavement(c),
+                    !walls.slide(b, radius: room).1
+                else { continue }
+                let n = Props.works()
+                put(n, b)
+                n.simdEulerAngles.y = Float(atan2(c.x - b.x, c.z - b.z))
+                board = (n, b, c)
+                return
+            }
+        }
+    }
 
     /// True once, when Dad comes up to the builders' steps.
     func atWorks(_ at: Spot) -> Bool {

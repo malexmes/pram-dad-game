@@ -88,28 +88,41 @@ public enum Trouble {
                 "round", "Go the long way round", min: 9, [.rest: 6], mood: -1,
                 good: "A few minutes longer, and no steps at all. You feel like you've beaten the system.")
         ])
-    /// Only when she is on her own two feet. She rides over the steps, strapped in, and walks again on the other side.
-    public static let works = Spanner(
-        id: "works", title: "No step-free way",
-        text:
-            "There's a hole in the pavement and some lovely wooden steps over the top. Into the pram, please, straps on. She's just learnt to walk, so she'd like to see the manager.",
-        hint: "Steps! Up you come, little legs.", hurt: [:], place: .steps, from: 5, to: 6,
-        choices: [
-            Choice(
-                "ask", "In the pram, and ask for a hand", game: .ask, min: 3, [.happiness: 4], mood: 7, kind: true, good: "ask"),
-            Choice(
-                "bump", "In the pram, one step at a time", game: .bump, min: 4, [.comfort: 4, .fun: 10], mood: 4,
-                good:
-                    "Straps on, a builder on the front, and over you all went. She said \"again\". The builder said \"again\", too.",
-                bad:
-                    "You took it slowly. A builder steadied the front, and made you a cup of tea at the top. There are four steps."
-            ),
-            Choice(
-                "round", "Go round, and let her walk", min: 8, [.fun: 14, .rest: -5], mood: 2,
-                good:
-                    "Step-free, all the way round. She walked it herself, and shook hands with a bollard. Eight minutes. Forty metres."
-            )
-        ])
+    /// The builders. She has to ride over the steps, strapped in, and walks again on the other side. They turn up three times.
+    public static func works(episode: Int, walk: Int) -> Spanner {
+        let n = episode == 6 ? 2 : walk == 0 ? 0 : 1
+        return Spanner(
+            id: "works", title: ["No step-free way", "The same builders", "The builders know her name"][n],
+            text: [
+                "There's a hole in the pavement and some lovely wooden steps over the top. Into the pram, please, straps on. She's just learnt to walk, so she'd like to see the manager.",
+                "A different hole. The same builders. They wave. She waves. One of them has saved her a hard hat, and it's a bowl. Into the pram, straps on, over we go.",
+                "Seven months on, a brand new hole. The builders shout her name. She says \"no\". They ask if she'd like a go in the digger. She says \"no\", and holds her arms up. Into the pram first, straps on."
+            ][n],
+            hint: ["Steps! Up you come, little legs.", "Oh. It's them again.", "She can hear a digger."][n], hurt: [:],
+            place: .steps, from: 5, to: 6,
+            choices: [
+                Choice(
+                    "ask", "In the pram, and ask for a hand", game: .ask, min: 3, [.happiness: 4], mood: 7, kind: true,
+                    good: "ask"),
+                Choice(
+                    "bump", "In the pram, one step at a time", game: .bump, min: 4, [.comfort: 4, .fun: 10], mood: 4,
+                    good: [
+                        "Straps on, a builder on the front, and over you all went. She said \"again\". The builder said \"again\", too.",
+                        "Over in perfect time. They held up a piece of card with a nine on it. The tenth point was for your shoes.",
+                        "Over you went. She pointed at a crack they'd missed. They've written it down."
+                    ][n],
+                    bad:
+                        "You took it slowly. A builder steadied the front, and made you a cup of tea at the top. There are four steps."
+                ),
+                Choice(
+                    "round", "Go round, and let her walk", min: 8, [.fun: 14, .rest: -5], mood: 2,
+                    good: [
+                        "Step-free, all the way round. She walked it herself, and shook hands with a bollard. Eight minutes. Forty metres.",
+                        "Step-free, all the way round. She found a stick, and then a better stick. You're carrying both.",
+                        "Step-free, all the way round. She led. You were told off for being in front."
+                    ][n])
+            ])
+    }
     /// Nobody offers, because nobody can read minds. Everybody says yes, because people are nice.
     public static let strangers = [
         "\"Course I can!\" says a man with a cello. \"This is the light one.\" Straps checked, and down you go together.",

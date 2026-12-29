@@ -23,6 +23,7 @@ final class World: NSObject {
     // what the player does
     var stick = CGPoint.zero, paused = false, hint = true
     var dash = false  // the run button
+    var works = false  // builders have put steps on this walk
     private(set) var stirred = false  // somebody has worked out how to walk
     var look: Float {
         get { chase.look }
@@ -155,8 +156,8 @@ final class World: NSObject {
         if let t {
             total = t.left(at) ?? 250
             if let a = t.ahead(at, points: 3).last { heading = Float(atan2(a.x - at.x, a.z - at.z)) }
-            props.works = episode >= 5  // from here on she walks, so a step on the way is news
             props.dress(t, from: at, walls: city.walls)
+            if works { props.build(t, from: at, walls: city.walls) { [self] in !onRoad($0, -0.6) } }
             regulars.dress(t, from: at)
         }
         crowd.fill(ease.people - regulars.count, round: at)

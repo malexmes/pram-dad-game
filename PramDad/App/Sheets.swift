@@ -188,7 +188,7 @@ struct CareSheet: View {
                             ).overlay(RoundedRectangle(cornerRadius: 13).stroke(Ink.ink, lineWidth: 2.5))
                         }.buttonStyle(.plain).disabled(no != nil).opacity(no == nil ? 1 : 0.4)
                     }
-                    if d.episode >= 5, let w = g.world, !d.asleep {
+                    if d.episode >= 5, let w = g.world, w.onFeet || !d.asleep && !d.crying && d.fuss < 70 {
                         Button {
                             g.swap()
                         } label: {

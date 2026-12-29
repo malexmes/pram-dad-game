@@ -46,7 +46,9 @@ extension Director {
         case .works:
             guard day != nil, rush == nil, day?.pending == nil else { return }
             w.walks(false)
-            spring(Trouble.works)
+            var walk = 0
+            if case .street(let n) = screen { walk = n }
+            spring(Trouble.works(episode: episode, walk: walk))
         default: break
         }
     }
@@ -55,7 +57,7 @@ extension Director {
         if day?.asleep == true { return say("Dad", fresh(Words.hush)) }
         if day?.crying == true || rush?.open.contains(.cry) == true { return }
         day?.whee()
-        let first = day?.episode == 1
+        let first = w.baby.months < 4  // a real laugh comes at about four months
         Sound.shared.play(first ? .coo : .giggle, 0.6)
         Buzz.tap()
         bot?.saw("WHEE")
@@ -85,7 +87,7 @@ extension Director {
         guard let w = world, let d = day else { return }
         tap()
         riding = w.onFeet
-        w.walks(!riding && !d.asleep)
+        w.walks(!riding)
         sheet = nil
         say(riding ? "Dad" : me.look.babyName, fresh(riding ? Words.upYouCome : Words.down))
     }
