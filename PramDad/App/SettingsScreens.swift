@@ -56,15 +56,11 @@ struct Credits: View {
         ),
         (
             "The map of London",
-            "Streets, buildings, steps, lifts, stations and playgrounds © OpenStreetMap contributors, Open Database Licence 1.0. openstreetmap.org/copyright. The shaped map files are offered under the same licence in the public code. Building outlines and heights include data from Overture Maps Foundation, under the same licence."
+            "Streets, buildings, steps, lifts, stations, playgrounds and changing tables © OpenStreetMap contributors, Open Database Licence 1.0. openstreetmap.org/copyright. The shaped map files are offered under the same licence in the public code. Building outlines and heights include data from Overture Maps Foundation, under the same licence. Maps can be out of date, so please check before you set off."
         ),
         (
             "Building heights and trees",
             "Contains public sector information licensed under the Open Government Licence v3.0: Environment Agency and Greater London Authority."
-        ),
-        (
-            "Changing tables",
-            "Toilet Map, Public Convenience Ltd, CC BY 4.0. Changed: only the area of the game is used. Details can be out of date, so please check before you set off."
         ),
         (
             "People and surfaces",

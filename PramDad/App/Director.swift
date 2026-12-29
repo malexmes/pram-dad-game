@@ -78,7 +78,9 @@ final class Director: ObservableObject {
         me = store.load()
         apply()
         bag = clock.sink { [weak self] _ in self?.tick() }
-        if test { bot = Bot(self) }
+        #if targetEnvironment(simulator)
+            if test { bot = Bot(self) }
+        #endif
     }
     private func close(_ s: Sheet?) -> Bool {
         switch s {

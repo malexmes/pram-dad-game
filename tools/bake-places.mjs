@@ -1,5 +1,5 @@
 // Works out where each episode's street sections start and finish, and packs real facilities.
-//   node tools/bake-places.mjs <folder with feat.json, poi.json (OpenStreetMap, ODbL) and toilets.csv (Toilet Map, CC BY 4.0)>
+//   node tools/bake-places.mjs <folder with feat.json, poi.json, north.json and changing.json, all from OpenStreetMap, ODbL>
 import fs from 'node:fs'; import path from 'node:path'; import zlib from 'node:zlib'; import { fileURLToPath } from 'node:url';
 const R = path.join(path.dirname(fileURLToPath(import.meta.url)), '../PramDad/Resources'), IN = process.argv[2], T = 256, LAT0 = 51.508, LON0 = -.1281, KX = Math.cos(LAT0 * Math.PI / 180) * 111320, KZ = 111260;
 const P = (lat, lon) => [(lon - LON0) * KX, -(lat - LAT0) * KZ], r1 = v => Math.round(v * 10) / 10, cache = new Map();
@@ -34,7 +34,6 @@ add(stations, N.stations.map(q => ({ name: plain(q.name), x: r1(P(q.lat, q.lon)[
 stations.forEach(q => q.name = plain(q.name)); for (let i = stations.length - 1; i >= 0; i--) if (['City', 'Battersea Power Station'].includes(stations[i].name)) stations.splice(i, 1); add(play, N.playgrounds.map(q => P(...q).map(r1)).filter(p => inBox(...p)), q => q); add(lifts, N.lifts.map(q => P(...q).map(r1)).filter(p => inBox(...p)), q => q);
 add(steps, N.steps.filter(q => !(+q.layer < 0) && !(+q.level < 0) && !(q.indoor && q.indoor !== 'no')).map(q => [...P(q.lat1, q.lon1), ...P(q.lat2, q.lon2)].map(r1).concat(+q.step_count || 0)).filter(q => inBox(q[0], q[1])), q => q);
 fs.writeFileSync(R + '/places-osm.json', JSON.stringify({ source: 'OpenStreetMap contributors', licence: 'ODbL 1.0', fetched: '2026-12-29', stops: out, stations, playgrounds: play, steps, lifts }));
-const rows = []; { const t = fs.readFileSync(IN + '/toilets.csv', 'utf8'); let f = '', q = false, row = []; for (let i = 0; i < t.length; i++) { const c = t[i]; if (q) { if (c === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; } else if (c === '"') q = true; else if (c === ',') { row.push(f); f = ''; } else if (c === '\n') { row.push(f); rows.push(row); row = []; f = ''; } else f += c; } }
-const H = rows[0], g = (r, k) => r[H.indexOf(k)], tri = v => v === 'true' ? 'yes' : v === 'false' ? 'no' : 'unknown', toilets = rows.slice(1).filter(r => g(r, 'active') === 'true').map(r => { const [x, z] = P(+g(r, 'latitude'), +g(r, 'longitude')); return { x: r1(x), z: r1(z), change: tri(g(r, 'baby_change')), access: tri(g(r, 'accessible')), checked: (g(r, 'verified_at') || g(r, 'updated_at')).slice(0, 10) }; }).filter(t => inBox(t.x, t.z));
-fs.writeFileSync(R + '/toilets-ccby.json', JSON.stringify({ source: 'Toilet Map, Public Convenience Ltd', licence: 'CC BY 4.0', fetched: '2026-12-28', toilets }));
-console.log({ stations: stations.length, play: play.length, steps: steps.length, lifts: lifts.length, toilets: toilets.length, changing: toilets.filter(t => t.change === 'yes').length, bad });
+const tables = JSON.parse(fs.readFileSync(IN + '/changing.json')).elements.map(e => P(e.lat ?? e.center.lat, e.lon ?? e.center.lon).map(r1)).filter(p => inBox(...p));
+fs.writeFileSync(R + '/changing-osm.json', JSON.stringify({ source: '© OpenStreetMap contributors', licence: 'ODbL 1.0', fetched: '2026-12-29', tables }));
+console.log({ stations: stations.length, play: play.length, steps: steps.length, lifts: lifts.length, changing: tables.length, bad });

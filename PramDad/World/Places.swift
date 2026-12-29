@@ -4,8 +4,7 @@ import Foundation
 struct Places: Decodable {
     struct Stop: Decodable { let x: Double, z: Double, sx: Double, sz: Double, walk: Double }
     struct Halt: Decodable { let name: String, x: Double, z: Double, stepFree: String }
-    struct Loo: Decodable { let x: Double, z: Double, change: String, access: String, checked: String }
-    struct Loos: Decodable { let toilets: [Loo] }
+    struct Tables: Decodable { let tables: [[Double]] }
     struct Mark: Decodable {
         let id: String, name: String, at: [Double]
         var spot: Spot { Spot((at[1] + 0.1281) * cos(51.508 * .pi / 180) * 111320, -(at[0] - 51.508) * 111260) }
@@ -14,7 +13,7 @@ struct Places: Decodable {
     let stops: [String: Stop], stations: [Halt], playgrounds: [[Double]], steps: [[Double]], lifts: [[Double]]
 
     static let all = read("places-osm", Places.self) ?? Places(stops: [:], stations: [], playgrounds: [], steps: [], lifts: [])
-    static let changing = (read("toilets-ccby", Loos.self)?.toilets ?? []).filter { $0.change == "yes" }.map { Spot($0.x, $0.z) }
+    static let changing = (read("changing-osm", Tables.self)?.tables ?? []).map { Spot($0[0], $0[1]) }
     static let marks = read("landmarks", [Mark].self) ?? []
 
     static func read<T: Decodable>(_ name: String, _ type: T.Type) -> T? {
