@@ -10,7 +10,7 @@ These are the owner's permanent requirements. `tools/check.py` enforces what a s
 - Tests cannot prove 99.9%. It takes about 3,000 sessions in a row without a crash to be 95% sure of it. Apple's crash reports from TestFlight and the App Store are the real measure. Say so.
 
 ## The regulars
-- **Nearly Nigel** goes for Dad's phone at random and always misses. He never gets it, never touches the pram or the baby, and passes on Dad's right. He is a hopeless gentleman in a stripy top on a child's scooter. Never make him young, hooded or from a minority. He is pale, with silver hair and a silver beard (`tools/nigel.py`), so that nobody can read him any other way, even in the shade.
+- **Nearly Nigel** goes for Dad's phone at random and always misses. He never gets it, never touches the pram or the baby, and passes on Dad's right. He is a hopeless gentleman in a stripy top on a child's scooter. Never make him young, hooded or from a minority. He is pale, with silver hair, a silver beard and a bright blue woolly hat (`tools/nigel.py`, `Scooterist`), so that nobody can read him any other way, even in the shade.
 - Doreen and Ron race prams on walking frames because they enjoy it. They start it, they win it and the joke is always on Dad. It is a walking race: nobody runs, she is strapped in, and it never happens within 2.5 metres of a road. Say "walking frame", never a brand name.
 - **The charity fundraisers** stand outside stations. They are kind, saying no is fine, and no real charity is named or hinted at.
 

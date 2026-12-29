@@ -74,7 +74,8 @@ final class City {
         return false
     }
 
-    func inRoad(_ p: Spot) -> Bool {
+    /// On any street at all, however narrow, or within so many metres of one.
+    func inRoad(_ p: Spot, near: Float = 0) -> Bool {
         let q = SIMD2(Float(p.x), Float(p.z))
         for tile in tiles.values where close(tile, p, 70) {
             for street in tile.streets where street.points.count > 1 {
@@ -82,7 +83,9 @@ final class City {
                     let a = street.points[k - 1]
                     let d = street.points[k] - a
                     let l = simd_length_squared(d)
-                    if l > 0, simd_distance(a + d * min(1, max(0, simd_dot(q - a, d) / l)), q) < street.width / 2 { return true }
+                    if l > 0, simd_distance(a + d * min(1, max(0, simd_dot(q - a, d) / l)), q) < street.width / 2 + near {
+                        return true
+                    }
                 }
             }
         }

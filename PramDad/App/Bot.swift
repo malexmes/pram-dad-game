@@ -113,7 +113,7 @@ import SwiftUI
                 }
                 if let r = g.rush, let m = r.phone ?? r.pram {
                     later += 1
-                    if later > (rushes == 0 ? 34 : 14), !w.inRoad {  // slowly the first time, so that they pile up
+                    if later > (rushes == 0 ? 34 : 14), !w.inRoad || later > 120 {  // slowly the first time, so that they pile up
                         later = 0
                         note("RUSH \(m.rawValue) calm \(Int(r.calm)) open \(r.open.count)")
                         w.stick = .zero

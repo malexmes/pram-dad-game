@@ -321,7 +321,7 @@ final class World: NSObject {
         if frame % 20 == 0 { city.stream(at) }
         if frame % 120 == 0 { comfort(120 / Double(ease.frames)) }
         if frame % 6 == 0 {
-            byRoad = onRoad(at, -World.margin)
+            byRoad = onRoad(at, -World.margin) || city.inRoad(at, near: 0.8)  // a lane with no traffic is still a road
             let next = hint && ready ? trail?.ahead(at, points: props.ahead, every: 3.4) ?? [] : []
             props.point(next)
             way = next.count > 1 ? Float(atan2(next[1].x - at.x, next[1].z - at.z)) : nil
@@ -377,7 +377,7 @@ final class World: NSObject {
     /// Whether a place is in the part of a street where the cars go.
     /// The pram, or Dad behind it, is in the road.
     var inRoad: Bool {
-        ready && (onRoad(at, 0) || onRoad(Spot(at.x - Double(sinf(heading)), at.z - Double(cosf(heading))), 0))
+        ready && (city.inRoad(at) || city.inRoad(Spot(at.x - Double(sinf(heading)), at.z - Double(cosf(heading)))))
     }
     private func onRoad(_ p: Spot, _ inside: Float) -> Bool {
         let q = SIMD2(Float(p.x), Float(p.z))
