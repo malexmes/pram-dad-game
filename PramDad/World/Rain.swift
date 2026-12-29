@@ -31,6 +31,8 @@ final class Rain {
 
     /// Falls from a couple of metres in front of the camera to well ahead of Dad.
     func follow(_ at: Spot, _ heading: Float) {
-        node?.simdPosition = [Float(at.x) + sinf(heading) * 9, 9, Float(at.z) + cosf(heading) * 9]
+        // turned with the view, so that the nearest drop is always four metres off
+        node?.simdPosition = [Float(at.x) + sinf(heading) * 11, 9, Float(at.z) + cosf(heading) * 11]
+        node?.simdEulerAngles.y = heading
     }
 }

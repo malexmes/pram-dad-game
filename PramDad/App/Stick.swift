@@ -72,13 +72,20 @@ struct RunButton: View {
     var body: some View {
         let lit = on || world.dash
         VStack(spacing: 3) {
-            Image(systemName: "figure.run").font(.system(size: 28, weight: .bold)).foregroundStyle(lit ? .white : Ink.ink).frame(
-                width: 74, height: 74
-            ).background(Circle().fill(lit ? Ink.green : Ink.paper)).overlay(Circle().stroke(Ink.ink, lineWidth: 2.5))
+            Image(systemName: tiny ? "figure.walk.motion" : "figure.run")
+                .font(.system(size: 28, weight: .bold)).foregroundStyle(
+                    lit ? .white : Ink.ink
+                ).frame(
+                    width: 74, height: 74
+                ).background(Circle().fill(lit ? Ink.green : Ink.paper)).overlay(Circle().stroke(Ink.ink, lineWidth: 2.5))
                 .scaleEffect(
                     down ? 0.93 : 1)
-            Text(tiny ? "Quick" : "Run").font(.text(14, bold: true)).padding(.horizontal, 9).padding(.vertical, 2).background(
-                Capsule().fill(Ink.paper))
+            TimelineView(.periodic(from: .now, by: 0.4)) { _ in
+                Text(tiny || world.walkOnly ? "Quick" : "Run").font(.text(14, bold: true)).padding(.horizontal, 9).padding(
+                    .vertical, 2
+                )
+                .background(Capsule().fill(Ink.paper))
+            }
         }.contentShape(Rectangle())
             .gesture(DragGesture(minimumDistance: 0).updating($down) { _, s, _ in s = true })
             .onChange(of: down) { _, d in

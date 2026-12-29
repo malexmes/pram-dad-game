@@ -25,6 +25,8 @@ final class World: NSObject {
     var stick = CGPoint.zero, paused = false, hint = true
     var dash = false  // the run button
     private var byRoad = true
+    /// Too near traffic, or in a walking race: the button is a quick walk and says so.
+    var walkOnly: Bool { byRoad || kerb > 0 || roadWait > 9 || regulars.racing }
     static let margin: Float = 2.5  // metres from the kerb. Nearer than that, nobody runs and nobody races
     var racing: Bool { regulars.racing }
     var works = false  // builders have put steps on this walk
