@@ -35,7 +35,7 @@ extension Play {
             step = k
             glow = 1
             Buzz.tap()
-            flash = b.loud ? "They heard that." : "You are on mute, Dad."
+            flash = b.loud ? "They heard that." : "You're on mute! It happens to everyone."
         }
     }
 
@@ -50,7 +50,7 @@ extension Play {
                 wrong += 1
                 glow = 1
                 flash =
-                    ["Cover. Cover!", "Found it. Wiped it. Next.", "She sent a heart. All good.", "\"One more thing, again.\""][i]
+                    ["Cover next!", "Fresh dummy from the bag.", "She sent a heart. Lovely.", "\"One more thing, again.\""][i]
                 Buzz.bad()
             }
         }

@@ -1,6 +1,6 @@
 # Audit: what was asked for, what was done, and the proof
 
-Date: 29 December 2026. Build checked: `c4370aa`.
+Date: 29 December 2026. Build checked: `6b4ac49`.
 
 **How to read this.** *Pass* means it is done and the proof is named. *Part* means some of it is done, and the gap is stated. *Yours* means only the owner can do it. Nothing is marked Pass on trust.
 
@@ -10,7 +10,7 @@ Date: 29 December 2026. Build checked: `c4370aa`.
 
 A player inside the app plays each day from the first screen to the last, using the same thumb stick as you. The build fails if it gets stuck or the app stops.
 
-**Newest build, `c4370aa`: use this one**
+**Newest build, `6b4ac49`: use this one**
 
 | | Result | Length | Most memory | Frames drawn | Slow frames |
 |---|---|---|---|---|---|
@@ -22,7 +22,7 @@ A player inside the app plays each day from the first screen to the last, using 
 
 GitHub had no Mac free for days 1 and 4 and the iPad. They passed on the build below, which has the same game and differs only in how the sound starts.
 
-**The build before it, `6c9b7c5`**
+**The build before it, `d28fe22`**
 
 | | Result | Length | Most memory | Frames drawn | Slow frames |
 |---|---|---|---|---|---|
@@ -36,7 +36,7 @@ GitHub had no Mac free for days 1 and 4 and the iPad. They passed on the build b
 
 **One crash, found and answered.** At 05:50 this build stopped 11 seconds after opening, once in eight starts. The test computer was overloaded, and Apple's sound service did not answer for nine seconds. iOS closes an app when that happens. The sound used to start on the main thread while the app was opening. In the newest build it has its own queue and starts after the title picture. That build has opened five times out of five. Five starts cannot prove that a rare fault has gone, so please watch for it on your phone.
 
-**An earlier build, `f6c2501`**
+**An earlier build, `2e2f15a`**
 
 | | Result | Length | Most memory | Frames drawn | Slow frames |
 |---|---|---|---|---|---|

@@ -142,7 +142,7 @@ final class Play: ObservableObject {
         } else if order[i] > step {
             wrong += 1
             glow = 1
-            flash = ["Not yet. Not yet!", "That is the clean one!", "In what world, Dad?"][wrong % 3]
+            flash = ["Not yet. Not yet!", "That's the clean one!", "Nearly! Have another go."][wrong % 3]
             Buzz.bad()
             Sound.shared.play(.poor, 0.4)
         }
@@ -174,7 +174,8 @@ final class Play: ObservableObject {
         score = max(score, q)
         flash =
             !looking
-            ? "Eyes shut." : q > 0.8 ? "That is the one!" : q > 0.5 ? "Not bad. Bit of thumb." : "Lovely picture of a bin."
+            ? "Eyes shut."
+            : q > 0.8 ? "That's the one!" : q > 0.5 ? "Lovely. A tiny bit of thumb." : "Nice bin! She'll look up in a second."
         if tries == 3 || q > 0.9 {
             over = true
             let s = score
@@ -219,18 +220,18 @@ final class Play: ObservableObject {
     var how: String {
         switch game {
         case .bottle: "Drag to tip the bottle. Follow the mouth."
-        case .nappy: "Tap them in the right order. The baby will not help."
+        case .nappy: "Mat down, one hand on her. Tap them in the right order."
         case .rock: "Tap when the moon reaches either side."
         case .catching: "Drag the hat. Catch what comes out."
         case .photo: "Tap when the baby is in the frame and looking."
-        case .bump: "Tap as the wheel meets the step."
-        case .grip: "Pull against it. Keep it in the middle."
-        case .dash: "Tap left or right. Mind the puddles."
-        case .ask: "Hold to find your nerve. They will say yes."
-        case .mute: "Hold to mute the noise. Let go when they ask you."
-        case .plates: "Tap whatever is nearly full. All four. For ever."
+        case .bump: "Straps on. Tap as the wheel meets each step."
+        case .grip: "Brake on, both hands. Keep it in the middle."
+        case .dash: "Nice and steady. Tap left or right around the puddles."
+        case .ask: "Hold to pluck up the courage. People love to help."
+        case .mute: "Hold to mute. Let go when they ask you."
+        case .plates: "Tap whatever's nearly full. You've got this."
         case .basket:
-            easy ? "She sent it as a message as well. Of course she did." : "Three things and something nice. What were they?"
+            easy ? "She sent it as a message too. What a star." : "Three things and a treat. Can you remember?"
         }
     }
 }

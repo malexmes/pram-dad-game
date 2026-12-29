@@ -2,7 +2,7 @@
 
 **London is hard enough. Try doing it with a baby.**
 
-A native iPhone game. You are a dad with a pram, a plan and not enough sleep. Take the train in, walk the real streets, ask strangers for help on the steps, and be home before bath time. Over six days out the baby grows from two months to nearly two years.
+A native iPhone game. You're a new dad with a pram, a plan and a lot to learn. Take the train in, walk the real streets, ask for a hand on the steps and be home in time for bath. Over six days out the baby grows from two months to nearly two years.
 
 | | |
 |---|---|

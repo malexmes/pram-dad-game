@@ -3,7 +3,7 @@ import Foundation
 public enum Medal: String, Codable, Comparable {
     case none, bronze, silver, gold
     public var title: String {
-        ["none": "Still a Good Dad", "bronze": "Bronze Dad", "silver": "Silver Dad", "gold": "Gold Dad"][rawValue]!
+        ["none": "Still a Great Dad", "bronze": "Bronze Dad", "silver": "Silver Dad", "gold": "Gold Dad"][rawValue]!
     }
     var rank: Int { [.none: 0, .bronze: 1, .silver: 2, .gold: 3][self]! }
     public static func < (a: Medal, b: Medal) -> Bool { a.rank < b.rank }
@@ -35,15 +35,15 @@ public struct Result: Codable, Equatable {
         parts = [
             Part(
                 name: "The baby", got: min(40, baby), of: 40,
-                say: mood > 68 ? "Glowing" : mood > 45 ? "Mostly content" : "Has notes"),
+                say: mood > 68 ? "Glowing" : mood > 45 ? "Mostly content" : "Ready for a cuddle"),
             Part(
                 name: "Home for bath time", got: time, of: 20,
-                say: left >= 0 ? "\(left) minutes to spare" : late < 20 ? "Dinner is warm-ish" : "Dinner is a concept"),
+                say: left >= 0 ? "\(left) minutes to spare" : late < 20 ? "Dinner's keeping warm" : "Dinner's in the oven"),
             Part(name: "10 kilometres", got: walk, of: 20, say: String(format: "%.1f km on foot", d.walked)),
             Part(name: "London and coffee", got: fun, of: 10, say: "\(d.tally.stops) places, \(d.tally.coffees) coffees"),
             Part(
                 name: "Kindness and good routes", got: good, of: 10,
-                say: d.tally.kindness > 0 ? "Strangers are lovely" : "Did it all alone. Did not have to")
+                say: d.tally.kindness > 0 ? "People are lovely" : "Next time, do ask. People love to help")
         ]
         total = min(100, parts.reduce(0) { $0 + $1.got } + Int(d.help))
         medal = total >= 88 ? .gold : total >= 74 ? .silver : total >= 63 ? .bronze : .none
@@ -57,7 +57,7 @@ public struct Result: Codable, Equatable {
         line =
             passed
             ? d.story.finale
-            : "Everybody is home, fed and in one piece. That is the actual job. Gran is making the sandwiches tomorrow."
+            : "You're both home, safe and happy. That's what matters. Gran's making the sandwiches tomorrow."
     }
 }
 
@@ -81,7 +81,7 @@ public enum Badge: String, Codable, CaseIterable, Identifiable {
         switch self {
         case .first10k: "Walk 10 km in a day"
         case .perfectNappy: "Two changes in a day, and finish with a clean baby"
-        case .coffee: "Drink 10 coffees. Over time, ideally"
+        case .coffee: "Enjoy 10 coffees, over lots of days"
         case .explorer: "Visit 12 different places"
         case .stepFree: "Take 6 step-free routes"
         case .train: "Ride 200 km by rail, bus and underground"

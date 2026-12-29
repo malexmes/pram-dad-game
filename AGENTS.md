@@ -10,6 +10,8 @@ These are the owner's permanent requirements. `tools/check.py` enforces what a s
 5. Warm, funny and kind. It never pokes fun at parents, babies, faith, bodies or backgrounds. Strangers always help when they are asked.
 6. Dads and babies come from six families. Pictures choose, not labels. Baby matches Dad unless the player says otherwise.
 7. No parenting advice that goes against the NHS, even as a joke.
+   - **The voice.** Warm, bright and British. Dad is new to this, he is learning, and the game is on his side. Say "you", "we" and "our". Write as people speak, so "it's" and "you're". Lead with what went well. Short sentences, the doer first. No sarcasm, no scolding, nobody is the butt of a joke. When something goes wrong, say what he learned or who helped.
+   - **Safe and sensible.** Dad never runs with the pram, slows at every kerb, looks both ways, pulls in with the brake on before he answers a phone, keeps one hand on the baby at a nappy change and never carries steps alone. The game never rewards rushing for a train, juggling an umbrella on the move or leaving the baby. Hot drinks have a lid and stay away from her.
 
 ## The law
 8. Every part is original, CC0, open data or open source, and is listed in `docs/ASSET_LICENSING.md` before it is used.

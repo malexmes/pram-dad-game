@@ -318,6 +318,7 @@ final class Director: ObservableObject {
             Sound.shared.play(.poor, 0.25)
             Buzz.thud()
             say("Dad", fresh(Words.bumpInto))
+        case .road: say("Dad", fresh(Words.crossing))
         case .person: say("Dad", fresh(Words.bumpInto))
         case .mark(let m):
             if let i = Places.marks.firstIndex(where: { $0.id == m.id }) {

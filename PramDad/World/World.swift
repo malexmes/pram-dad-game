@@ -4,7 +4,7 @@ import SceneKit
 enum StreetEvent {
     case trouble, arrived, cafe
     case sight(Int)
-    case bump, person
+    case bump, person, road
     case mark(Places.Mark)
     case ready
 }
@@ -39,7 +39,8 @@ final class World: NSObject {
     // where everybody is
     private(set) var trail: Trail?, at = Spot(0, 0), heading: Float = 0, speed: Float = 0, ready = false
     var metres = 0.0, seconds = 0.0, total = 250.0, troubled = false
-    private var arrived = false, visited = false, seen: Set<String> = [], bumpWait: Float = 0, personWait: Float = 0
+    private var arrived = false, visited = false, seen: Set<String> = [], bumpWait: Float = 0, personWait: Float = 0,
+        kerb: Float = 0, roadWait: Float = 0
 
     private let rig = SCNNode(), sun = SCNNode(), city: City, crowd: Crowd, traffic: Traffic, props: StreetSet, rain: Rain
     private let episode: Int
@@ -248,7 +249,7 @@ final class World: NSObject {
             if abs(d) > 1.6 { want *= 0.35 }
         }
         let small: Float = baby.place == .feet ? 0.72 : 1
-        let top = 3.4 * small * (dad.tired > 0.75 ? 0.82 : 1)
+        let top = DadFigure.pace * small * (dad.tired > 0.75 ? 0.85 : 1) * (kerb > 0 ? 0.3 : 1)
         speed += (want * top - speed) * min(1, dt * 5)
         if speed < 0.03 { speed = 0 }
         guard speed > 0 else { return }
@@ -269,13 +270,26 @@ final class World: NSObject {
         }
         metres += was.far(at)
         bumpWait -= dt
-        if hit && speed > 2.0 && bumpWait < 0 && was.far(at) < step * 0.4 {
+        if hit && speed > 1.5 && bumpWait < 0 && was.far(at) < step * 0.4 {
             bumpWait = 2.5
             speed *= 0.3
             pram.knock()
             dad.startled = 0.8
             onEvent?(.bump)
         }
+    }
+
+    /// Whether a place is in the part of a street where the cars go.
+    private func onRoad(_ p: Spot, _ inside: Float) -> Bool {
+        let q = SIMD2(Float(p.x), Float(p.z))
+        for s in city.streets where s.points.count > 1 && s.width >= 5.5 {
+            for k in 1..<s.points.count {
+                let d = s.points[k] - s.points[k - 1]
+                let t = max(0, min(1, simd_dot(q - s.points[k - 1], d) / max(0.01, simd_dot(d, d))))
+                if simd_distance(q, s.points[k - 1] + d * t) < s.width / 2 - inside { return true }
+            }
+        }
+        return false
     }
 
     private func events(_ dt: Float) {
@@ -296,6 +310,14 @@ final class World: NSObject {
             } else if visited && c.far(at) > 9 {
                 visited = false
             }
+        }
+        kerb = max(0, kerb - dt)
+        roadWait -= dt
+        if frame % 6 == 0 && roadWait < 0 && speed > 0.4 && !onRoad(at, 0),
+            onRoad(Spot(at.x + Double(sinf(heading)) * 1.8, at.z + Double(cosf(heading)) * 1.8), 0.3)
+        {
+            (kerb, roadWait) = (1.1, 12)  // at the kerb he slows right down and looks both ways
+            onEvent?(.road)
         }
         if let i = props.spotted(at) { onEvent?(.sight(i)) }
         if frame % 30 == 0, let m = Places.marks.first(where: { !seen.contains($0.id) && $0.spot.far(at) < 75 }) {

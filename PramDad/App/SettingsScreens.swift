@@ -14,13 +14,13 @@ struct SettingsView: View {
                     Toggle(isOn: $g.me.settings.calmMotion) {
                         VStack(alignment: .leading) {
                             Text("Steadier camera")
-                            Text("The view cuts. It does not swing.").font(.text(14)).foregroundStyle(Ink.grey)
+                            Text("The view changes without swinging about.").font(.text(14)).foregroundStyle(Ink.grey)
                         }
                     }
                     Toggle(isOn: $g.me.settings.gentle) {
                         VStack(alignment: .leading) {
                             Text("Gentle mode")
-                            Text("A calmer baby. Same jokes.").font(.text(14)).foregroundStyle(Ink.grey)
+                            Text("A calmer baby and a bit more time.").font(.text(14)).foregroundStyle(Ink.grey)
                         }
                     }
                 }.font(.text(18, bold: true)).tint(Ink.green).padding(.top, 10)

@@ -4,7 +4,7 @@ struct Notebook: View {
     @EnvironmentObject var g: Director
     var body: some View {
         let p = g.me
-        Page(title: "The notebook", note: "Proof that it happened.", back: { g.go(.title) }) {
+        Page(title: "The notebook", note: "Everything we've done together so far.", back: { g.go(.title) }) {
             Card {
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], spacing: 14) {
                     stat("\(p.days)", "days out")
@@ -36,8 +36,10 @@ struct Notebook: View {
             Card(tilt: -0.4, hole: false) {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("London, spotted").font(.loud(19))
-                    Text("\(p.found.count) of \(Places.marks.count) landmarks. Wander to find the rest.").font(.biro(18))
-                        .foregroundStyle(Ink.biro)
+                    Text("\(p.found.count) of \(Places.marks.count) landmarks spotted. Have a wander to find the rest.").font(
+                        .biro(18)
+                    )
+                    .foregroundStyle(Ink.biro)
                     ForEach(Places.marks.indices, id: \.self) { i in
                         let on = p.found.contains(i)
                         HStack {

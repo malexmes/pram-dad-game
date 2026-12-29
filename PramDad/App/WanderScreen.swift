@@ -6,7 +6,7 @@ struct Pick: View {
     private var places: [Stop] { Story.episodes.flatMap(\.stops) }
 
     var body: some View {
-        Page(title: "Wander London", note: "No bath time. No plan. Dad is nervous.", back: { g.go(.title) }) {
+        Page(title: "Wander London", note: "No plan and no bath time. Just the two of you.", back: { g.go(.title) }) {
             heading("Side missions", "\(g.me.errands.count) of \(Story.errands.count) stamped")
             ForEach(Story.errands, id: \.id) { s in
                 Button {

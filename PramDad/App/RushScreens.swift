@@ -4,18 +4,22 @@ import SwiftUI
 struct RushIntro: View {
     @EnvironmentObject var g: Director
     var body: some View {
-        Page(title: "All at Once", note: "One walk. One shop. Four things that will not take turns.", back: { g.go(.title) }) {
+        Page(title: "All at Once", note: "One walk. One shop. Four little surprises along the way.", back: { g.go(.title) }) {
             Card {
                 VStack(alignment: .leading, spacing: 16) {
-                    line("heart.fill", Ink.pink, "Home rings", "Your wife would like something from the shop. Remember the list.")
+                    line(
+                        "heart.fill", Ink.pink, "Home rings",
+                        "Your wife would love a few bits from the shop. Try to remember them.")
                     line(
                         "speaker.wave.3.fill", Ink.yellow, "\(g.me.look.babyName) cries",
-                        "There is always a reason. Read the clue.")
-                    line("cloud.rain.fill", Ink.sky, "It rains", "Cover first. Then you.")
-                    line("briefcase.fill", Ink.sand, "Work rings", "On your day off. Mute is your friend.")
+                        "She's telling you something. Read the clue.")
+                    line("cloud.rain.fill", Ink.sky, "It rains", "Cover on for her first, then look after you.")
+                    line("briefcase.fill", Ink.sand, "Work rings", "On your day off! You can always let it ring.")
                 }.padding(.top, 12)
             }
-            Text("Follow the arrows. Tap whatever is shouting loudest. About four minutes.").font(.biro(20)).foregroundStyle(
+            Text("Follow the arrows. When something comes up, Dad stops safely and puts the brake on. About five minutes.").font(
+                .biro(20)
+            ).foregroundStyle(
                 Ink.biro
             ).multilineTextAlignment(.center)
             if let b = g.me.rush { Text("Your best: \(b)").font(.loud(20)) }
@@ -130,23 +134,25 @@ struct RushSheet: View {
                     HStack(spacing: 14) {
                         BabyFace(mood: .crying, look: g.me.look).frame(width: 78)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("What is it, \(g.me.look.babyName)?").font(.loud(21)).minimumScaleFactor(0.7)
+                            Text("What's it, \(g.me.look.babyName)?").font(.loud(21)).minimumScaleFactor(0.7)
                             Text(r.clue).font(.biro(20)).foregroundStyle(Ink.biro).fixedSize(horizontal: false, vertical: true)
                         }
                     }
                     ForEach(Rush.soothing.indices, id: \.self) { answer(Rush.soothing[$0].label, $0) }
                 case .rain:
-                    caller("Rain", "Not in the forecast", "cloud.rain.fill", Ink.sky)
-                    words("The brake goes on. The cover is at the bottom of the bag, under everything else you own.")
+                    caller("Rain", "A chance to try the cover", "cloud.rain.fill", Ink.sky)
+                    words("Pull in, brake on. The cover's in the bag somewhere. You packed it! Well done, you.")
                     answer("Cover on, umbrella up", 0)
                 case .work:
-                    caller("Work", "It is your day off", "briefcase.fill", Ink.sand)
+                    caller("Work", "It's your day off", "briefcase.fill", Ink.sand)
                     words(Rush.working)
-                    answer("Take it, thumb on mute", 0)
-                    answer("Let it ring. Day off", 1)
+                    answer("Take it, brake on", 0)
+                    answer("Let it ring. Family day", 1)
                 case .pile:
                     Text("ALL AT ONCE").font(.loud(29)).foregroundStyle(Ink.red)
-                    words("The cover has come loose. The dummy is on the pavement. Home is typing. Work has one more thing.")
+                    words(
+                        "The cover's come loose, the dummy's gone, home's typing and work has one more thing. Brake on. One at a time. We can do this."
+                    )
                     answer("Deep breath", 0)
                 }
             }

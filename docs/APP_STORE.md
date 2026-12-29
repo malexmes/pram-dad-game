@@ -13,13 +13,13 @@
 
 ## Promotional text (170)
 
-Six days out. One pram. No sleep. Get across London, find somewhere to change a nappy, and be home before bath time.
+Six days out with your baby. See London together, learn as you go, meet lovely people and be home in time for bath. You've got this.
 
 ## Description
 
 London is hard enough. Try doing it with a baby.
 
-You are a dad with a pram, a plan and a cold coffee. Take the train in. Walk the real streets. Feed, rock, wipe and sing. Ask a stranger for a hand on the steps, because if you ask, they always say yes. Then get everybody home before bath time.
+You're a new dad with a pram, a plan and a coffee. You're still learning, and that's half the fun. Take the train in. Walk the real streets. Feed, rock, change and sing. Ask somebody for a hand on the steps, because people love to help. Then get everybody home in time for bath.
 
 SIX DAYS, TWO YEARS
 The baby grows up as you play. She smiles, laughs, crawls, walks and discovers the word no.
@@ -27,11 +27,14 @@ The baby grows up as you play. She smiles, laughs, crawls, walks and discovers t
 A REAL LONDON
 Walk in 3D from Bankside to Hampstead Heath, by way of Primrose Hill, King's Cross and Covent Garden. Streets and landmarks come from open maps.
 
-LITTLE GAMES WITH BIG CONSEQUENCES
-Tip the bottle. Catch the carrots. Change a nappy on a bench. Catch the train, or miss it by one shoe.
+LITTLE GAMES, BIG SMILES
+Tip the bottle. Catch the carrots. Change a nappy. And if you miss the train, there's always another one.
 
 YOUR FAMILY
 Six dads, six babies, and a pram in your colours. Mix them any way you like.
+
+SAFE AND SENSIBLE
+Brake on, straps clicked, both hands on the pram. Dad slows at every kerb and looks both ways.
 
 KIND TO REAL PARENTS
 Short days, a gentle mode and no way to fail for ever. No adverts, no account, no tracking. Works with no signal, even underground.

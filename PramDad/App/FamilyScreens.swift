@@ -32,7 +32,7 @@ struct Homes: View {
                     }
                 }.padding(.top, 8)
             }
-            Text("Journey times in the game are simulated. Pram Dad is not connected with any railway company.").font(.text(13))
+            Text("Journey times in the game are simulated. Pram Dad isn't connected with any railway company.").font(.text(13))
                 .foregroundStyle(Ink.grey).multilineTextAlignment(.center)
         } foot: {
             Button("This is home") { g.go(.dress) }.buttonStyle(BigButton()).disabled(g.me.home == nil).opacity(
@@ -65,7 +65,7 @@ struct Dress: View {
     @EnvironmentObject var g: Director
     var body: some View {
         Page(
-            title: "Who is going out?", note: "Nobody is ready. That is fine.",
+            title: "Who's going out?", note: "Take your time. There's no rush.",
             back: { g.go(g.me.best.isEmpty ? .homes : .settings) }
         ) {
             Set3D { Stage(.home, look: g.me.look, episode: 1) }.id("\(g.me.look)").frame(height: 290).clipShape(

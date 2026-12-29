@@ -127,7 +127,7 @@ struct MiniGame: View {
                                 ).background(RoundedRectangle(cornerRadius: 14).fill(Ink.paper))
                             Spacer(minLength: 0)
                             Bar(value: p.score, tint: Ink.green, height: 12)
-                            Text(p.held ? "Keep going, Dad" : "Hold here").font(.text(20, bold: true)).foregroundStyle(.white)
+                            Text(p.held ? "You're doing great" : "Hold here").font(.text(20, bold: true)).foregroundStyle(.white)
                                 .frame(
                                     maxWidth: .infinity, minHeight: 54
                                 ).background(RoundedRectangle(cornerRadius: 14).fill(p.held ? Ink.green : Ink.red))

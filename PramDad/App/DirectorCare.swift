@@ -35,10 +35,12 @@ extension Director {
     }
     func clue(_ n: Need) -> String {
         [
-            .food: "Chewing a fist. Hers, then mine.", .cleanliness: "There is a smell. It has weight.",
-            .rest: "Rubbing her eyes. Angry with the sky.", .fun: "She has stared at that wall for a while. The wall is losing.",
-            .happiness: "She wants a song and a silly face. My speciality.", .warmth: "Cold nose. Colder look.",
-            .comfort: "Arching like a small bridge. Something is not comfy."
+            .food: "She's chewing her fist. Now she's chewing mine.",
+            .cleanliness: "There's a bit of a whiff. I'm learning to spot these.",
+            .rest: "She's rubbing her eyes. I know this one now.",
+            .fun: "She's been looking at that wall for a while. She'd love a game.",
+            .happiness: "She'd like a song and a silly face. I can do that!", .warmth: "Chilly nose. Time for another layer.",
+            .comfort: "She's wriggling. Something isn't comfy."
         ][n]!
     }
 }

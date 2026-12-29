@@ -104,16 +104,16 @@ public enum Item: String, Codable, CaseIterable, Identifiable {
     }
     public var why: String {
         switch self {
-        case .nappies: "You will need these. All of these."
-        case .wipes: "For the baby. And the pram. And you."
-        case .milk: "The baby has strong views about running out."
-        case .snack: "Buys four minutes of peace a go."
-        case .spareClothes: "Nobody packs this twice by accident."
-        case .dummy: "The first one is already under a train seat."
-        case .toy: "If this gets lost, so do you."
-        case .rainCover: "It is not going to rain, says the forecast. Ha."
-        case .blanket: "Warmth, picnic rug, superhero cape."
-        case .coffeeCup: "Saves the planet and 25p."
+        case .nappies: "You'll be glad of every one."
+        case .wipes: "For her, the pram and quite possibly you."
+        case .milk: "Happy tummy, happy baby."
+        case .snack: "A little something for little hands."
+        case .spareClothes: "Future you'll be so grateful."
+        case .dummy: "There's always a spare in a wise dad's pocket."
+        case .toy: "Her very best friend. Keep it close."
+        case .rainCover: "Keeps her dry, with room for fresh air."
+        case .blanket: "Warm layer, picnic rug and superhero cape."
+        case .coffeeCup: "Lid on, and kind to the planet too."
         }
     }
     public var symbol: String {
@@ -136,11 +136,11 @@ public enum Weather: String, Codable, CaseIterable {
     case sun, cloud, rain, wind, cold
     public var title: String {
         switch self {
-        case .sun: "Sunshine, suspiciously"
-        case .cloud: "Grey, as advertised"
-        case .rain: "Rain, sideways later"
-        case .wind: "Wind with opinions"
-        case .cold: "Cold. Properly cold"
+        case .sun: "Sunshine!"
+        case .cloud: "Cloudy, bright in places"
+        case .rain: "Rain, with a brighter spell later"
+        case .wind: "Breezy"
+        case .cold: "Cold and crisp"
         }
     }
     public var symbol: String {

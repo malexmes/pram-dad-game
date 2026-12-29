@@ -95,7 +95,7 @@ public struct Day: Codable, Equatable {
         if !asleep && moving && needs[.rest]! < 34 && needs[.food]! > 30 && needs[.cleanliness]! > 30 && episode < 6 {
             asleep = true
             tally.naps += 1
-            last = "And... asleep. Nobody make a sound."
+            last = "And... she's asleep. You did that!"
         }
         energy = clamp(energy - minutes * (moving ? 0.17 : 0.07) * ease)
         wired = max(0, wired - minutes)
@@ -149,7 +149,7 @@ public struct Day: Codable, Equatable {
         pass(9)
         morale = clamp(morale - 3)
         add([.fun: 5])
-        last = "Missed it. By one shoe. There is another in nine minutes, and it has more room."
+        last = "We let that one go. There's another in nine minutes, and it has more room."
     }
 
     // MARK: walking
@@ -162,7 +162,7 @@ public struct Day: Codable, Equatable {
     /// In the street the metres are real and the clock runs a little faster than walking alone, because everything takes longer with a baby.
     public mutating func street(metres: Double, seconds: Double) {
         walked += metres / 1000
-        pass(seconds / 6, moving: metres > 0.02)
+        pass(seconds / 9, moving: metres > 0.02)
     }
 
     public func routes(to n: Int, stepsOnLine: Int = 0, liftKnown: Bool = false, stairs: String? = nil) -> [Route] {
@@ -178,19 +178,20 @@ public struct Day: Codable, Equatable {
             w(
                 .fastest, 0.82, 0.96, max(stepsOnLine, 14), stepsOnLine > 0 ? "no" : "unknown",
                 stepsOnLine > 0
-                    ? "\(stepsOnLine) steps on our map along this line." : "Shortest. No steps mapped. Dad is suspicious."),
-            w(.stepFree, 1.0, 1.0, 0, "yes", "Keeps off every step on our map. Slightly longer."),
-            w(.smooth, 1.12, 1.0, 0, "unknown", "Dad thinks it is quieter. Good for sleep."),
-            w(.facilities, 1.06, 1.02, 0, "unknown", "Goes by a changing table, if it is open."),
+                    ? "\(stepsOnLine) steps on our map along this line." : "The shortest, with no steps on our map."),
+            w(.stepFree, 1.0, 1.0, 0, "yes", "Avoids every step on our map. A little longer and much easier."),
+            w(.smooth, 1.12, 1.0, 0, "unknown", "Dad thinks it's quieter. Good for sleep."),
+            w(.facilities, 1.06, 1.02, 0, "unknown", "Goes past a changing table. Good thinking."),
             Route(
                 way: .bus, walked: 0.3, ridden: straight, minutes: Int(8 + straight * 9), steps: 0, stepFree: "yes",
-                note: "Room for two buggies. There are three buggies."),
+                note: "There's a space for buggies. Brake on, facing backwards."),
             Route(
                 way: .under, walked: 0.4, ridden: straight, minutes: Int(9 + straight * 4), steps: liftKnown ? 0 : 38,
                 stepFree: liftKnown ? "yes" : stairs != nil ? "no" : "unknown",
                 note: liftKnown
                     ? "Step-free at both ends, says the map."
-                    : stairs.map { "Stairs at \($0). Somebody will help, if he asks." } ?? "No lift on our map. Could be stairs.")
+                    : stairs.map { "Stairs at \($0). Somebody will gladly help, if he asks." }
+                        ?? "No lift on our map, so there may be stairs.")
         ]
     }
 
@@ -210,7 +211,7 @@ public struct Day: Codable, Equatable {
                 add([.cleanliness: 40])
                 tally.changes += 1
                 pass(5)
-                last = "Found the changing table. It had a view of a mop."
+                last = "Found the changing table. One hand on her the whole time."
             }
         case .stepFree:
             tally.stepFree += 1
@@ -295,8 +296,8 @@ public struct Day: Codable, Equatable {
 
     public func can(_ c: Care) -> String? {
         switch c {
-        case .feed: has(.milk) || has(.snack) ? nil : "Nothing left to eat. Buy something at a cafe."
-        case .change: has(.nappies) ? nil : "Out of nappies. Ask another parent."
+        case .feed: has(.milk) || has(.snack) ? nil : "We're out of food. Let's find a cafe."
+        case .change: has(.nappies) ? nil : "We're out of nappies. Another parent will help."
         default: nil
         }
     }
@@ -340,9 +341,9 @@ public struct Day: Codable, Equatable {
         if map[was] == c {
             morale = clamp(morale + 4)
             add([.happiness: w < 40 ? 16 : 5])
-            last = w < 40 ? "That was it. That was the thing. You are a baby whisperer." : "Good call."
+            last = w < 40 ? "That was it! You listened, and you got it. Brilliant." : "Good call. You're getting to know her."
         } else {
-            last = w < 30 ? "Nice, but that was not the problem." : "Lovely. Nobody asked for it, but lovely."
+            last = w < 30 ? "That was kind. Let's see what else she needs." : "Lovely. She enjoyed that."
         }
         return last
     }

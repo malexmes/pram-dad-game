@@ -114,7 +114,7 @@ struct Loading: View {
                     .degrees(on ? 24 : -24), axis: (0, 1, 0)
                 ).animation(.easeInOut(duration: 0.8).repeatForever(), value: on)
                 Text("Unfolding London").font(.loud(23))
-                Text("It never folds back the same way.").font(.biro(20)).foregroundStyle(Ink.biro)
+                Text("Nobody knows how to fold it back. You're not alone.").font(.biro(20)).foregroundStyle(Ink.biro)
             }
         }.onAppear { on = true }
     }

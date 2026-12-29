@@ -3,7 +3,7 @@ import UIKit
 
 /// The pram. Our own design: a dark frame, tan grips, mittens on the handle and somewhere to put the coffee. It changes as she grows.
 final class PramFigure {
-    static let reach: Float = -0.985  // where Dad stands, so that his hands meet the handle
+    static let reach: Float = -0.95  // where Dad stands, so that his hands meet the handle
     let root = SCNNode(), cover = SCNNode(), body = SCNNode()
     private var wheels: [(SCNNode, Float)] = [], roll: Float = 0, bounce: Float = 0
     let ahead: Bool, cot: Bool

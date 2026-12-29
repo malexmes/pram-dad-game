@@ -7,7 +7,7 @@ struct Board: View {
         let home = g.goingHome
         let b = WayBack.of(d?.episode ?? 1, home: d?.home ?? "")
         let from = home ? b.to : (d?.home ?? "")
-        Page(title: from, note: home ? "Homeward. Nearly." : "Platform found. Eventually.") {
+        Page(title: from, note: home ? "Home we go. What a day." : "Found the platform!") {
             if home {
                 Card(tilt: 0.5, hole: false) {
                     VStack(alignment: .leading, spacing: 4) {
@@ -44,8 +44,8 @@ struct Board: View {
                                 Text(home ? "to \(d?.home ?? "")" : "to \(d?.arrival ?? "")").font(.text(18, bold: true))
                                 Text(
                                     t.roomy
-                                        ? "12 carriages. Room for a pram and its opinions."
-                                        : "8 carriages. Everybody breathes in."
+                                        ? "12 carriages. Plenty of room for a pram."
+                                        : "8 carriages. Cosy, but we'll fit."
                                 ).font(.text(15)).fixedSize(horizontal: false, vertical: true)
                                 if t.late > 0 {
                                     Text("Running \(t.late) min late").font(.text(15, bold: true)).foregroundStyle(
@@ -64,7 +64,7 @@ struct Board: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("From Dad's plan").font(.biro(20)).foregroundStyle(Ink.biro)
                     Text(
-                        "Use the lift. Stand back from the edge, brake on. Carriage with the wheelchair space has the most room. Train miles do not count towards the 10 km, however hard it was."
+                        "Take the lift, stand well back from the edge and keep the brake on. The carriage with the wheelchair space has the most room. Train miles don't count towards the 10 km."
                     ).font(.text(16)).fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -88,8 +88,10 @@ struct Train: View {
             VStack {
                 VStack(spacing: 2) {
                     Text(home ? "Next stop, home" : "Next stop, London").font(.loud(24))
-                    Text(home ? "Asleep on the train. Of course." : "Nose on the window. Hers, too.").font(.biro(19))
-                        .foregroundStyle(Ink.biro)
+                    Text(home ? "Fast asleep on the train. Bless her." : "Two noses on the window. She loves this.").font(
+                        .biro(19)
+                    )
+                    .foregroundStyle(Ink.biro)
                 }.padding(16).frame(maxWidth: .infinity).background(RoundedRectangle(cornerRadius: 14).fill(Ink.paper)).padding(
                     .horizontal, 18
                 ).padding(.top, 8)
@@ -119,8 +121,9 @@ struct Platform: View {
     private var auto: Bool { g.bot != nil && !(g.day?.episode == 2 && g.day?.missed == 0) }
     private var line: String {
         gone
-            ? "Missed it. By one shoe."
-            : t < arrives ? "Here it comes. Brake off." : push > 0.6 ? "Nearly on" : "Doors open. Go, go, go"
+            ? "We'll get the next one."
+            : t < arrives
+                ? "Here it comes. Stand well back, brake on." : push > 0.6 ? "Nearly there" : "Doors open. Nice and steady."
     }
     var body: some View {
         TimelineView(.animation) { c in
@@ -133,7 +136,11 @@ struct Platform: View {
                 VStack(spacing: 14) {
                     VStack(spacing: 8) {
                         Text(line).font(.loud(22))
-                        Text(gone ? "Another in nine minutes, and it has more room." : "Hold to push the pram aboard").font(
+                        Text(
+                            gone
+                                ? "No need to rush. There's another in nine minutes, with more room."
+                                : "Brake off, both hands on. Hold to push her aboard."
+                        ).font(
                             .biro(19)
                         )
                         .foregroundStyle(Ink.biro)

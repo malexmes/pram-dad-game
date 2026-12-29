@@ -67,8 +67,8 @@ struct SheetView: View {
             MiniGame(t, look: g.me.look, older: g.older, auto: g.bot != nil) { g.scored(t, $0) }.id("\(t.title)\(t.easy)")
         case .again(let t, let q):
             VStack(alignment: .leading, spacing: 14) {
-                Text("That could have gone better").font(.loud(21)).fixedSize(horizontal: false, vertical: true)
-                Text("Deep breath. The second go is always easier. It is the same with children.").font(.text(18)).fixedSize(
+                Text("So close! Fancy another go?").font(.loud(21)).fixedSize(horizontal: false, vertical: true)
+                Text("Everybody's still learning. The second go is always easier.").font(.text(18)).fixedSize(
                     horizontal: false, vertical: true)
                 Button("One more go") {
                     var e = t
@@ -76,7 +76,7 @@ struct SheetView: View {
                     g.tap()
                     g.sheet = .play(e)
                 }.buttonStyle(BigButton())
-                Button("Own it and move on") { t.done(q) }.buttonStyle(BigButton(fill: Ink.sand, ink: Ink.ink))
+                Button("That'll do nicely") { t.done(q) }.buttonStyle(BigButton(fill: Ink.sand, ink: Ink.ink))
             }
         case .care: CareSheet()
         case .moment(let m): RushSheet(m: m)
@@ -101,7 +101,7 @@ struct SheetView: View {
                         ).overlay(RoundedRectangle(cornerRadius: 13).stroke(Ink.ink, lineWidth: 2.5))
                     }.buttonStyle(.plain)
                 }
-                Button("Not now. Said nobody") {
+                Button("Not just now") {
                     g.tap()
                     g.sheet = nil
                 }.font(.text(17, bold: true)).foregroundStyle(Ink.grey).frame(maxWidth: .infinity, minHeight: 44)
@@ -109,7 +109,7 @@ struct SheetView: View {
         case .pause:
             VStack(spacing: 14) {
                 Text("Paused").font(.loud(26))
-                Text("The baby cannot be paused. The game can.").font(.biro(20)).foregroundStyle(Ink.biro)
+                Text("Take a breather. We'll be right here.").font(.biro(20)).foregroundStyle(Ink.biro)
                 Button("Carry on") {
                     g.tap()
                     g.sheet = nil
@@ -119,7 +119,7 @@ struct SheetView: View {
         case .job(let n):
             VStack(alignment: .leading, spacing: 14) {
                 if let p = g.day?.story.stops[n] {
-                    Text("You made it").font(.biro(21)).foregroundStyle(Ink.biro)
+                    Text("You made it!").font(.biro(21)).foregroundStyle(Ink.biro)
                     Text(p.name.prefix(1).uppercased() + p.name.dropFirst()).font(.loud(26)).fixedSize(
                         horizontal: false, vertical: true)
                     Text(p.job).font(.text(20)).fixedSize(horizontal: false, vertical: true)
@@ -146,10 +146,12 @@ struct CareSheet: View {
                 HStack(spacing: 14) {
                     BabyFace(mood: d.mood, look: g.me.look, older: g.older).frame(width: 76)
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(d.crying ? "What is it, \(g.me.look.babyName)?" : g.me.look.babyName).font(.loud(22))
+                        Text(d.crying ? "What's it, \(g.me.look.babyName)?" : g.me.look.babyName).font(.loud(22))
                             .minimumScaleFactor(0.7)
-                        Text(d.asleep ? "Asleep. Back away slowly." : g.clue(d.worst)).font(.biro(20)).foregroundStyle(Ink.biro)
-                            .fixedSize(horizontal: false, vertical: true)
+                        Text(d.asleep ? "Fast asleep. Well done, Dad." : g.clue(d.worst)).font(.biro(20)).foregroundStyle(
+                            Ink.biro
+                        )
+                        .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 if !d.crying || g.me.settings.gentle {
@@ -168,7 +170,7 @@ struct CareSheet: View {
                         }
                     }
                 } else {
-                    Text("Too loud to think. Go by the clue.").font(.text(17, bold: true)).foregroundStyle(Ink.red)
+                    Text("Take a breath. The clue will help.").font(.text(17, bold: true)).foregroundStyle(Ink.red)
                 }
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible())], spacing: 10) {
                     ForEach(Care.allCases) { c in
@@ -193,8 +195,11 @@ struct CareSheet: View {
                         ).background(RoundedRectangle(cornerRadius: 13).fill(Ink.red))
                     }.buttonStyle(.plain)
                 }
-                Text(g.world?.nearBench == true ? "There is a seat here. Perfect." : "No seat nearby. It works, but slower.")
-                    .font(.text(14)).foregroundStyle(Ink.grey)
+                Text(
+                    g.world?.nearBench == true
+                        ? "There's a seat here. Perfect." : "No seat nearby, so pull in and pop the brake on."
+                )
+                .font(.text(14)).foregroundStyle(Ink.grey)
             }
         }
     }

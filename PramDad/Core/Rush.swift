@@ -92,58 +92,58 @@ public struct Rush: Equatable {
     /// She is busy too, and on his side. Never cross, never keeping score.
     public var hello: String {
         [
-            "\"Hello, love. My meeting finished early. I have checked twice and it is true. How are my two?\"",
-            "\"Hi! On my way back from site. I have hard hat hair and I regret nothing. How are you both?\"",
-            "\"It is me. I put that shelf up. It is level. I have looked at it for ten minutes. How is it going?\"",
-            "\"Hello, you two. I won the argument with the printer. I am unstoppable today. How are you doing?\""
+            "\"Hello, love! My meeting finished early, so I had to ring. How are my two?\"",
+            "\"Hi! I'm on my way back from site, with proper hard hat hair. How are you both?\"",
+            "\"It's me! I put that shelf up, and it's level. I'm so proud of it. How's it going?\"",
+            "\"Hello, you two! I finished my big project today. I can't wait to tell you. How are you doing?\""
         ][voice % 4]
     }
     public func ask(_ baby: String) -> String {
-        "\"Could you stop at the corner shop, if you are passing? We need \(list.map { $0.name.lowercased() }.joined(separator: ", ")), "
+        "\"If you're passing the corner shop, could you get \(list.map { $0.name.lowercased() }.joined(separator: ", ")), "
             + "and something nice for you. Kiss \(baby) from me.\""
     }
     /// Either answer is a good one. The honest one is better.
-    public static let fine = "\"All under control.\""
-    public static let honest = "\"Honestly? It is quite a lot.\""
+    public static let fine = "\"We're having a lovely time.\""
+    public static let honest = "\"It's a lot today, but we're learning.\""
     public func reply(honest: Bool) -> String {
         honest
-            ? "\"It is a lot. I had the same on Tuesday, with hail. You are doing really well. I have got bath tonight, so you can sit down.\""
-            : "\"I believe you. I can also hear a pigeon laughing. Ring me if you need me. I mean it.\""
+            ? "\"It really is, and you're doing brilliantly. I had the same on Tuesday. I'll do bath tonight, so you put your feet up.\""
+            : "\"I love that. You're so good with her. Ring me any time, won't you?\""
     }
 
     public var clue: String {
         [
-            "Chewing her own sleeve. Then yours.", "She has seen this road. She would like a different road.",
-            "Rubbing her eyes. Cross with a cloud."
+            "She's chewing her sleeve. Could she be hungry?", "She's looking all around. She'd love a game.",
+            "She's rubbing her eyes. Somebody's sleepy."
         ][
             cause.rawValue]
     }
     public static let soothing: [(cause: Cause, label: String, game: Game)] = [
-        (.hungry, "Milk, quickly", .bottle), (.bored, "The hat game", .catching), (.tired, "Rock and hum", .rock)
+        (.hungry, "Stop for some milk", .bottle), (.bored, "The hat game", .catching), (.tired, "Rock and hum", .rock)
     ]
     public func soothed(_ c: Cause, quality q: Double) -> String {
-        if c != cause { return "Not quite what she was after. She appreciated the effort. So did a man at the bus stop." }
-        if q < 0.45 { return "Better. Not silent. London is not silent either." }
+        if c != cause { return "Not quite what she was after, but she loved that you tried." }
+        if q < 0.45 { return "That helped. You're both getting the hang of this." }
         return [
-            "Gone in ninety seconds. She looks at the empty bottle, then at you. Respect.",
-            "She laughed so hard that a cyclist joined in.",
-            "Quiet. You are still humming. You will be humming on Thursday."
+            "All gone! She was hungry, and you spotted it.",
+            "She laughed so much that you started laughing too.",
+            "All calm. You're still humming, and it's rather lovely."
         ][c.rawValue]
     }
     public func covered(_ q: Double) -> String {
         q > 0.45
-            ? "She is bone dry and has a window. You are a sponge with opinions."
-            : "The umbrella is now a bowl. She is dry, though. That was the plan."
+            ? "She's warm, dry and enjoying the view. Well done! Now pop your own hood up."
+            : "The umbrella turned inside out, but she's dry as toast. That's what counts."
     }
 
-    public static let working = "\"So sorry, I know it is your day off. Two minutes, I promise.\""
-    public static let later = "You let it ring. It is your day off. They send a thumbs up and a picture of their own toddler."
+    public static let working = "\"So sorry, I know it's your day off. Two minutes, I promise.\""
+    public static let later = "You let it ring. It's family time. They send a thumbs up and a picture of their own toddler."
     public func worked(_ q: Double, _ baby: String) -> String {
         q > 0.75
-            ? "Nobody heard a thing. You sounded like a man in a library."
+            ? "You answered everything, and she didn't mind a bit. Brilliant."
             : q > 0.45
                 ? "\"Was that a seagull?\" That was \(baby). \"Tell her she makes a fair point.\""
-                : "The whole team heard \(baby). They have asked if she can join every week."
+                : "The whole team heard \(baby), and they'd love her to join every week."
     }
     /// What comes down the line while Dad has a thumb on the button.
     public static let noises = ["WAAAH", "BUS", "SQUAWK", "WAAAH", "DRILL", "BABABA", "PIGEON"]
@@ -158,39 +158,43 @@ public struct Rush: Equatable {
     ]
     public func piled(_ q: Double) -> String {
         q > 0.75
-            ? "All four, all at once, and nobody dropped a thing. Somebody should have filmed it."
+            ? "All four at once, one step at a time. You were brilliant!"
             : q > 0.45
-                ? "A woman held the umbrella without a word, smiled and vanished. London does this."
-                : "It all went at once, and then it all stopped. The rain has gone polite. You are fine. She is fine."
+                ? "A kind woman held the umbrella while you sorted the rest. People are lovely."
+                : "That was a lot, and you got through it. The rain's easing. You're both just fine."
     }
     /// What is left at the end, said by her.
     public func thanks(_ baby: String) -> String {
         let right = shopped ?? 0
         let shop =
             right >= 1
-            ? "You remembered everything. In that rain."
+            ? "You remembered everything! In all that rain."
             : right >= 0.5
-                ? "Nearly all of it. I would have forgotten the bag." : "Hardly any of this was on the list. I love all of it."
-        return "\"\(shop) Come here, both of you. Dry socks are on the radiator. I will do bath with \(baby). You sit.\""
+                ? "You got nearly all of it. You're a star." : "I'd never have thought of these. I love them all."
+        return
+            "\"\(shop) Come here, both of you! Dry socks are on the radiator. I'll do bath with \(baby). You have a sit down.\""
     }
 
     /// What Dad mutters while he walks.
     public static let mutters: [Moment: [String]] = [
         .home: [
-            "That is home ringing. Hold on, hold on.", "My favourite ringtone. Which pocket?",
-            "I have five pockets and one phone."
+            "That's home ringing! Let's pull in first.", "My favourite ringtone! Brake on, then answer.",
+            "Let's find a safe spot to stop."
         ],
-        .cry: ["I know. I know. I am on it.", "It is all right. I have got you.", "Let us work this out together, you and me."],
+        .cry: [
+            "I hear you. Let's work it out.", "It's all right, poppet. I've got you.",
+            "We'll work this out together, you and me."
+        ],
         .rain: [
-            "Is that rain? That is rain.", "The forecast said dry. The forecast is indoors.",
-            "Cover. Cover. Where does this bit clip?"
+            "Is that rain? We're ready for this.", "A bit of rain! Let's get you covered.",
+            "Cover on, air holes open. I've practised this."
         ],
-        .work: ["That is work. On a day off. Bold.", "Two pockets are ringing. I only own one phone."]
+        .work: ["That's work. It can wait while we stop.", "Work's ringing. Safe spot first."]
     ]
     public static let quiet = [
-        "Listen to that. Nothing. Do not say it out loud.", "I said it out loud. Why did I say it out loud?",
-        "This is going well. Nobody look at us.",
-        "One hand on the pram, one hand spare. Luxury."
+        "Listen to that. All calm. Aren't we clever?", "I think we're getting good at this.",
+        "This is going really well, you know.",
+        "Both hands on the pram. Lovely day for it."
     ]
 
     // MARK: where, and what is on the shelf

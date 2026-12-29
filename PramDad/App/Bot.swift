@@ -55,7 +55,7 @@ import SwiftUI
                 if beats % 12 == 0, w.view == nil || w.view?.scene !== w.scene {
                     blank += 1
                     if blank > 2 {
-                        note("FAILED the street is not on the screen")
+                        note("FAILED the street isn't on the screen")
                         blank = -9999
                     }
                 }
