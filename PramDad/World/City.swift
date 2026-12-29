@@ -2,6 +2,8 @@ import SceneKit
 
 /// The map round Dad: a ring of small tiles, the landmarks near them and the trees. Everything else is let go, so memory stays flat.
 final class City {
+    /// Every tile there is.
+    static let map = Set(Places.read("tiles", [[Int]].self) ?? [])
     static let reach = 2  // tiles each way: about 600 metres of London
     private static let tall: Set = ["elizabeth_tower", "st_pauls", "westminster_palace", "tower_bridge", "great_fire_monument"]
 
@@ -116,6 +118,13 @@ final class City {
         for i in stride(from: 0, to: t.segs.count - 3, by: 4) {
             walls.add(t.segs[i], t.segs[i + 1], t.segs[i + 2], t.segs[i + 3])
         }
+        // where the map ends, so does the walk
+        let x = Float(t.i) * 256
+        let z = Float(t.j) * 256
+        if !City.map.contains([t.i - 1, t.j]) { walls.add(x + 4, z, x + 4, z + 256) }
+        if !City.map.contains([t.i + 1, t.j]) { walls.add(x + 252, z, x + 252, z + 256) }
+        if !City.map.contains([t.i, t.j - 1]) { walls.add(x, z + 4, x + 256, z + 4) }
+        if !City.map.contains([t.i, t.j + 1]) { walls.add(x, z + 252, x + 256, z + 252) }
     }
 
     private func plant(_ at: Spot) {

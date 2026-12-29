@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Moves the start and finish of every stop on to ground a pram can reach, about 230 m apart on foot. Reads .build/walls.bin from tools/walls.py"""
 import json, math, pathlib, struct
+from walls import outside
 from collections import deque
 ROOT = pathlib.Path(__file__).resolve().parent.parent; F = ROOT / "PramDad/Resources/places-osm.json"
 C, N = 1.5, 560; H = 420
@@ -21,7 +22,7 @@ for _ in range(struct.unpack_from("<I", d)[0]):
                 for b in range(math.ceil((z - r) / C), int((z + r) // C) + 1):
                     for a in range(math.ceil((x - r) / C), int((x + r) // C) + 1): shut[b * N + a] = 1
         return shut
-    shut = grid(1.3)   # roomier than the game asks for, so nobody has to squeeze
+    open_ = outside(gx, gz); shut = bytearray(a or not b for a, b in zip(grid(1.3), open_))   # roomier than the game asks for, so nobody has to squeeze
     def flood(k):
         D = {k: 0}; q = deque([k])
         while q:
@@ -30,7 +31,7 @@ for _ in range(struct.unpack_from("<I", d)[0]):
             for s in (1, -1, N, -N):
                 if not shut[k + s] and k + s not in D: D[k + s] = D[k] + 1; q.append(k + s)
         return D
-    mid = N // 2 * (N + 1); near = sorted(((a * a + b * b, mid + a + b * N) for a in range(-40, 41) for b in range(-40, 41)))
+    mid = N // 2 * (N + 1); near = sorted(((a * a + b * b, mid + a + b * N) for a in range(-70, 71) for b in range(-70, 71)))
     seen = set(); D = None
     for q, k in near:
         if shut[k] or k in seen: continue

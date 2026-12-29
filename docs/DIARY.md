@@ -14,4 +14,5 @@ Times are GMT. "Look test" means a picture of the models, made on a computer. "I
 | 02:20 | Day 4 was closed by iOS while it was opening, on a very slow test computer. The app now opens first and builds its scenery second | Found and changed |
 | 02:30 | The hood folds down in close-ups, so that the baby can be seen. Faces are lit. The title can be read | Built |
 | 03:00 | Day 4 played to the end on the new build. Gold Dad, 320 MB at most | In the app |
-| 03:15 | A bug found by the test player: at six of the 29 stops the finish was sealed off by walls, so the arrows vanished. Every stop was moved on to open ground, and a new test now walks all 29 on every build | Found and fixed |
+| 03:15 | The test player got stuck on days 3 and 1. The cause: 12 of the 58 starts and finishes stood inside a building, in water or on the railway, because of how the map draws outlines. All were moved to open ground. A new test now walks all 29 streets on every build, and another checks that each start and finish is outdoors | Found and fixed |
+| 03:20 | A quiet boundary at the edge of the map, so nobody can stroll off the end of London | Written |
