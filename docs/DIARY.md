@@ -24,7 +24,8 @@ Times are GMT. "Look test" means a picture of the models, made on a computer. "I
 | 04:48 | The view had paused the first time a dog, a walker or a new kind of tree appeared. The camera now looks all round once behind the loading screen. Rain is lighter, and the birthday day is always dry | Found and changed |
 | 05:50 | All but one of the runs passed on the newest build, and two side missions passed on an iPad. One start was closed by iOS because Apple's sound service hung on an overloaded test computer. The sound now starts later and on its own | Found and changed |
 | 07:05 | The build with the new sound start opened five times out of five, and all five runs were played to the end. No crash | In the app |
-| 09:50 | A new mode was asked for: All at Once. The baby cries, home rings about the shop, it rains and work rings, and they overlap. Three new little games: mute, four plates and the shopping list | Written, being tested |
+| 09:50 | A new mode was asked for: All at Once. The baby cries, home rings about the shop, it rains and work rings, and they overlap. Three new little games: mute, four plates and the shopping list | Written |
+| 10:37 | All at Once played to the end twice by the test player. The film showed what the player could not notice: the second walk had no street in it, only white. The rain cover was solid white and hid the baby. The game froze for 20 seconds the first time the cover was drawn. All three were changed, and the test player now fails when a street is missing | Found and changed |
 
 ## Pictures from the app, 29 December 2026
 

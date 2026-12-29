@@ -43,6 +43,7 @@ final class World: NSObject {
 
     private let rig = SCNNode(), sun = SCNNode(), city: City, crowd: Crowd, traffic: Traffic, props: StreetSet, rain: Rain
     private let episode: Int
+    private var wet = false, covered = false  // put back after the look round
     private var glances = 0  // looks left to take before the street is shown
     private var link: CADisplayLink?, clock: CFTimeInterval = 0, frame = 0
     private(set) var frames = 0, slowFrames = 0
@@ -80,7 +81,8 @@ final class World: NSObject {
         scene.fogStartDistance = w == .rain ? 90 : 170
         scene.fogEndDistance = w == .rain ? 460 : 640
         scene.fogDensityExponent = 1.3
-        rain.set(w == .rain)
+        wet = w == .rain
+        rain.set(wet)
         pram.cover.isHidden = w != .rain
     }
 
@@ -109,6 +111,7 @@ final class World: NSObject {
         crowd.fill(22, round: at)
         city.stream(at)
         settle()
+        covered = !pram.cover.isHidden
         glances = World.looks
     }
 
@@ -123,6 +126,8 @@ final class World: NSObject {
             let turn = Float(done / 6) * .pi / 2
             props.ghost(done >= World.looks / 2)
             pram.open = done >= World.looks / 2
+            pram.cover.isHidden = done < World.looks / 2
+            if done == 0 { rain.set(true) }
             chase.node.simdPosition = spot + [sinf(turn) * 4, 2.2, cosf(turn) * 4]
             chase.node.simdEulerAngles = [0, turn, 0]
         }
@@ -130,6 +135,8 @@ final class World: NSObject {
         guard glances == 0 else { return }
         props.ghost(false)
         pram.open = chase.close
+        pram.cover.isHidden = !covered
+        if !wet { rain.set(false) }
         settle()
         ready = true
         onEvent?(.ready)

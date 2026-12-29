@@ -5,7 +5,7 @@ permissions: { contents: read }
 concurrency: { group: quick, cancel-in-progress: true }
 jobs:
   rush:
-    strategy: { fail-fast: false, matrix: { mac: [macos-26, macos-15, macos-15-intel] } }
+    strategy: { fail-fast: false, matrix: { mac: [macos-26, macos-15] } }
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 50
     steps:

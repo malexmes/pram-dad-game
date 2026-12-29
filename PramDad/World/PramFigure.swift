@@ -60,11 +60,9 @@ final class PramFigure {
         }
         let film = SCNBox(width: 0.48, height: 0.46, length: cot ? 0.84 : 0.62, chamferRadius: 0.16)
         let m = SCNMaterial()
-        m.lightingModel = .physicallyBased
-        m.diffuse.contents = UIColor.white
-        m.transparency = 0.16
-        m.roughness.contents = NSNumber(value: 0.08)
-        m.metalness.contents = NSNumber(value: 0)
+        m.lightingModel = .lambert  // a shiny film goes solid white under a bright sky, and hides her
+        m.diffuse.contents = UIColor(0xd4e6ec)
+        m.transparency = 0.2
         m.writesToDepthBuffer = false
         film.firstMaterial = m
         cover.geometry = film

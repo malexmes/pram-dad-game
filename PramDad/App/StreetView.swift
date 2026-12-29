@@ -5,7 +5,7 @@ struct StreetView: View {
     var body: some View {
         ZStack {
             if let w = g.world {
-                City3D(world: w).ignoresSafeArea()
+                City3D(world: w).id(ObjectIdentifier(w)).ignoresSafeArea()  // a new street always gets a new picture
                 if g.sheet == nil && !g.loading {
                     VStack(spacing: 0) {
                         Color.clear.frame(height: 200).allowsHitTesting(false)

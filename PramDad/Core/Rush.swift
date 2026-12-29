@@ -43,7 +43,7 @@ public struct Rush: Equatable {
         shelf = (useful.prefix(4) + treats.prefix(2) + Rush.odd.shuffled(using: &d).prefix(3)).shuffled(using: &d)
         // She rings first, so that there is a shop to walk to. The rest arrive on top of one another, in any order.
         let middle = [Moment.cry, .rain, .work].shuffled(using: &d)
-        due = [(0.07, .home)] + zip([0.24, 0.32, 0.42], middle).map { ($0, $1) } + [(0.72, .pile)]
+        due = [(0.07, .home)] + zip([0.24, 0.27, 0.36], middle).map { ($0, $1) } + [(0.72, .pile)]
     }
 
     // MARK: what happens
@@ -99,7 +99,7 @@ public struct Rush: Equatable {
         ][voice % 4]
     }
     public func ask(_ baby: String) -> String {
-        "\"Could you stop at the corner shop, if you are passing? \(list.map(\.name).joined(separator: ", ")), "
+        "\"Could you stop at the corner shop, if you are passing? \(list.map { $0.name.lowercased() }.joined(separator: ", ")), "
             + "and something nice for you. Kiss \(baby) from me.\""
     }
     /// Either answer is a good one. The honest one is better.

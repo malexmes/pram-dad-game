@@ -8,7 +8,7 @@ import SwiftUI
         private let born = Date()
         private var wait = 8, log: FileHandle?, peak = 0.0, beats = 0
         let only: [Int], fast: Bool, tour: Bool, rush: Bool
-        private var stage = "", next = 0, later = 0, rushes = 0
+        private var stage = "", next = 0, later = 0, rushes = 0, blank = 0
         init(_ d: Director) {
             g = d
             func arg(_ k: String) -> String? { d.args.firstIndex(of: k).flatMap { $0 + 1 < d.args.count ? d.args[$0 + 1] : nil } }
@@ -52,6 +52,13 @@ import SwiftUI
                         g.world?.frames ?? 0, g.world?.slowFrames ?? 0, "\(g.screen)"))
             }
             if walking, g.sheet == nil, let w = g.world, w.ready {
+                if beats % 12 == 0, w.view == nil || w.view?.scene !== w.scene {
+                    blank += 1
+                    if blank > 2 {
+                        note("FAILED the street is not on the screen")
+                        blank = -9999
+                    }
+                }
                 w.steer()
                 if w.speed < 0.3 {
                     next += 1
@@ -65,7 +72,7 @@ import SwiftUI
                 }
                 if let r = g.rush, let m = r.phone ?? r.pram {
                     later += 1
-                    if later > 14 {  // as a person would, after a moment
+                    if later > (rushes == 0 ? 34 : 14) {  // slowly the first time, so that they pile up
                         later = 0
                         note("RUSH \(m.rawValue) calm \(Int(r.calm)) open \(r.open.count)")
                         w.stick = .zero
