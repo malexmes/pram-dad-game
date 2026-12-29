@@ -87,7 +87,7 @@ private final class Scooterist {
 
     init() {
         var d = Walker.folk["chore_man"]?.dyes.first ?? []
-        if d.count > 4 { d[4] = [0.26, 0.09, 0.33] }  // a plum jacket, so that he is easy to tell from Dad
+        if d.count > 4 { (d[1], d[4]) = ([1, 1, 1], [0.26, 0.09, 0.33]) }  // a plum jacket, so that he is easy to tell from Dad
         man = Person(
             "chore_man", dyes: d.map { $0.count > 2 ? SIMD3($0[0], $0[1], $0[2]) : SIMD3(1, 1, 1) }, start: "ride")
         let hand: SIMD3<Float> = [0.075, 1.60, 0.45]

@@ -35,7 +35,11 @@ Times are GMT. "Look test" means a picture of the models, made on a computer. "I
 | 13:24 | Four new work calls, more of Nearly Nigel, and Doreen, 84, and Ron, 87, who challenge Dad to a race with a walking frame. He never wins | Built |
 | 13:47 | The race became a walking race, only where there is no road near. Near traffic the run button is only a quick walk | Built |
 | 14:07 | Five races filmed in six minutes. No crash, 308 MB at most. The film showed three faults: the walking frame was hard to see from behind, the camera swung through the pram on its way to the baby, and Dad's feet sank into the lawn by the old fortress | In the app |
-| 14:14 | All three changed: a tall flag with their age on it, a straight cut to the photo finish, and a flat lawn | Written, tests running |
+| 14:14 | All three changed: a tall flag with their age on it, a straight cut to the photo finish, and a flat lawn | Tested in the iOS simulator |
+| 16:27 | Calls, cries and trouble wait until the pram is off the road | Tested in the iOS simulator |
+| 21:21 | Two changes to the freeze in the first seconds. Shorter on the opening screen, not gone from the next one | Tested in the iOS simulator |
+| 23:18 | Every day, the side missions on a small iPhone and an iPad, and All at Once finished on `9f5f404` | Tested in the iOS simulator |
+| 23:25 | Nearly Nigel is painted again: pale, with silver hair and a silver beard, so nobody can misread him | Written, tests running |
 
 ## Pictures from the app, 29 December 2026
 
