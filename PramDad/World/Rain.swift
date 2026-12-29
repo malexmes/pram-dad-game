@@ -29,8 +29,8 @@ final class Rain {
         node = n
     }
 
-    /// Falls from just behind Dad to well ahead, never right in front of the lens.
+    /// Falls from a couple of metres in front of the camera to well ahead of Dad.
     func follow(_ at: Spot, _ heading: Float) {
-        node?.simdPosition = [Float(at.x) + sinf(heading) * 7, 9, Float(at.z) + cosf(heading) * 7]
+        node?.simdPosition = [Float(at.x) + sinf(heading) * 9, 9, Float(at.z) + cosf(heading) * 9]
     }
 }

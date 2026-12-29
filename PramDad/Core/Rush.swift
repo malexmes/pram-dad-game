@@ -99,7 +99,7 @@ public struct Rush: Equatable {
         ][voice % 4]
     }
     public func ask(_ baby: String) -> String {
-        "\"Could you stop at the corner shop, if you are passing? \(list.map { $0.name.lowercased() }.joined(separator: ", ")), "
+        "\"Could you stop at the corner shop, if you are passing? We need \(list.map { $0.name.lowercased() }.joined(separator: ", ")), "
             + "and something nice for you. Kiss \(baby) from me.\""
     }
     /// Either answer is a good one. The honest one is better.

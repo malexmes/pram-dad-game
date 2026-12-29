@@ -234,7 +234,8 @@ final class World: NSObject {
         if frame % 20 == 0 { city.stream(at) }
         if frame % 6 == 0 { props.point(hint && ready ? trail?.ahead(at, points: props.ahead, every: 3.4) ?? [] : []) }
         sun.simdPosition = [Float(at.x) + 52, 88, Float(at.z) + 56]
-        rain.follow(at, heading)
+        let eye = chase.node.simdPosition  // ahead of the lens, so that no drop is as big as a lamp post
+        rain.follow(Spot(Double(eye.x), Double(eye.z)), chase.bearing)
     }
 
     private func move(_ dt: Float) {
