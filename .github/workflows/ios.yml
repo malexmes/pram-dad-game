@@ -1,5 +1,5 @@
 name: iPhone build
-on: { push: { branches: [main], paths-ignore: ["docs/**", "*.md"] }, workflow_dispatch: { inputs: { days: { description: "Days to play, as a list. 7 is the side missions on a small iPhone, 8 the same on an iPad, 9 is All at Once", default: "[3,4,5,8,1,2,6,7]" } } } }
+on: { push: { branches: [main], paths-ignore: ["docs/**", "*.md", ".github/workflows/hunt.yml"] }, workflow_dispatch: { inputs: { days: { description: "Days to play, as a list. 7 is the side missions on a small iPhone, 8 the same on an iPad, 9 is All at Once", default: "[3,4,5,8,1,2,6,7]" } } } }
 permissions: { contents: read }
 concurrency: { group: ios, cancel-in-progress: true }
 jobs:

@@ -23,6 +23,33 @@ import SwiftUI
             FileManager.default.createFile(atPath: u.path, contents: nil)
             log = try? FileHandle(forWritingTo: u)
             note("start eps \(only)")
+            watch(FileManager.default.temporaryDirectory.appendingPathComponent("HANG"))
+        }
+        /// Notices from outside when the game stands still, and says whether the game was busy or the whole computer was.
+        private var alive = Date().timeIntervalSinceReferenceDate
+        private func watch(_ flag: URL) {
+            func now() -> Double { Date().timeIntervalSinceReferenceDate }
+            func work() -> Double { Double(clock()) / Double(CLOCKS_PER_SEC) }
+            Thread.detachNewThread { [weak self] in
+                var (last, late, used, still) = (now(), 0.0, work(), false)
+                while true {
+                    Thread.sleep(forTimeInterval: 0.1)
+                    let t = now()
+                    if still { late += max(0, t - last - 0.15) }
+                    last = t
+                    guard let me = self else { return }
+                    if t - me.alive > 1.2 {
+                        if !still { FileManager.default.createFile(atPath: flag.path, contents: nil) }
+                        still = true
+                    } else if still {
+                        me.note(String(format: "HANG over, our work %.1f s, computer away %.1f s", work() - used, late))
+                        try? FileManager.default.removeItem(at: flag)
+                        still = false
+                    } else {
+                        (used, late) = (work(), 0)
+                    }
+                }
+            }
         }
         static func memory() -> Double {
             var i = task_vm_info_data_t()
@@ -46,6 +73,9 @@ import SwiftUI
         }
         func tick() {
             beats += 1
+            let t = Date().timeIntervalSinceReferenceDate
+            if t - alive > 1.2 { note(String(format: "HANG %.1f s on %@", t - alive, "\(g.screen)")) }
+            alive = t
             let m = Bot.memory()
             peak = max(peak, m)
             if beats % 20 == 0 {
