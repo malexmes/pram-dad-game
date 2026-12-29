@@ -22,6 +22,8 @@ App     screens, sound, saves, and the Director, which joins it all up
 | `Spanners` | What goes wrong, and the ways out |
 | `Nav` | Walls to slide along, and the trail round them |
 | `Score` | Medals, badges, looks, settings and safe saving |
+| `Steer` | Thumb to direction and speed, reverse, easy turns |
+| `Laughs` | Work calls, more of Nearly Nigel, and what is said in the walking race |
 | `Words` | Everything Dad and the baby say |
 
 ## World: what you see
@@ -34,12 +36,13 @@ App     screens, sound, saves, and the Director, which joins it all up
 | `Person`, `Body` | Skinned people with 28 bones |
 | `Family`, `DadFigure`, `BabyFigure`, `PramFigure` | The stars |
 | `ChaseCamera`, `Light`, `Rain`, `Surface`, `Trees` | How it looks |
+| `Regulars`, `Racer` | Nearly Nigel, the fundraisers, and Doreen and Ron with the walking frame |
 | `StreetSet`, `Props`, `Shapes` | The coffee cart, arrows and things to spot |
 | `Stage`, `SetPiece` | Small sets: cover, home, platform, train, steps, asking |
 
 ## App: what you touch
 
-`Director` runs the day and is the only thing that changes it. Each screen has a small file. `Play` and `MiniGame` are the twelve little games. `DirectorRush`, `PlayRush` and `RushScreens` are All at Once. `Sound` makes every note in code. `Bot` plays the game by itself in the simulator and is not in the version for phones.
+`Director` runs the day and is the only thing that changes it. Each screen has a small file. `Play` and `MiniGame` are the twelve little games. `Stick` is the thumb ring and the run button. `DirectorWalk` is what happens between stops: giggles, races, builders' steps. `DirectorRush`, `PlayRush` and `RushScreens` are All at Once. `Sound` makes every note in code. `Bot` plays the game by itself in the simulator and is not in the version for phones.
 
 ## Decisions
 

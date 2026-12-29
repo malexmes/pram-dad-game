@@ -28,6 +28,14 @@ Times are GMT. "Look test" means a picture of the models, made on a computer. "I
 | 10:37 | All at Once played to the end twice by the test player. The film showed what the player could not notice: the second walk had no street in it, only white. The rain cover was solid white and hid the baby. The game froze for 20 seconds the first time the cover was drawn. All three were changed, and the test player now fails when a street is missing | Found and changed |
 | 11:20 | Dad's walk changed: upright, easy, hands still on the handle. He never runs, and he slows at every kerb. The words were rewritten to be warmer, then funnier | Written, not yet seen in the app |
 | 11:37 | Nearly Nigel, who always misses the phone, the charity fundraisers and four CC0 tunes added | Written, not yet seen in the app |
+| 11:53 | An optional sign-in, light and switched off until the Apple membership is active. The game never needs it | Built, switched off |
+| 12:09 | Lighter streets for hot, old or busy phones, a sound button, safer sound, no flickering walls, and a TestFlight button for later | Built |
+| 12:44 | All at Once played three times, the longest for 22 minutes, and days 1 and 4 played to the end. No crash, 339 MB at most. The test player now notices when the game stands still. In the pauses it caught, the game had done under two seconds of work. Mostly the test computer was overloaded. One was a wait for Apple's graphics compiler. That is not proof until it has run on a real iPhone | In the app |
+| 12:59 | Smoother steering, reverse, a run button that makes the baby giggle, and builders' steps once she walks: into the pram, up, and out again | Built |
+| 13:24 | Four new work calls, more of Nearly Nigel, and Doreen, 84, and Ron, 87, who challenge Dad to a race with a walking frame. He never wins | Built |
+| 13:47 | The race became a walking race, only where there is no road near. Near traffic the run button is only a quick walk | Built |
+| 14:07 | Five races filmed in six minutes. No crash, 308 MB at most. The film showed three faults: the walking frame was hard to see from behind, the camera swung through the pram on its way to the baby, and Dad's feet sank into the lawn by the old fortress | In the app |
+| 14:14 | All three changed: a tall flag with their age on it, a straight cut to the photo finish, and a flat lawn | Written, tests running |
 
 ## Pictures from the app, 29 December 2026
 
