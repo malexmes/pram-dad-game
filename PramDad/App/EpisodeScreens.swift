@@ -4,9 +4,10 @@ struct Rosette: View {
     let medal: Medal
     var size: CGFloat = 60
     var body: some View {
-        let c: Color = [
-            .gold: Color(hex: 0xf0b429), .silver: Color(hex: 0xb9c3cc), .bronze: Color(hex: 0xc98a4b), .none: Ink.pink
-        ][medal]!
+        let c: Color =
+            [
+                .gold: Color(hex: 0xf0b429), .silver: Color(hex: 0xb9c3cc), .bronze: Color(hex: 0xc98a4b), .none: Ink.pink
+            ][medal] ?? Ink.pink
         ZStack {
             ForEach([-16.0, 16], id: \.self) { a in
                 RoundedRectangle(cornerRadius: 3).fill(Ink.red).frame(width: size * 0.24, height: size * 0.62).rotationEffect(

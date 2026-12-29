@@ -9,6 +9,7 @@ enum StreetEvent {
     case puzzled, fundraiser
     case mark(Places.Mark)
     case ready
+    case eased(Int)
 }
 
 /// The open city, with Dad, the pram and the baby in it. The parts do the work; this keeps them in step.
@@ -48,6 +49,7 @@ final class World: NSObject {
         regulars: Regulars
     private let episode: Int
     private var wet = false, covered = false  // put back after the look round
+    private var ease = Ease(level: 0)
     private var glances = 0  // looks left to take before the street is shown
     private var link: CADisplayLink?, clock: CFTimeInterval = 0, frame = 0
     private(set) var frames = 0, slowFrames = 0
@@ -83,12 +85,39 @@ final class World: NSObject {
 
     func weather(_ w: Weather, late: Bool = false) {
         Light.apply(Light.mood(w, late: late), to: scene, sun: sun.light)
-        scene.fogStartDistance = w == .rain ? 90 : 170
-        scene.fogEndDistance = w == .rain ? 460 : 640
         scene.fogDensityExponent = 1.3
         wet = w == .rain
+        mist()
         rain.set(wet)
         pram.cover.isHidden = w != .rain
+    }
+
+    /// The mist comes in with the edge of the map, so that nobody sees London being put away.
+    private func mist() {
+        let near = ease.reach < 2
+        scene.fogStartDistance = near ? 80 : wet ? 90 : 170
+        scene.fogEndDistance = near ? 270 : wet ? 460 : 640
+    }
+
+    /// Draws a little less when the phone is hot, short of memory or old, and a little more when it has recovered.
+    private func comfort(_ seconds: Double) {
+        Comfort.shared.check(seconds)
+        let new = Comfort.shared.ease
+        guard new != ease else { return }
+        let less = new.reach < ease.reach
+        ease = new
+        (city.reach, city.trees, traffic.most) = (ease.reach, ease.trees, ease.cars)
+        crowd.thin(max(1, ease.people - regulars.count), round: at)
+        sun.light?.shadowMapSize = CGSize(width: ease.shadow, height: ease.shadow)
+        view?.preferredFramesPerSecond = ease.frames
+        pace()
+        mist()
+        if less && trail != nil { city.stream(at, all: true) }
+        onEvent?(.eased(ease.level))
+    }
+    private func pace() {
+        let f = Float(ease.frames)
+        link?.preferredFrameRateRange = CAFrameRateRange(minimum: min(30, f), maximum: f, preferred: f)
     }
 
     // MARK: starting a street
@@ -97,6 +126,7 @@ final class World: NSObject {
     func go(to start: Spot, goal: Spot?, face: Spot? = nil) {
         (at, trail, ready, arrived, visited, troubled) = (start, nil, false, false, false, false)
         (metres, seconds, speed, glances) = (0, 0, 0, 0)
+        comfort(0)
         props.clear()
         crowd.clear()
         traffic.clear()
@@ -115,7 +145,7 @@ final class World: NSObject {
             props.dress(t, from: at, walls: city.walls)
             regulars.dress(t, from: at)
         }
-        crowd.fill(22 - regulars.count, round: at)
+        crowd.fill(ease.people - regulars.count, round: at)
         city.stream(at)
         settle()
         covered = !pram.cover.isHidden
@@ -193,9 +223,9 @@ final class World: NSObject {
         guard link == nil else { return }
         clock = 0
         let l = CADisplayLink(target: self, selector: #selector(step))
-        l.preferredFrameRateRange = CAFrameRateRange(minimum: 30, maximum: 60, preferred: 60)
         l.add(to: .main, forMode: .common)
         link = l
+        pace()
         view?.rendersContinuously = true
     }
     func stop() {
@@ -228,6 +258,7 @@ final class World: NSObject {
             if ready && !paused {
                 seconds += Double(dt)
                 events(dt)
+                chase.aside = regulars.show
                 if let e = regulars.tick(dt, me: at, heading: heading, speed: speed, eye: chase.node.simdPosition) {
                     if case .nearly = e { dad.startled = 0.8 }
                     onEvent?(e)
@@ -245,6 +276,7 @@ final class World: NSObject {
         }
         if glances > 0 { glance() } else { chase.follow(spot, heading, moving: speed > 0.4, walls: city.walls, dt) }
         if frame % 20 == 0 { city.stream(at) }
+        if frame % 120 == 0 { comfort(120 / Double(ease.frames)) }
         if frame % 6 == 0 { props.point(hint && ready ? trail?.ahead(at, points: props.ahead, every: 3.4) ?? [] : []) }
         sun.simdPosition = [Float(at.x) + 52, 88, Float(at.z) + 56]
         let eye = chase.node.simdPosition  // ahead of the lens, so that no drop is as big as a lamp post

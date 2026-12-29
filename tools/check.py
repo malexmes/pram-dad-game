@@ -25,6 +25,7 @@ rule("Only the optional sign-in may reach CloudKit, and only when it is switched
 rule("No calls that need a declared reason", find(r"\b(UserDefaults|systemUptime|mach_absolute_time|volumeAvailableCapacity\w*|creationDate|modificationDate|activeInputModes|statfs)\b", flags=0))
 rule("No outside packages", (str(rel(p)) for p in ROOT.rglob("Package.resolved") if ".build" not in p.parts))
 rule("No force tries, forced casts or deliberate stops", find(r"(\btry!|\bas!|\bfatalError\(|\bpreconditionFailure\()", flags=0))
+rule("No forced answers from a list, and no audio engine", (x for x in find(r"\][!](?![=])|\.(?:first|last|min\(\)|max\(\)|randomElement\(\))!|\bAVAudio(?:Engine|PlayerNode)\b", flags=0) if "Bot.swift" not in x))
 rule("No unfinished notes", find(r"\b(TODO|FIXME|XXX|HACK|lorem ipsum|placeholder)\b"))
 
 # 3. clean parts

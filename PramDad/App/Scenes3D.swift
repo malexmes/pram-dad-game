@@ -22,8 +22,9 @@ struct Set3D: UIViewRepresentable {  // a small set with Dad in it
         c.coordinator.s = s
         v.scene = s.scene
         v.pointOfView = s.camera
-        v.antialiasingMode = .multisampling4X
-        v.preferredFramesPerSecond = 60
+        Comfort.shared.check(0)
+        v.antialiasingMode = Comfort.shared.ease.level == 0 ? .multisampling4X : .multisampling2X
+        v.preferredFramesPerSecond = Comfort.shared.ease.frames
         v.rendersContinuously = true
         v.isPlaying = true
         v.isUserInteractionEnabled = false
@@ -53,7 +54,7 @@ struct City3D: UIViewRepresentable {
     func makeUIView(context: Context) -> SCNView {
         let v = SCNView()
         v.antialiasingMode = .multisampling2X
-        v.preferredFramesPerSecond = 60
+        v.preferredFramesPerSecond = Comfort.shared.ease.frames
         v.rendersContinuously = true
         v.isUserInteractionEnabled = false
         return v

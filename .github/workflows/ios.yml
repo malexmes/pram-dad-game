@@ -12,7 +12,7 @@ jobs:
         shell: bash -o pipefail {0}
   clean:
     runs-on: ubuntu-latest
-    steps: [{ uses: actions/checkout@v4 }, { run: "python3 tools/check.py" }]
+    steps: [{ uses: actions/checkout@v4 }, { run: "python3 tools/check.py && pip install -q numpy && python3 tools/flicker.py" }]
   build:
     runs-on: macos-26
     timeout-minutes: 50
@@ -32,9 +32,10 @@ jobs:
         run: |
           xcodebuild -project PramDad.xcodeproj -target PramDad -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO SYMROOT=$PWD/phone build > phone.log 2>&1 || { grep -E "error:" phone.log | sort -u | head -40; exit 1; }
           du -sh phone/Release-iphoneos/PramDad.app; nm -u phone/Release-iphoneos/PramDad.app/PramDad | grep -iE "NSURLSession|CLLocation|WKWebView|ASIdentifier|systemUptime|NSUserDefaults" || echo "No network, location, web view, advertising or required-reason calls"
-      - name: Check that the optional sign-in still compiles, although it is switched off
+      - name: Pack it as TestFlight needs it, unsigned, with the optional sign-in switched on to see that it still compiles
         run: |
-          xcodebuild -project PramDad.xcodeproj -target PramDad -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO SWIFT_ACTIVE_COMPILATION_CONDITIONS=ACCOUNT SYMROOT=$PWD/account OBJROOT=$PWD/account build > account.log 2>&1 || { grep -E "error:" account.log | sort -u | head -40; exit 1; }
+          xcodebuild archive -project PramDad.xcodeproj -scheme PramDad -destination generic/platform=iOS -archivePath $PWD/test.xcarchive CODE_SIGNING_ALLOWED=NO SWIFT_ACTIVE_COMPILATION_CONDITIONS=ACCOUNT > account.log 2>&1 || { grep -E "error:" account.log | sort -u | head -40; tail -3 account.log; exit 1; }
+          ls test.xcarchive/Products/Applications
       - name: Play All at Once on the Mac we already have
         run: bash tools/play.sh 9
       - uses: actions/upload-artifact@v4

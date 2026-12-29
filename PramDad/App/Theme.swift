@@ -80,3 +80,18 @@ struct Bar: View {
 }
 
 extension Day { var mood: BabyMood { asleep ? .asleep : crying ? .crying : fuss > 55 ? .sad : fuss < 26 ? .happy : .calm } }
+
+/// One tap for silence, and one tap to have it all back. Settings can still turn off only the music.
+struct SoundButton: View {
+    @EnvironmentObject var g: Director
+    var body: some View {
+        let on = g.me.settings.sound || g.me.settings.music
+        Button {
+            (g.me.settings.sound, g.me.settings.music) = (!on, !on)
+            g.apply()
+            g.save()
+        } label: {
+            Image(systemName: on ? "speaker.wave.2.fill" : "speaker.slash.fill").font(.system(size: 19))
+        }.buttonStyle(Round()).accessibilityLabel(on ? "Turn sound off" : "Turn sound on")
+    }
+}

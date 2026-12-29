@@ -61,10 +61,10 @@ final class Grove {
     private let root: SCNNode
     private var up: [String: SCNNode] = [:]
     init(_ root: SCNNode) { self.root = root }
-    func update(_ me: SIMD2<Float>, _ trees: [Tree]) {
+    func update(_ me: SIMD2<Float>, _ trees: [Tree], most: Int) {
         let close = trees.filter { simd_distance($0.spot, me) < Tree.near + 6 }.sorted {
             simd_distance_squared($0.spot, me) < simd_distance_squared($1.spot, me)
-        }.prefix(26)
+        }.prefix(most)
         let names = Set(close.map(key))
         for (k, n) in up where !names.contains(k) {
             n.removeFromParentNode()

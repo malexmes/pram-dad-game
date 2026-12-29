@@ -2,6 +2,13 @@
 
 These are the owner's permanent requirements. `tools/check.py` enforces what a script can. The rest is on you.
 
+## Reliability is the release standard: 99.9% of sessions without a crash
+
+- The street gets lighter by itself when a phone is old, hot, short of memory or saving its battery: `Core/Ease.swift` decides, `World/Comfort.swift` listens. Anything new on the street must obey it.
+- No forced answers (`!`), and no audio engine. `tools/check.py` refuses both.
+- A version may go to players only when that exact version has finished all six days, the side missions and the long run (eight rounds of All at Once, on all four settings, with low-memory warnings and a trip to another app) without a stop.
+- Tests cannot prove 99.9%. It takes about 3,000 sessions in a row without a crash to be 95% sure of it. Apple's crash reports from TestFlight and the App Store are the real measure. Say so.
+
 ## The regulars
 - **Nearly Nigel** goes for Dad's phone at random and always misses. He never gets it, never touches the pram or the baby, and passes on Dad's right. He is a hopeless gentleman in a stripy top on a child's scooter. Never make him young, hooded or from a minority.
 - **The charity fundraisers** stand outside stations. They are kind, saying no is fine, and no real charity is named or hinted at.

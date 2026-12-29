@@ -30,10 +30,11 @@ final class Play: ObservableObject {
         self.easy = easy
         self.auto = auto
         self.finish = finish
-        length = [
-            .bottle: 9, .nappy: 20, .rock: 10, .catching: 11, .photo: 14, .bump: 16, .grip: 8, .dash: 10, .ask: 30, .mute: 15,
-            .plates: 16, .basket: 26
-        ][g]!
+        length =
+            [
+                .bottle: 9, .nappy: 20, .rock: 10, .catching: 11, .photo: 14, .bump: 16, .grip: 8, .dash: 10, .ask: 30, .mute: 15,
+                .plates: 16, .basket: 26
+            ][g] ?? 15
         order = Array(0..<5).shuffled()
     }
     func tick(_ now: Date) {

@@ -8,6 +8,7 @@ final class Traffic {
     }
     private let root: SCNNode, city: City
     private var cars: [Car] = [], frame = 0
+    var most = 9
 
     init(_ root: SCNNode, _ city: City) {
         self.root = root
@@ -22,7 +23,7 @@ final class Traffic {
     func tick(_ dt: Float, me at: Spot, eye: SIMD3<Float>) {
         frame += 1
         let me = SIMD2(Float(at.x), Float(at.z))
-        if cars.count < 9 && frame % 24 == 0 { send(near: me) }
+        if cars.count < most && frame % 24 == 0 { send(near: me) }
         for i in cars.indices.reversed() where !drive(i, dt, me) {
             cars[i].node.removeFromParentNode()
             cars.remove(at: i)

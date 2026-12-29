@@ -20,6 +20,15 @@ final class Crowd {
         }
     }
 
+    /// Sends the people who are furthest away home.
+    func thin(_ count: Int, round at: Spot) {
+        guard people.count > count else { return }
+        let me = SIMD2(Float(at.x), Float(at.z))
+        people.sort { simd_distance($0.at, me) < simd_distance($1.at, me) }
+        people.dropFirst(count).forEach { $0.root.removeFromParentNode() }
+        people = Array(people.prefix(count))
+    }
+
     func clear() {
         people.forEach { $0.root.removeFromParentNode() }
         people = []

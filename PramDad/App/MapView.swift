@@ -8,7 +8,7 @@ struct MapView: View {
         UIImage(contentsOfFile: $0.path)
     }
     static func bend(_ w: Way) -> Double {
-        [.fastest: 0.03, .stepFree: 0.16, .smooth: -0.24, .facilities: 0.28, .bus: -0.10, .under: 0.0][w]!
+        [.fastest: 0.03, .stepFree: 0.16, .smooth: -0.24, .facilities: 0.28, .bus: -0.10, .under: 0.0][w] ?? 0
     }
     static func curve(_ a: Spot, _ b: Spot, _ w: Way, _ t: Double) -> Spot {
         let k = bend(w)

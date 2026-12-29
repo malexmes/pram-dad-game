@@ -158,7 +158,7 @@ struct CareSheet: View {
                 if !d.crying || g.me.settings.gentle {
                     LazyVGrid(columns: [GridItem(.flexible(), spacing: 16), GridItem(.flexible())], spacing: 9) {
                         ForEach(Need.allCases) { n in
-                            let v = d.needs[n]!
+                            let v = d.needs[n, default: 50]
                             HStack(spacing: 7) {
                                 Image(systemName: n.symbol).font(.system(size: 14)).frame(width: 20)
                                 VStack(alignment: .leading, spacing: 2) {

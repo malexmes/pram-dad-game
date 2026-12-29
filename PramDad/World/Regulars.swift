@@ -52,6 +52,9 @@ final class Regulars {
         for (i, f) in asking.enumerated() where f.here { f.rehearse(on ? Spot(at.x - 1.6 - Double(i), at.z + 1.6) : nil) }
     }
 
+    /// True while there is something worth seeing on Dad's right, so that the camera makes room for it.
+    var show: Bool { nigel.passing }
+
     func tick(_ dt: Float, me at: Spot, heading: Float, speed: Float, eye: SIMD3<Float>) -> StreetEvent? {
         for f in asking where f.here {
             if f.tick(dt, me: at, eye: eye) { return .fundraiser }
@@ -66,10 +69,13 @@ private final class Scooterist {
     let root = SCNNode()
     private let man: Person?, prizes: [SCNNode]
     private var act = Act.resting, wait: Float = 30, at = SIMD2<Float>(0, 0), way: Float = 0, pace: Float = 0, clock: Float = 0,
-        prize = 0, stuck = 0
+        prize = 0, stuck = 0, turn: Float = 0
+    /// From just before the grab until he is in front, where he can be seen without any help.
+    private(set) var passing = false
 
     init() {
-        let d = Walker.folk["chore_man"]?.dyes.first ?? []
+        var d = Walker.folk["chore_man"]?.dyes.first ?? []
+        if d.count > 4 { d[4] = [0.26, 0.09, 0.33] }  // a plum jacket, so that he is easy to tell from Dad
         man = Person(
             "chore_man", dyes: d.map { $0.count > 2 ? SIMD3($0[0], $0[1], $0[2]) : SIMD3(1, 1, 1) }, start: "ride")
         let hand: SIMD3<Float> = [0.075, 1.60, 0.45]
@@ -106,7 +112,7 @@ private final class Scooterist {
     }
 
     func rest(_ seconds: Float) {
-        (act, wait, stuck) = (.resting, seconds, 0)
+        (act, wait, stuck, turn, passing) = (.resting, seconds, 0, 0, false)
         root.isHidden = true
         root.opacity = 1
         prizes.forEach { $0.isHidden = true }
@@ -144,15 +150,15 @@ private final class Scooterist {
                 news = .nearly(prize)
             }
         case .gone:
-            pace = along > 5.5 ? max(speed, pace - dt * 2.2) : 4
-            if clock > 4.2 {
+            pace = along > 6.5 ? max(0, pace - dt * 5) : 4.6
+            if along > 6.5 && pace < 0.3 || clock > 6 {
                 act = .puzzled
                 clock = 0
                 news = .puzzled
             }
         case .puzzled:
-            pace = max(speed, 1.2)
-            if clock > 3 {
+            pace = along < 3.4 ? speed + 0.6 : 0  // he stops and turns round, to have a proper look at what he's got
+            if clock > 3.4 {
                 act = .off
                 clock = 0
                 man?.play("ride")
@@ -163,6 +169,8 @@ private final class Scooterist {
             if clock > 3 { rest(Float.random(in: 55...130)) }
         case .resting: break
         }
+        turn += ((act == .puzzled ? .pi * 0.86 : 0) - turn) * min(1, dt * 5)
+        passing = act == .coming && along > -4.5 || act == .gone && along < 3
         // he keeps to his line, a good step and a half to the right of Dad
         let side = simd_dot(at - dad, r)
         at += f * pace * dt + r * (1.6 - side) * min(1, dt * 1.5)
@@ -175,9 +183,9 @@ private final class Scooterist {
             if far < 1.3 { at += (far > 0.01 ? away / far : r) * (1.3 - far) }
         }
         if stuck > 40 { rest(Float.random(in: 30...60)) }
-        let wobble = act == .gone || act == .puzzled ? sinf(clock * 7) * 0.09 : sinf(clock * 9) * 0.025
+        let wobble = act == .puzzled ? 0 : act == .gone ? sinf(clock * 7) * 0.09 : sinf(clock * 9) * 0.025
         root.simdPosition = [at.x, 0.12, at.y]
-        root.simdEulerAngles = [0, way + wobble, wobble * 0.8]
+        root.simdEulerAngles = [0, way + turn + wobble, wobble * 0.8]
         if act != .resting { root.isHidden = simd_distance(at, SIMD2(eye.x, eye.z)) < 1.1 }
         man?.tick(dt)
         return news
@@ -194,7 +202,7 @@ private final class Scooterist {
         }
         way = heading
         at = dad - f * 9 + r * 1.6
-        (act, clock, stuck) = (.coming, 0, 0)
+        (act, clock, stuck, turn) = (.coming, 0, 0, 0)
         prizes.forEach { $0.isHidden = true }
         man?.play("ride")
     }

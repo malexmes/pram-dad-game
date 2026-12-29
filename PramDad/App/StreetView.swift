@@ -29,7 +29,7 @@ struct StreetView: View {
                 if let r = g.rush {
                     RushTop(r: r, left: g.left)
                     Spacer(minLength: 0)
-                    Color.clear.frame(width: 52, height: 1)
+                    SoundButton()
                 } else if let d = g.day {
                     VStack(spacing: 5) {
                         HStack(spacing: 6) {
@@ -49,10 +49,12 @@ struct StreetView: View {
                     ).overlay(RoundedRectangle(cornerRadius: 14).stroke(Ink.ink, lineWidth: 2.5)).accessibilityElement(
                         children: .combine)
                     Spacer(minLength: 0)
-                    Color.clear.frame(width: 52, height: 1)
+                    SoundButton()
                 } else {
                     Text("\(g.me.found.count) of \(Places.marks.count) found").font(.text(17, bold: true)).padding(12).background(
                         RoundedRectangle(cornerRadius: 12).fill(Ink.paper))
+                    Spacer(minLength: 0)
+                    SoundButton()
                 }
             }
             if let d = g.day, case .street(let n) = g.screen {

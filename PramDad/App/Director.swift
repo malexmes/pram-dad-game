@@ -66,6 +66,7 @@ final class Director: ObservableObject {
     private(set) var world: World?
     private let store: Store, disk = DispatchQueue(label: "save"),
         clock = Timer.publish(every: 0.25, on: .main, in: .common).autoconnect()
+    private var held = Date.distantPast
     private var bag: Any?, beat = 0, sinceTalk = 0, after: (() -> Void)?, dice = Dice(UInt64.random(in: 1...UInt64.max))
     private var waiting: Departure?
     @Published private(set) var errand: Stop?
@@ -107,6 +108,7 @@ final class Director: ObservableObject {
         disk.async { s.save(p) }
     }
     func wake() {
+        Comfort.shared.opened()
         Sound.shared.start()
         tell { $0.woke() }
         if screen == .title { Sound.shared.tune("street") }
@@ -117,6 +119,7 @@ final class Director: ObservableObject {
         flush()
         save()
         world?.stop()
+        Comfort.shared.closed()
         tell { $0.slept() }
         Sound.shared.pause()
     }
@@ -334,8 +337,9 @@ final class Director: ObservableObject {
             bot?.saw("NIGEL \(prize)")
             Sound.shared.play(.honk, 0.35)
             Buzz.tap()
-            say("Dad", fresh(Words.nearly[min(prize, Words.nearly.count - 1)]))
-        case .puzzled: say("Nearly Nigel", fresh(Words.nigel))
+            say("Dad", fresh(Words.nearly[min(prize, Words.nearly.count - 1)]), hold: 3.2)
+        case .eased(let n): bot?.saw("EASE \(n)")
+        case .puzzled: say("Nearly Nigel", fresh(Words.nigel), hold: 2.8)
         case .fundraiser:
             bot?.saw("FUNDRAISER")
             Sound.shared.play(.pop, 0.6)
@@ -343,7 +347,7 @@ final class Director: ObservableObject {
                 day?.chatted = true
                 spring(Trouble.clipboard)
             } else {
-                say("Charity fundraiser", fresh(Words.fundraiser))
+                say("Charity fundraiser", fresh(Words.fundraiser), hold: 2.8)
             }
         case .person: say("Dad", fresh(Words.bumpInto))
         case .mark(let m):
@@ -365,8 +369,10 @@ final class Director: ObservableObject {
         if heard.count > 24 { heard.removeFirst() }
         return line
     }
-    func say(_ who: String, _ t: String) {
-        guard me.settings.captions || who != "Dad" else { return }
+    /// A joke with a second half holds the bubble, so that nothing talks over it.
+    func say(_ who: String, _ t: String, hold: Double = 0) {
+        guard me.settings.captions || who != "Dad", hold > 0 || Date() > held else { return }
+        held = Date().addingTimeInterval(hold)
         let b = Bubble(who: who, text: t)
         bubble = b
         sinceTalk = 0

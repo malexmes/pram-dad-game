@@ -12,6 +12,9 @@ final class ChaseCamera {
     var over = false
     /// For people who feel sick when the view swings: it cuts instead.
     var calm = false
+    /// Something is happening on Dad's right: stand back a little and look that way. Not for people who like a steady view.
+    var aside = false
+    private var lean: Float = 0
     private var was = false, side: Float = 0.55
     private var at = SIMD3<Float>(0, 4, 8), aim = SIMD3<Float>(0, 1, 0)
 
@@ -47,10 +50,12 @@ final class ChaseCamera {
         } else {
             let y = heading + look
             let f = SIMD3<Float>(sinf(y), 0, cosf(y))
-            let back = room(p, f, walls)
+            lean += ((aside && !calm ? 1 : 0) - lean) * min(1, dt * 2.5)
+            let back = room(p, f, walls, 5.4 + lean * 1.5)
+            let right = SIMD3<Float>(-f.z, 0, f.x) * lean * 0.65
             want = p - f * back + [0, 1.35 + back * 0.29, 0]
-            to = p + f * 2.4 + [0, 1.2, 0]
-            k = 2.6
+            to = p + f * 2.4 + [0, 1.2, 0] + right
+            k = 2.6 + lean * 1.4
         }
         let cut = calm && close != was
         was = close
@@ -73,11 +78,11 @@ final class ChaseCamera {
         return best
     }
 
-    private func room(_ p: SIMD3<Float>, _ f: SIMD3<Float>, _ walls: Walls) -> Float {
-        for q in stride(from: Float(1.5), through: 5.4, by: 0.5) {
+    private func room(_ p: SIMD3<Float>, _ f: SIMD3<Float>, _ walls: Walls, _ most: Float) -> Float {
+        for q in stride(from: Float(1.5), through: most, by: 0.5) {
             if walls.slide(Spot(Double(p.x - f.x * q), Double(p.z - f.z * q)), radius: 0.3).1 { return max(2.0, q - 0.4) }
         }
-        return 5.4
+        return most
     }
 
     private func show() {

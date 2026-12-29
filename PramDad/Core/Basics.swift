@@ -153,6 +153,6 @@ public enum Weather: String, Codable, CaseIterable {
         }
     }
     /// warmth lost a minute, and what it does to walking
-    public var chill: Double { [.sun: 0.02, .cloud: 0.05, .rain: 0.14, .wind: 0.11, .cold: 0.16][self]! }
-    public var pace: Double { [.sun: 1, .cloud: 1, .rain: 1.06, .wind: 1.08, .cold: 1.02][self]! }
+    public var chill: Double { [.sun: 0.02, .cloud: 0.05, .rain: 0.14, .wind: 0.11, .cold: 0.16][self] ?? 0.05 }
+    public var pace: Double { [.sun: 1, .cloud: 1, .rain: 1.06, .wind: 1.08, .cold: 1.02][self] ?? 1 }
 }

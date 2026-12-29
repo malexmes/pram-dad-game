@@ -74,15 +74,15 @@ public struct Day: Codable, Equatable {
 
     /// 0 is an angel, 100 is an opera.
     public var fuss: Double {
-        let v = Need.allCases.map { needs[$0]! }
-        let low = v.min()!
+        let v = Need.allCases.map { needs[$0, default: 50] }
+        let low = v.min() ?? 50
         let mean = v.reduce(0, +) / Double(v.count)
         return clamp(100 - (low * 0.6 + mean * 0.4))
     }
-    public var worst: Need { Need.allCases.min { needs[$0]! < needs[$1]! }! }
-    public var crying: Bool { needs[worst]! < 22 && !asleep }
+    public var worst: Need { Need.allCases.min { needs[$0, default: 50] < needs[$1, default: 50] } ?? .fun }
+    public var crying: Bool { needs[worst, default: 50] < 22 && !asleep }
     public mutating func add(_ gain: [Need: Double], times k: Double = 1) {
-        for (n, v) in gain { needs[n] = clamp(needs[n]! + v * k) }
+        for (n, v) in gain { needs[n] = clamp(needs[n, default: 50] + v * k) }
     }
 
     public mutating func pass(_ minutes: Double, moving: Bool = false) {
@@ -95,10 +95,12 @@ public struct Day: Codable, Equatable {
             if n == .warmth { k += weather.chill }
             if moving && n == .fun { k *= 0.35 }
             if moving && n == .rest && episode <= 3 { k *= 0.5 }
-            needs[n] = clamp(needs[n]! - k * minutes * ease)
+            needs[n] = clamp(needs[n, default: 50] - k * minutes * ease)
         }
-        if asleep && needs[.rest]! > 97 { asleep = false }
-        if !asleep && moving && needs[.rest]! < 34 && needs[.food]! > 30 && needs[.cleanliness]! > 30 && episode < 6 {
+        if asleep && needs[.rest, default: 50] > 97 { asleep = false }
+        if !asleep && moving && needs[.rest, default: 50] < 34 && needs[.food, default: 50] > 30
+            && needs[.cleanliness, default: 50] > 30 && episode < 6
+        {
             asleep = true
             tally.naps += 1
             last = "And... she's asleep. You now live here, on this spot."
@@ -118,8 +120,8 @@ public struct Day: Codable, Equatable {
         pass(12)
         phase = .trainOut
     }
-    public func has(_ i: Item?) -> Bool { i == nil || bag[i!, default: 0] > 0 }
-    public mutating func use(_ i: Item) { if bag[i, default: 0] > 0 { bag[i]! -= 1 } }
+    public func has(_ i: Item?) -> Bool { i.map { bag[$0, default: 0] > 0 } ?? true }
+    public mutating func use(_ i: Item) { if bag[i, default: 0] > 0 { bag[i, default: 1] -= 1 } }
 
     /// Home to the station on foot, then the train. The minutes are simulated.
     public mutating func train(home back: Bool, on choice: Departure? = nil) -> Int {
@@ -213,7 +215,7 @@ public struct Day: Codable, Equatable {
         switch r.way {
         case .smooth: add([.rest: 16, .comfort: 10])
         case .facilities:
-            if needs[.cleanliness]! < 78 && has(.nappies) {
+            if needs[.cleanliness, default: 50] < 78 && has(.nappies) {
                 use(.nappies)
                 add([.cleanliness: 40])
                 tally.changes += 1
@@ -312,7 +314,7 @@ public struct Day: Codable, Equatable {
     /// `seated` is true next to a bench or a cafe, or at the end of a street section. Feeding in the middle of a pavement works, but nobody enjoys it.
     public mutating func care(_ c: Care, quality q: Double, seated: Bool) -> String {
         let k = 0.45 + 0.55 * q
-        let w = needs[worst]!
+        let w = needs[worst, default: 50]
         let was = worst
         switch c {
         case .feed:
@@ -330,7 +332,7 @@ public struct Day: Codable, Equatable {
         case .rock:
             pass(8)
             add([.rest: 34, .comfort: 8], times: k)
-            if q > 0.6 && needs[.rest]! < 90 && episode < 6 {
+            if q > 0.6 && needs[.rest, default: 50] < 90 && episode < 6 {
                 asleep = true
                 tally.naps += 1
             }

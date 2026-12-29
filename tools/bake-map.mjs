@@ -1,5 +1,6 @@
 // Cuts the open map of central London into small tiles that the app can stream.
 //   node tools/bake-map.mjs <folder with the packed map data> [folder of another piece ...]
+// Afterwards run: python3 tools/flicker.py fix
 // Input: OpenStreetMap and Overture data already packed there (ODbL). Output: PramDad/Resources/Map/*.pdt
 import fs from 'node:fs'; import path from 'node:path'; import zlib from 'node:zlib'; import { pathToFileURL, fileURLToPath } from 'node:url';
 const SRC = path.resolve(process.argv[2]), OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), '../PramDad/Resources/Map');

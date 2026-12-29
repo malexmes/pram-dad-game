@@ -2,20 +2,19 @@ import AVFoundation
 import UIKit
 
 /// The sounds are made here, from sums. The music is four small files, given to everybody by the person who wrote them (docs/ASSET_LICENSING.md).
-/// iOS reads the music from the disk a little at a time, so a tune never sits in memory.
+/// iOS reads the music from the disk a little at a time, so a tune never sits in memory. Everything is played by AVAudioPlayer, which says no
+/// when it cannot play. An audio engine stops the whole app instead, for instance when a call comes in at the wrong moment.
 final class Sound: NSObject, AVAudioPlayerDelegate {
     static let shared = Sound()
     enum Cue: String, CaseIterable { case tap, pop, good, poor, coo, cry, rumble, step, shutter, chime, coffee, honk, ring, buzz }
-    /// Everything to do with the engine happens here, one thing at a time, so that a slow sound service never holds up the game.
+    /// Everything to do with sound happens here, one thing at a time, so that a slow sound service never holds up the game.
     private let desk = DispatchQueue(label: "sound", qos: .userInitiated)
-    private lazy var engine = AVAudioEngine()
     private var band: AVAudioPlayer?
     private static let level: Float = 0.42, walks = ["road", "walk", "together"]
     private var next = 0, loud: Float = Sound.level
     private let rate = 22050.0
-    private let format = AVAudioFormat(standardFormatWithSampleRate: 22050, channels: 1)!
-    private var voices: [AVAudioPlayerNode] = [], clips: [Cue: AVAudioPCMBuffer] = [:]
-    private var turn = 0, playing = "", built = false, awake = false
+    private var clips: [Cue: [AVAudioPlayer]] = [:]  // two of each, so that one can start before the last has finished
+    private var playing = "", built = false, awake = false
     private var opened = false  // only used by the screens
     var on = true
     var music = true {
@@ -42,20 +41,18 @@ final class Sound: NSObject, AVAudioPlayerDelegate {
         desk.async {
             self.awake = false
             guard self.built else { return }
-            self.voices.forEach { $0.stop() }
+            self.clips.values.joined().forEach { $0.stop() }
             self.band?.pause()
-            self.engine.pause()
         }
     }
     func play(_ c: Cue, _ v: Float = 1) {
         guard on else { return }
         desk.async {
-            guard self.built, self.engine.isRunning, let b = self.clips[c] else { return }
-            self.turn = (self.turn + 1) % self.voices.count
-            let p = self.voices[self.turn]
-            p.stop()
+            guard self.built, self.awake, let two = self.clips[c], let p = two.first(where: { !$0.isPlaying }) ?? two.first else {
+                return
+            }
+            p.currentTime = 0
             p.volume = v
-            p.scheduleBuffer(b)
             p.play()
         }
     }
@@ -74,32 +71,33 @@ final class Sound: NSObject, AVAudioPlayerDelegate {
 
     private func build(_ music: Bool) {
         built = true
-        try? AVAudioSession.sharedInstance().setCategory(.ambient, options: .mixWithOthers)
-        for _ in 0..<5 {
-            let v = AVAudioPlayerNode()
-            engine.attach(v)
-            engine.connect(v, to: engine.mainMixerNode, format: format)
-            voices.append(v)
-        }
         loud = music ? Sound.level : 0
-        for q in Cue.allCases { clips[q] = make(q) }
+        load()
         let news = NotificationCenter.default
         _ = news.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: nil) { [self] n in
             if (n.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt) == AVAudioSession.InterruptionType.ended.rawValue {
                 desk.async { self.run() }
             }
         }
-        _ = news.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: nil) { [self] _ in
-            desk.async { self.run() }
+        // very rarely iOS starts its whole sound service again, and every player has to be made afresh
+        _ = news.addObserver(forName: AVAudioSession.mediaServicesWereResetNotification, object: nil, queue: nil) { [self] _ in
+            desk.async {
+                self.band = nil
+                self.load()
+                self.run()
+            }
+        }
+    }
+    private func load() {
+        try? AVAudioSession.sharedInstance().setCategory(.ambient, options: .mixWithOthers)
+        for q in Cue.allCases {
+            let d = make(q)
+            clips[q] = (0..<2).compactMap { _ in try? AVAudioPlayer(data: d, fileTypeHint: AVFileType.wav.rawValue) }
         }
     }
     private func run() {
         guard built, awake else { return }
         try? AVAudioSession.sharedInstance().setActive(true)
-        if !engine.isRunning {
-            engine.prepare()
-            do { try engine.start() } catch { return }
-        }
         if let band, !band.isPlaying { band.play() } else if band == nil { strike() }
     }
     /// Starts whatever should be playing. On the street, that is the next of three walking tunes.
@@ -122,11 +120,26 @@ final class Sound: NSObject, AVAudioPlayerDelegate {
     }
     func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) { desk.async { self.strike() } }
 
-    private func buffer(_ s: [Float]) -> AVAudioPCMBuffer? {
-        guard let b = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(s.count)) else { return nil }
-        b.frameLength = b.frameCapacity
-        for (i, v) in s.enumerated() { b.floatChannelData![0][i] = max(-1, min(1, v)) }
-        return b
+    /// A sound in memory, as a small WAV file: 16 bits, one channel.
+    private func buffer(_ s: [Float]) -> Data {
+        var d = Data()
+        func put(_ t: String) { d.append(contentsOf: t.utf8) }
+        func long(_ n: Int) { for k in 0..<4 { d.append(UInt8(truncatingIfNeeded: n >> (8 * k))) } }
+        func short(_ n: Int) { for k in 0..<2 { d.append(UInt8(truncatingIfNeeded: n >> (8 * k))) } }
+        put("RIFF")
+        long(36 + s.count * 2)
+        put("WAVEfmt ")
+        long(16)
+        short(1)
+        short(1)
+        long(Int(rate))
+        long(Int(rate) * 2)
+        short(2)
+        short(16)
+        put("data")
+        long(s.count * 2)
+        for v in s { short(Int(max(-1, min(1, v.isFinite ? v : 0)) * 32767)) }
+        return d
     }
     private func wave(_ secs: Double, _ f: (Double) -> Double) -> [Float] {
         let n = Int(secs * rate)
@@ -135,7 +148,7 @@ final class Sound: NSObject, AVAudioPlayerDelegate {
             return Float(f(t) * min(1, t * 300) * min(1, (secs - t) * 60))
         }
     }
-    private func make(_ c: Cue) -> AVAudioPCMBuffer? {
+    private func make(_ c: Cue) -> Data {
         let tau = 2 * Double.pi
         func s(_ x: Double) -> Double { sin(tau * x) }
         var noise = Dice(7)

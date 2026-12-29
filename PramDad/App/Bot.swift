@@ -8,6 +8,7 @@ import SwiftUI
         private let born = Date()
         private var wait = 8, log: FileHandle?, peak = 0.0, beats = 0
         let only: [Int], fast: Bool, tour: Bool, rush: Bool
+        private let rounds: Int  // of All at Once
         private var stage = "", next = 0, later = 0, rushes = 0, blank = 0
         init(_ d: Director) {
             g = d
@@ -15,7 +16,8 @@ import SwiftUI
             let asked = (arg("-eps") ?? "1").split(separator: ",").compactMap { Int($0) }
             only = asked.filter { $0 <= 6 }
             tour = asked.contains(7)  // the notebook, the settings and two side missions
-            rush = asked.contains(9)  // All at Once, twice
+            rush = asked.contains(9) || asked.contains(10)  // All at Once, twice
+            rounds = asked.contains(10) ? 8 : 2  // or eight times, on every setting from the richest street to the lightest
             fast = d.args.contains("-fast")
             let u = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("bot.log")
             FileManager.default.createFile(atPath: u.path, contents: nil)
@@ -81,7 +83,7 @@ import SwiftUI
                         return g.answer(m)
                     }
                 }
-                if let d = g.day, d.needs[d.worst]! < 34, d.can(cure(d.worst)) == nil {
+                if let d = g.day, d.needs[d.worst, default: 50] < 34, d.can(cure(d.worst)) == nil {
                     w.stick = .zero
                     g.openCare()
                     wait = 8
@@ -120,7 +122,11 @@ import SwiftUI
                 case .rushed:
                     note("RUSHED \(g.rush?.title ?? "") \(g.rush?.total ?? 0)")
                     rushes += 1
-                    if rushes < 2 { g.startRush() } else { g.leave() }
+                    if rounds > 2 {
+                        Comfort.shared.held = rushes % 4
+                        NotificationCenter.default.post(name: UIApplication.didReceiveMemoryWarningNotification, object: nil)
+                    }
+                    if rushes < rounds { g.startRush() } else { g.leave() }
                 }
                 return
             }
@@ -137,7 +143,7 @@ import SwiftUI
                     note("ALL DONE peak \(Int(peak))")
                     if tour {
                         g.go(.notebook)
-                    } else if rush && rushes < 2 {
+                    } else if rush && rushes < rounds {
                         g.go(.rush)
                     } else {
                         note("FINISHED")

@@ -2,13 +2,16 @@
 # Installs the app in an iPhone simulator, lets the test player loose and keeps pictures, a film and the memory log.
 set -u; mkdir -p shots; EPS=${1:-1}
 ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; l=[x for k in sorted(d) if 'iOS' in k for x in d[k]]; print((([x for x in l if x['name']=='iPhone 16'] or [x for x in l if x['name'].startswith('iPhone')])[-1])['udid'])")
+# each day on a different size of phone, when this Mac has one
+want() { xcrun simctl list devices available | grep -E "^ +$1 \(" | tail -1 | grep -oE "[0-9A-F-]{36}"; }
+case $EPS in 2) N=$(want "iPhone 1[67] Pro Max");; 3) N=$(want "iPhone 1[67]e");; 4) N=$(want "iPhone 1[67] Pro");; 5) N=$(want "iPhone 16 Plus|iPhone Air");; *) N=;; esac; ID=${N:-$ID}
 if [ "$EPS" = 7 ]; then S=$(xcrun simctl create Small com.apple.CoreSimulator.SimDeviceType.iPhone-SE-3rd-generation) && ID=$S; fi   # the smallest screen we support
 if [ "$EPS" = 8 ]; then ID=$(xcrun simctl list devices available | grep -m1 "iPad" | grep -oE "[0-9A-F-]{36}"); EPS=7; fi   # an iPhone app must also open on an iPad
-xcrun simctl boot $ID; xcrun simctl bootstatus $ID -b > /dev/null; sleep 40; xcrun simctl install $ID out/Release-iphonesimulator/PramDad.app
+xcrun simctl list devices | grep $ID; xcrun simctl boot $ID; xcrun simctl bootstatus $ID -b > /dev/null; sleep 40; xcrun simctl install $ID out/Release-iphonesimulator/PramDad.app
 xcrun simctl launch $ID com.malexmes.pramdad -bot -eps $EPS
 xcrun simctl io $ID recordVideo --codec hevc --force full.mov & REC=$!
 DATA=$(xcrun simctl get_app_container $ID com.malexmes.pramdad data)
 END=$((SECONDS + ${LIMIT:-1080})); i=0   # a day that takes longer than this has gone wrong
-while [ $SECONDS -lt $END ]; do sleep 6; i=$((i + 1)); xcrun simctl io $ID screenshot --type jpeg shots/$(printf %03d $i).jpg > /dev/null 2>&1; grep -qE "FINISHED|FAILED" "$DATA/Documents/bot.log" && break; pgrep -f "PramDad.app/PramDad" > /dev/null || { echo "THE APP STOPPED"; touch shots/STOPPED; sleep 12; xcrun simctl spawn $ID log show --last 4m --style compact --predicate 'eventMessage CONTAINS[c] "pramdad" OR process == "PramDad"' > shots/why.log 2>&1; grep -iE "terminat|watchdog|8badf00d|exit|crash|fatal|jetsam" shots/why.log | tail -25 | cut -c1-400; break; }; done
+while [ $SECONDS -lt $END ]; do sleep 6; i=$((i + 1)); xcrun simctl io $ID screenshot --type jpeg shots/$(printf %03d $i).jpg > /dev/null 2>&1; grep -qE "FINISHED|FAILED" "$DATA/Documents/bot.log" && break; { [ $i = 14 ] || [ $i = 45 ]; } && { xcrun simctl launch $ID com.apple.Preferences > /dev/null; sleep 4; xcrun simctl launch $ID com.malexmes.pramdad > /dev/null; echo "went to another app and came back"; }; pgrep -f "PramDad.app/PramDad" > /dev/null || { echo "THE APP STOPPED"; touch shots/STOPPED; sleep 12; xcrun simctl spawn $ID log show --last 4m --style compact --predicate 'eventMessage CONTAINS[c] "pramdad" OR process == "PramDad"' > shots/why.log 2>&1; grep -iE "terminat|watchdog|8badf00d|exit|crash|fatal|jetsam" shots/why.log | tail -25 | cut -c1-400; break; }; done
 kill -INT $REC; wait $REC; avconvert --source full.mov --output shots/play.m4v --preset PresetAppleM4V720pHD --replace > /dev/null 2>&1 || cp full.mov shots/play.mov; ls -la shots | tail -3; cp "$DATA/Documents/bot.log" shots/; cat shots/bot.log | tail -70; ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i pram && cp ~/Library/Logs/DiagnosticReports/*ram* shots/
 [ ! -e shots/STOPPED ] && ! grep -q FAILED shots/bot.log && grep -q FINISHED shots/bot.log   # the run only passes if the day was finished

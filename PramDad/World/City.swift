@@ -4,7 +4,7 @@ import SceneKit
 final class City {
     /// Every tile there is.
     static let map = Set(Places.read("tiles", [[Int]].self) ?? [])
-    static let reach = 2  // tiles each way: about 600 metres of London
+    var reach = 2, trees = 26  // tiles each way: about 600 metres of London
     private static let tall: Set = ["elizabeth_tower", "st_pauls", "westminster_palace", "tower_bridge", "great_fire_monument"]
 
     private(set) var walls = Walls()
@@ -26,7 +26,7 @@ final class City {
         let cj = Int((at.z / 256).rounded(.down))
         drop(ci, cj, all: all)
         var want: [(Int, Int)] = []
-        for i in -City.reach...City.reach { for j in -City.reach...City.reach { want.append((ci + i, cj + j)) } }
+        for i in -reach...reach { for j in -reach...reach { want.append((ci + i, cj + j)) } }
         want.sort { abs($0.0 - ci) + abs($0.1 - cj) < abs($1.0 - ci) + abs($1.1 - cj) }
         let new = want.filter { tiles[key($0.0, $0.1)] == nil && !asked.contains(key($0.0, $0.1)) }
         new.forEach { asked.insert(key($0.0, $0.1)) }
@@ -119,7 +119,7 @@ final class City {
     }
 
     private func drop(_ ci: Int, _ cj: Int, all: Bool) {
-        let edge = City.reach + (all ? 0 : 1)
+        let edge = reach + (all ? 0 : 1)
         let far = tiles.filter { abs($0.value.i - ci) > edge || abs($0.value.j - cj) > edge }
         guard !far.isEmpty else { return }
         for (k, t) in far {
@@ -145,7 +145,7 @@ final class City {
 
     private func plant(_ at: Spot) {
         let me = SIMD2(Float(at.x), Float(at.z))
-        grove.update(me, tiles.values.filter { close($0, at, 60) }.flatMap(\.trees))
+        grove.update(me, tiles.values.filter { close($0, at, 60) }.flatMap(\.trees), most: trees)
     }
 
     private func landmarks(_ at: Spot) {

@@ -11,6 +11,10 @@ struct Title: View {
                 Set3D { Stage(.cover, look: g.me.look, episode: 3) }.ignoresSafeArea().accessibilityHidden(true)
             }
             VStack(spacing: 0) {
+                HStack {
+                    Spacer()
+                    SoundButton()
+                }.padding(.horizontal, 18).frame(height: 0, alignment: .top).padding(.top, 6)
                 VStack(spacing: -14) {
                     ForEach(["PRAM", "DAD"], id: \.self) { w in
                         ZStack {

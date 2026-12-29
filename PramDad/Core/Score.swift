@@ -3,9 +3,9 @@ import Foundation
 public enum Medal: String, Codable, Comparable {
     case none, bronze, silver, gold
     public var title: String {
-        ["none": "Still a Great Dad", "bronze": "Bronze Dad", "silver": "Silver Dad", "gold": "Gold Dad"][rawValue]!
+        ["none": "Still a Great Dad", "bronze": "Bronze Dad", "silver": "Silver Dad", "gold": "Gold Dad"][rawValue] ?? ""
     }
-    var rank: Int { [.none: 0, .bronze: 1, .silver: 2, .gold: 3][self]! }
+    var rank: Int { [.none: 0, .bronze: 1, .silver: 2, .gold: 3][self] ?? 0 }
     public static func < (a: Medal, b: Medal) -> Bool { a.rank < b.rank }
 }
 
@@ -18,7 +18,7 @@ public struct Result: Codable, Equatable {
         home: String, line: String, tally: Tally, passed: Bool
 
     public init(_ d: Day) {
-        let v = Need.allCases.map { d.needs[$0]! }
+        let v = Need.allCases.map { d.needs[$0, default: 50] }
         let mood = v.reduce(0, +) / Double(v.count)
         let q = d.tally.qualities.isEmpty ? 0.5 : d.tally.qualities.reduce(0, +) / Double(d.tally.qualities.count)
         let left = d.minutesLeft
@@ -155,7 +155,7 @@ public struct Profile: Codable, Equatable {
         var got: [Badge] = []
         func give(_ b: Badge, _ ok: Bool) { if ok && badges.insert(b).inserted { got.append(b) } }
         give(.first10k, r.walked >= 10)
-        give(.perfectNappy, r.tally.changes >= 2 && d.needs[.cleanliness]! > 60)
+        give(.perfectNappy, r.tally.changes >= 2 && d.needs[.cleanliness, default: 50] > 60)
         give(.coffee, coffees >= 10)
         give(.explorer, places.count >= 12)
         give(.stepFree, stepFree >= 6)
@@ -185,7 +185,10 @@ public struct Store {
     }
     public func load() -> Profile {
         for u in [a, b] {
-            if let d = try? Data(contentsOf: u), let p = try? JSONDecoder().decode(Profile.self, from: d) { return p }
+            if let d = try? Data(contentsOf: u), var p = try? JSONDecoder().decode(Profile.self, from: d) {
+                if let t = p.today, !Story.episodes.contains(where: { $0.id == t.episode }) { p.today = nil }  // a day that no longer exists
+                return p
+            }
         }
         return Profile()
     }

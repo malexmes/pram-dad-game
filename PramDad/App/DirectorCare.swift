@@ -42,6 +42,6 @@ extension Director {
             .happiness: "She'd like a silly face. I've only got the one. She loves it.",
             .warmth: "Chilly nose. She can have my scarf. Oh. She's got my scarf.",
             .comfort: "She's gone the shape of a bridge. Something isn't comfy."
-        ][n]!
+        ][n] ?? "She'd like something. We'll work it out together."
     }
 }
