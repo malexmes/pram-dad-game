@@ -1,4 +1,5 @@
 import SceneKit
+import UIKit
 
 /// Somewhere for Dad to stand, and where to look at him from.
 class SetPiece {

@@ -1,4 +1,5 @@
 import SceneKit
+import UIKit
 
 /// Rain that follows Dad about. It feels personal.
 final class Rain {

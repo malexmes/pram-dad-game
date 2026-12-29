@@ -1,4 +1,5 @@
 import SceneKit
+import UIKit
 
 /// Sky, sun and the light everything stands in.
 enum Light {

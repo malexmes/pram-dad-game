@@ -12,7 +12,7 @@ struct SheetView: View {
                     Color.black.opacity(0.10).ignoresSafeArea().contentShape(Rectangle()).onTapGesture {}
                     Card(hole: false) { content(s) }.padding(.horizontal, 12).padding(.bottom, 8)
                 }
-            }.animation(nil, value: g.beatKey)
+            }
         }
     }
     private func hint(_ q: Spanner) -> some View {
@@ -63,7 +63,7 @@ struct SheetView: View {
                 }
                 Button("Onwards") { g.dismiss() }.buttonStyle(BigButton())
             }
-        case .play(let t): MiniGame(t, look: g.me.look, auto: g.bot != nil) { g.scored(t, $0) }.id("\(t.title)\(t.easy)")
+        case .play(let t): MiniGame(t, look: g.me.look, older: g.older, auto: g.bot != nil) { g.scored(t, $0) }.id("\(t.title)\(t.easy)")
         case .again(let t, let q):
             VStack(alignment: .leading, spacing: 14) {
                 Text("That could have gone better").font(.loud(21)).fixedSize(horizontal: false, vertical: true)

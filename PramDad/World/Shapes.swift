@@ -1,4 +1,5 @@
 import SceneKit
+import UIKit
 
 extension UIColor {
     convenience init(_ h: Int) {

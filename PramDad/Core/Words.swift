@@ -10,7 +10,7 @@ public enum Words {
         "I read that babies like high contrast. There, a zebra crossing. You are welcome.", "I am not lost. I am curating.",
         "When I was your age I had never been anywhere.",
         "That wheel did not squeak before I noticed it.",
-        "Your mum said back by bath time. Your mum was not specific about which."
+        "I said we would be back by bath time. I was not specific about which."
     ]
     public static let tired = [
         "Did I shut the front door? I shut it. I looked at it.", "I have been awake since a different day.",
@@ -28,16 +28,15 @@ public enum Words {
         "Sorry!", "So sorry.", "Excuse the pram.", "Sorry, was that your foot?", "Sorry, mate.", "Oops. Lovely shoes."
     ]
     public static let sights = [
-        "Bus!", "Dog! Real dog!", "Big clock.", "That is a very old wall.", "A pigeon with one leg. Respect.", "Boat!",
+        "Bus!", "Dog! Real dog!", "Big clock.", "That is a very old wall.", "A pigeon with somewhere to be.", "Boat!",
         "A man dressed as a different man."
     ]
     public static let baby: [[String]] = [
         ["Aaah.", "Ooo.", "(smiles at you, then hiccups)"], ["Ha!", "Eeeee!", "(gasps at a drain)"],
         ["Bababa.", "Pfffft.", "(chews the strap)"],
-        ["Dada!", "Mama? (He is not Mama.)", "(claps, for no reason)"], ["No.", "Bus!", "(waves bye-bye to a bench)"],
+        ["Dada!", "Dada! (To a bus.)", "(claps, for no reason)"], ["No.", "Bus!", "(waves bye-bye to a bench)"],
         ["Daddy up.", "More bus.", "No shoe."]
     ]
-    public static let cafes = ["COFFEE"]  // no name at all: every good pun is somebody's shop
     public static let orders: [(name: String, line: String, minutes: Int, energy: Double)] = [
         ("Flat white", "The usual. The barista has started making it when she sees the pram.", 6, 38),
         ("Double espresso", "Ninety seconds. No conversation. Pure function.", 3, 30),

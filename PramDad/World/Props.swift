@@ -1,4 +1,5 @@
 import SceneKit
+import UIKit
 
 /// Things the game puts in a street.
 enum Props {

@@ -1,4 +1,5 @@
 import SceneKit
+import UIKit
 
 /// Small sets for the moments that are not in the street. The camera always sees Dad's face and the baby's.
 final class Stage {
