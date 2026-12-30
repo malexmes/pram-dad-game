@@ -89,9 +89,16 @@ public enum Words {
     /// The run button, while she is walking.
     public static let legs = [
         "Little legs! Her speed. Hop in the pram if you fancy a run.", "She's running already. That's her running.",
-        "One of us is holding hands, so nobody's running."
+        "She holds the pram, I hold the pram, and nobody's running."
     ]
     public static let down = ["(wriggles) Down! Feet!", "Me walk!", "Out! Shoes!"]
+    /// Near a road she rides, strapped in.
+    public static let roadAhead = [
+        "Road! In you hop. Straps on. Your chauffeur's nearly awake.", "Road ahead. Up you come. Feet off duty.",
+        "Cars about, so you ride. You wave. I'll do the walking."
+    ]
+    /// When the player asks to let her out beside a road.
+    public static let notHere = ["Not by the road, poppet. Shoes on standby.", "As soon as we're clear of the cars. Promise."]
     public static let upYouCome = [
         "Up you come. Straps on. Good view from there.", "In you hop. First class, this. There's a raisin."
     ]

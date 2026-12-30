@@ -83,7 +83,7 @@ struct Stamp {
 final class Tile {
     let i: Int, j: Int
     var node = SCNNode(), segs: [Float] = [], streets: [Street] = [], benches: [SIMD2<Float>] = [], water: [SIMD2<Float>] = [],
-        trees: [Tree] = []
+        trees: [Tree] = [], tarmac = Tarmac()
     init(_ i: Int, _ j: Int) {
         self.i = i
         self.j = j
@@ -131,6 +131,7 @@ enum TileReader {
                 o += c * 4
             }
             for k in m.groups[4] where Int(k) < n { t.water.append([m.v[Int(k) * 11] + ox, m.v[Int(k) * 11 + 2] + oz]) }
+            t.tarmac = tarmac(m, n, ox, oz)
             t.segs.reserveCapacity(ns * 4 + np * 4)
             for k in 0..<(ns * 4) {
                 t.segs.append(Float(b.loadUnaligned(fromByteOffset: o + k * 2, as: Int16.self)) / 100 + (k % 2 == 0 ? ox : oz))
@@ -206,6 +207,19 @@ enum TileReader {
         t.node.position = SCNVector3(ox, 0, oz)
         t.node.geometry = m.geometry(materials)
         t.node.castsShadow = true
+        return t
+    }
+    /// The lowest layer of flat ground. The pavement, the parks and the paint all lie higher.
+    private static func tarmac(_ m: MeshData, _ n: Int, _ ox: Float, _ oz: Float) -> Tarmac {
+        var t = Tarmac()
+        let g = m.groups[0]
+        for k in stride(from: 0, to: g.count - 2, by: 3) {
+            let c = (Int(g[k]), Int(g[k + 1]), Int(g[k + 2]))
+            guard max(c.0, c.1, c.2) < n else { continue }
+            func flat(_ i: Int) -> Bool { abs(m.v[i * 11 + 1]) < 0.005 && m.v[i * 11 + 4] > 0.8 }
+            func at(_ i: Int) -> SIMD2<Float> { [m.v[i * 11] + ox, m.v[i * 11 + 2] + oz] }
+            if flat(c.0) && flat(c.1) && flat(c.2) { t.add(at(c.0), at(c.1), at(c.2)) }
+        }
         return t
     }
     static func model(_ id: String, _ material: SCNMaterial) -> SCNNode? {

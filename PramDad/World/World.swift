@@ -7,6 +7,7 @@ enum StreetEvent {
     case bump, person, road
     case race(String, Int)  // somebody with a walking frame, and how the race is going
     case whee, legs, works  // going fast, little legs that cannot, and a way with steps in it
+    case hop  // a road is near, so she has been lifted into the pram
     case nearly(Int)
     case puzzled, fundraiser
     case mark(Places.Mark)
@@ -25,6 +26,10 @@ final class World: NSObject {
     var stick = CGPoint.zero, paused = false, hint = true
     var dash = false  // the run button
     private var byRoad = true
+    private var crossing = false  // in the road, or about to step into it: every lane waits
+    private var clear: Float = 0  // seconds since they were last near a road
+    /// Near a road, or only just away from one. She rides, strapped in.
+    var roadside: Bool { clear < 4 }
     /// Too near traffic, or in a walking race: the button is a quick walk and says so.
     var walkOnly: Bool { byRoad || kerb > 0 || roadWait > 9 || regulars.racing }
     static let margin: Float = 2.5  // metres from the kerb. Nearer than that, nobody runs and nobody races
@@ -153,6 +158,8 @@ final class World: NSObject {
         (at, trail, ready, arrived, visited, troubled) = (start, nil, false, false, false, false)
         (metres, seconds, speed, glances) = (0, 0, 0, 0)
         (way, wheeWait, legsWait, dash, stirred) = (nil, 0, 0, false, false)
+        (clear, byRoad, crossing) = (0, true, false)
+        walks(false)  // until it is clear that there is no road here
         comfort(0)
         props.clear()
         crowd.clear()
@@ -170,7 +177,7 @@ final class World: NSObject {
             total = t.left(at) ?? 250
             if let a = t.ahead(at, points: 3).last { heading = Float(atan2(a.x - at.x, a.z - at.z)) }
             props.dress(t, from: at, walls: city.walls)
-            if works { props.build(t, from: at, walls: city.walls) { [self] in !onRoad($0, -0.6) } }
+            if works { props.build(t, from: at, walls: city.walls) { [self] in !nearRoad($0, 2.5) } }
             regulars.dress(t, from: at)
         }
         crowd.fill(ease.people - regulars.count, round: at)
@@ -219,9 +226,9 @@ final class World: NSObject {
         rig.simdEulerAngles.y = heading
     }
 
-    /// The older baby walks beside the pram, until her legs say otherwise.
+    /// The older baby walks beside the pram, until her legs say otherwise. Never beside a road.
     @discardableResult func walks(_ yes: Bool) -> Bool {
-        guard episode >= 5, (baby.place == .feet) != yes else { return false }
+        guard episode >= 5, (baby.place == .feet) != yes, !yes || !roadside else { return false }
         if yes {
             baby.root.removeFromParentNode()
             baby.place = .feet
@@ -300,7 +307,7 @@ final class World: NSObject {
                 chase.aside = regulars.show
                 if let e = regulars.tick(
                     dt, me: at, heading: heading, speed: max(0, speed), eye: chase.node.simdPosition,
-                    quiet: { [self] in !onRoad($0, -World.margin) })
+                    quiet: { [self] in !nearRoad($0, World.margin) })
                 {
                     if case .nearly = e { dad.startled = 0.8 }
                     onEvent?(e)
@@ -315,13 +322,15 @@ final class World: NSObject {
                 dad.startled = 0.5
                 onEvent?(.person)
             }
-            traffic.tick(dt, me: at, eye: chase.node.simdPosition)
+            traffic.tick(dt, me: at, crossing: crossing, eye: chase.node.simdPosition)
         }
         if glances > 0 { glance() } else { chase.follow(spot, heading, moving: speed > 0.4, walls: city.walls, dt) }
         if frame % 20 == 0 { city.stream(at) }
         if frame % 120 == 0 { comfort(120 / Double(ease.frames)) }
         if frame % 6 == 0 {
-            byRoad = onRoad(at, -World.margin) || city.inRoad(at, near: 0.8)  // a lane with no traffic is still a road
+            byRoad = nearRoad(at, World.margin)
+            let step = Spot(at.x + Double(sinf(heading)) * 2.4, at.z + Double(cosf(heading)) * 2.4)
+            crossing = ready && (kerb > 0 || nearRoad(at, 0.4) || nearRoad(step, 0))
             let next = hint && ready ? trail?.ahead(at, points: props.ahead, every: 3.4) ?? [] : []
             props.point(next)
             way = next.count > 1 ? Float(atan2(next[1].x - at.x, next[1].z - at.z)) : nil
@@ -377,8 +386,10 @@ final class World: NSObject {
     /// Whether a place is in the part of a street where the cars go.
     /// The pram, or Dad behind it, is in the road.
     var inRoad: Bool {
-        ready && (city.inRoad(at) || city.inRoad(Spot(at.x - Double(sinf(heading)), at.z - Double(cosf(heading)))))
+        ready && (nearRoad(at, 0) || nearRoad(Spot(at.x - Double(sinf(heading)), at.z - Double(cosf(heading))), 0))
     }
+    /// Tarmac, or anywhere that a car drives.
+    private func nearRoad(_ p: Spot, _ near: Float) -> Bool { city.inRoad(p, near: near) || onRoad(p, -near) }
     private func onRoad(_ p: Spot, _ inside: Float) -> Bool {
         let q = SIMD2(Float(p.x), Float(p.z))
         for s in city.streets where s.points.count > 1 && s.width >= 5.5 {
@@ -410,10 +421,15 @@ final class World: NSObject {
                 visited = false
             }
         }
+        clear += dt
+        if frame % 6 == 0, byRoad {
+            clear = 0
+            if walks(false) { onEvent?(.hop) }
+        }
         kerb = max(0, kerb - dt)
         roadWait -= dt
-        if frame % 6 == 0 && roadWait < 0 && speed > 0.4 && !onRoad(at, 0),
-            onRoad(Spot(at.x + Double(sinf(heading)) * 1.8, at.z + Double(cosf(heading)) * 1.8), 0.3)
+        if frame % 6 == 0 && roadWait < 0 && speed > 0.4 && !nearRoad(at, 0),
+            nearRoad(Spot(at.x + Double(sinf(heading)) * 1.8, at.z + Double(cosf(heading)) * 1.8), 0)
         {
             (kerb, roadWait) = (1.1, 12)  // at the kerb he slows right down and looks both ways
             onEvent?(.road)

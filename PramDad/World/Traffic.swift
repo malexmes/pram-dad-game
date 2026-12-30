@@ -20,11 +20,11 @@ final class Traffic {
         cars = []
     }
 
-    func tick(_ dt: Float, me at: Spot, eye: SIMD3<Float>) {
+    func tick(_ dt: Float, me at: Spot, crossing: Bool, eye: SIMD3<Float>) {
         frame += 1
         let me = SIMD2(Float(at.x), Float(at.z))
         if cars.count < most && frame % 24 == 0 { send(near: me) }
-        for i in cars.indices.reversed() where !drive(i, dt, me) {
+        for i in cars.indices.reversed() where !drive(i, dt, me, crossing) {
             cars[i].node.removeFromParentNode()
             cars.remove(at: i)
         }
@@ -49,13 +49,13 @@ final class Traffic {
     }
 
     /// Moves one car on. False when it has left the picture.
-    private func drive(_ i: Int, _ dt: Float, _ me: SIMD2<Float>) -> Bool {
+    private func drive(_ i: Int, _ dt: Float, _ me: SIMD2<Float>, _ crossing: Bool) -> Bool {
         var c = cars[i]
         let (point, way, total) = place(c)
         let side = SIMD2(way.y, -way.x)
         let q = point + side * (c.street.one ? 0 : min(2.4, c.street.width / 4))
         var want = c.top
-        if blocked(from: q, way, to: me, room: 16, wide: 3.2) { want = 0 }
+        if GiveWay.stops(q, way, long: c.long, for: me, crossing: crossing) { want = 0 }
         for (j, o) in cars.enumerated() where j != i {
             let p = SIMD2(o.node.simdPosition.x, o.node.simdPosition.z)
             if blocked(from: q, way, to: p, room: (c.long + o.long) / 2 + 3, wide: 1.8) { want = 0 }

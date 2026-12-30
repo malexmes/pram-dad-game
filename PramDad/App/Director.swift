@@ -234,7 +234,6 @@ final class Director: ObservableObject {
         let w = open()
         w.weather(d.weather, late: d.minutesLeft < 150)
         w.pram.cover.isHidden = !(d.weather == .rain && d.has(.rainCover))
-        w.walks(!d.asleep && !d.crying)
         let start = d.x.map { Spot($0, d.z ?? 0) } ?? Spot(s.sx, s.sz)
         riding = false
         w.works = d.x == nil && (d.episode == 5 && n != 1 || d.episode == 6 && n == 1)  // not twice on one walk
@@ -307,7 +306,7 @@ final class Director: ObservableObject {
             Buzz.thud()
             say("Dad", fresh(Words.bumpInto))
         case .road: say("Dad", fresh(Words.crossing))
-        case .whee, .legs, .works, .race: moved(e)
+        case .whee, .legs, .works, .race, .hop: moved(e)
         case .nearly(let prize):
             me.nigel = (me.nigel ?? 0) + 1
             bot?.saw("NIGEL \(prize)")

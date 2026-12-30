@@ -39,7 +39,8 @@ Times are GMT. "Look test" means a picture of the models, made on a computer. "I
 | 16:27 | Calls, cries and trouble wait until the pram is off the road | Tested in the iOS simulator |
 | 21:21 | Two changes to the freeze in the first seconds. Shorter on the opening screen, not gone from the next one | Tested in the iOS simulator |
 | 23:18 | Every day, the side missions on a small iPhone and an iPad, and All at Once finished on `9f5f404` | Tested in the iOS simulator |
-| 23:55 | Nearly Nigel is painted again: pale, silver hair, silver beard and a bright blue woolly hat, so nobody can misread him. Narrow lanes now count as roads: nobody runs or stops there | Written, tests running |
+| 23:55 | Nearly Nigel is painted again: pale, silver hair, silver beard and a bright blue woolly hat, so nobody can misread him. Narrow lanes now count as roads: nobody runs or stops there | Tested in the iOS simulator: all nine play-throughs, no crash |
+| 01:30, 30 December | Watched the films for safety. Every lane of traffic now waits while the pram crosses. When she is old enough to walk she rides, strapped in, near any road. What is drawn as tarmac now counts as a road, so nobody runs on a service road that the map had not listed | Written, tests running |
 
 ## Pictures from the app, 29 December 2026
 

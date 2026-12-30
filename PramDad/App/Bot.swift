@@ -97,6 +97,7 @@ import SwiftUI
                         blank = -9999
                     }
                 }
+                if w.onFeet && w.inRoad { note("FAILED she is on her feet in the road") }
                 if races { return race(w) }
                 w.steer()
                 w.dash = beats % 160 > 90  // some of the way at a run

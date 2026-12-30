@@ -74,6 +74,9 @@ extension Director {
             if case .street(let n) = screen { walk = n }
             spring(Trouble.works(episode: episode, walk: walk))
         case .race(let who, let n): race(who, n)
+        case .hop:
+            bot?.saw("HOP")
+            say("Dad", fresh(Words.roadAhead), hold: 2.6)
         default: break
         }
     }
@@ -154,9 +157,13 @@ extension Director {
     func swap() {
         guard let w = world, day != nil else { return }
         tap()
+        sheet = nil
+        if !w.onFeet && w.roadside {  // she may, as soon as there is no road
+            riding = false
+            return say("Dad", fresh(Words.notHere), hold: 2.6)
+        }
         riding = w.onFeet
         w.walks(!riding)
-        sheet = nil
         say(riding ? "Dad" : me.look.babyName, fresh(riding ? Words.upYouCome : Words.down))
     }
 }
