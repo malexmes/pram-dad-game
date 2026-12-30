@@ -10,6 +10,7 @@ final class ActScene {
     private let dad: DadFigure, bea: BabyFigure, pram: PramFigure, episode: Int, stains: [String]
     private var folk: [Int: Walker] = [:], things: [String: [SCNNode]] = [:]
     private var riding: Bool?, done = false, frozen = false, sick: Float = 0, since: Float = 0
+    private var pulled: (face: String, left: Float) = ("", 0)
     private var last: CFTimeInterval = 0, link: CADisplayLink?, target: Proxy?
 
     private final class Proxy {
@@ -58,8 +59,12 @@ final class ActScene {
 
     func tap(_ i: Int) {
         guard !paused, !done else { return }
-        let e = act.tap(i)
-        if !e.isEmpty { onEvents(e) }
+        pass(act.tap(i))
+    }
+    private func pass(_ e: [Acts.Event]) {
+        guard !e.isEmpty else { return }
+        if let f = e.compactMap(Acts.face).first { pulled = f }
+        onEvents(e)
     }
     /// Straight to the end of a scene with nothing to do in it.
     func skip() {
@@ -73,8 +78,9 @@ final class ActScene {
         guard !paused, !done else { return }
         if auto { help(dt) }
         let e = act.tick(dt, hand)
+        pulled.left -= dt
+        pass(e)
         move(dt)
-        if !e.isEmpty { onEvents(e) }
         onFrame()
         if act.over {
             done = true
@@ -105,9 +111,10 @@ final class ActScene {
         SCNTransaction.disableActions = true
         people(f, d)
         props(f)
-        camera.camera?.fieldOfView = CGFloat(f.lens)
+        let v = Acts.view(f, act.panel, last: act is Finale)
+        camera.camera?.fieldOfView = CGFloat(v.lens)
         camera.simdPosition = f.eye
-        camera.simdLook(at: f.aim, up: [0, 1, 0], localFront: [0, 0, -1])
+        camera.simdLook(at: v.aim, up: [0, 1, 0], localFront: [0, 0, -1])
         SCNTransaction.commit()
     }
     private static func turn(_ way: Float, _ tip: Float, _ roll: Float = 0) -> simd_quatf {
@@ -121,6 +128,7 @@ final class ActScene {
     }
     private func people(_ f: Frame, _ dt: Float) {
         stand(dad.root, f.dad)
+        dad.face = !f.face.isEmpty ? f.face : pulled.left > 0 ? pulled.face : ""
         dad.speed = f.dad.speed
         dad.act = f.dad.clip.isEmpty ? "idle" : f.dad.clip
         dad.mark(stains + [String](repeating: "carrot", count: f.stains))
@@ -259,12 +267,14 @@ final class ActScene {
             for p in f.props { n[p.name, default: 0] += 1 }
             for (i, c) in n { most[i] = max(most[i, default: 0], c) }
             for p in f.folk { _ = somebody(p.seed) }
+            dad.face = f.face
             if faces.insert("\(f.mood) \(f.riding)").inserted {
                 seat(f)
                 bea.mood = BabyMood(rawValue: f.mood) ?? .happy
             }
         }
         for (i, c) in most { _ = thing(i, c - 1) }
+        for face in ["glad", "wow"] where !(act is Finale) { dad.face = face }
         riding = nil
         move(0.016)
         // all in the first picture, behind the loading page, so that nothing is made ready in the middle
@@ -284,10 +294,14 @@ final class ActScene {
             n.simdEulerAngles.x = -.pi / 2
             scene.rootNode.addChildNode(n)
         }
-        flat(b.ground == .grass ? "grass.jpg" : "pave.jpg", 240, b.ground == .grass ? 3 : 2.4, 0, 0)
-        let small: Set = ["park_bench", "street_lamp", "cafe_set"]
+        let side = b.pieces.contains { $0.id == "river" } ? 240 : CGFloat(max(240, (b.pieces.map { -$0.at.z }.max() ?? 0) * 2.2))
+        // where there is a river, the ground stops at the wall
+        let wall = b.pieces.contains { $0.id == "river" } ? b.pieces.first { $0.id == "wall" }?.at.z : nil
+        flat(b.ground == .grass ? "grass.jpg" : "pave.jpg", side, b.ground == .grass ? 3 : 2.4, wall.map { 120 + $0 } ?? 0, 0)
+        let small: Set = ["park_bench", "street_lamp", "cafe_set", "litter_bin"]
         for p in b.pieces {
-            let n = ActScene.make(p.id)
+            // a whole street of houses is drawn as one thing
+            let n = (Bits.all[p.id]?.count ?? 0) > 20 ? ActScene.make(p.id).flattenedClone() : ActScene.make(p.id)
             n.simdPosition = p.at
             n.simdEulerAngles.y = p.way
             n.simdScale = [p.size, p.size, p.size]

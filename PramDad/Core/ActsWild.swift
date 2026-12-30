@@ -201,15 +201,15 @@ public struct Fanfare: Act {
         f.pram = Frame.Pose(-1.0, 0, -1.3, 0.5, "")
         let up: Float = blow > 0 || end.on ? 0.12 : 0
         f.folk = [(2, Frame.Pose(0.72, 0, -1.25, -0.25, "hello"))]
-        f.props.append(Frame.Prop("trumpet", 0.64, 1.50 + up, -0.95, way: -0.25, tip: -0.1 - up, size: 1.5))
+        f.props.append(Frame.Prop("trumpet", 0.46, 1.60 + up * 0.4, -1.02, way: -1.15, tip: -0.12 - up, size: 1.7))
         if end.on {
             for i in 0..<4 {
                 f.folk.append((i * 4 + 7, Frame.Pose(Float(i) * 0.75 - 1.4, 0, -2.4 - Float(i % 2) * 0.5, 0.2, "hello")))
             }
             f.props += Acts.confetti(t, [0, 1.8, 0], n: 18)
         }
-        f.eye = [0.1, 1.95, 4.0]
-        f.aim = [0.04, 0.84, 0]
+        f.eye = [0.1, 2.0, 4.9]  // room for two rows of buttons
+        f.aim = [0.04, 0.52, 0]
         f.lens = 46
         return f
     }
@@ -435,7 +435,10 @@ public struct Potty: Act {
             for i in 0..<5 { f.folk.append((i * 3 + 2, Frame.Pose(Float(i) * 0.7 - 1.4, 0, -3.3, 0, "hello"))) }
             f.props += Acts.confetti(t, [0, 1.7, 0], n: 30)
         }
-        f.props.append(Frame.Prop("trumpet", 0.86, end.on ? 1.62 : 1.18, -1.6, way: -0.1, tip: end.on ? -0.35 : 0.5, size: 1.4))
+        f.props.append(
+            Frame.Prop(
+                "trumpet", end.on ? 0.66 : 0.86, end.on ? 1.62 : 1.18, -1.62, way: end.on ? -1.15 : -0.1,
+                tip: end.on ? -0.35 : 0.5, size: 1.5))
         f.pram = Frame.Pose(1.25, 0, -1.0, -0.6, "")
         f.eye = [0.1, 1.6, 4.1]
         f.aim = [0.03, 0.98, -0.3]

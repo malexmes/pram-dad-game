@@ -124,7 +124,8 @@ final class Body {
         count = n
         height = H
         neck = [d.f32(44), d.f32(48), d.f32(52)]
-        clips = got
+        // another face of the same man brings no movements of its own (tools/people/native.mjs)
+        clips = got.isEmpty && id.count > 5 ? Body.get(String(id.prefix(5)))?.clips ?? [:] : got
         chest = spots
         full = ix
         cut = lod

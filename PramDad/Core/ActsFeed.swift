@@ -52,7 +52,10 @@ public struct Feed: Act {
         b.ground = guest == .gull ? .pave : .grass
         b.pieces =
             guest == .gull
-            ? [.init("wall", 0, 0, -3.6), .init("river", 0, -0.5, -34), .init("st_pauls", 6, -3, -210, size: 0.8)]
+            ? [
+                .init("wall", 0, 0, -3.6), .init("river", 0, -0.5, -34), .init("bank", 0, 0, -62),
+                .init("st_pauls", 6, -3, -210, size: 0.8)
+            ]
             : [.init("park_bench", -2.9, 0, -2.4, way: 3.64)]
         b.trees = guest == .gull ? [] : Acts.park()
         return b
@@ -130,11 +133,12 @@ public struct Feed: Act {
             if end.on { f.props.append(Frame.Prop("bun", 1.05 * x, 1.52, -3.35, size: 1.5)) }
         } else {
             f.props.append(
-                Frame.Prop("*corgi", x * 1.1, 0.55 + (walking ? abs(sinf(t * 8)) * 0.03 : 0), -0.95, way: way, size: 1.35))
+                Frame.Prop("*corgi", x * 0.66, 0.55 + (walking ? abs(sinf(t * 8)) * 0.03 : 0), -0.95, way: way, size: 1.35))
             f.props.append(Frame.Prop("ledge", 0, 0, -0.95))
         }
-        f.eye = [0.12, 1.66, 1.95]
-        f.aim = [0.04, 1.30, 0]
+        f.face = end.on ? (guest == .gull && (end.left ?? 0) < 1.6 ? "wow" : "glad") : on ? "" : missed > 0.8 ? "wow" : ""
+        f.eye = [0.12, 1.62, 2.25]
+        f.aim = [0.04, 1.34, 0]
         f.lens = 46
         return f
     }
@@ -146,6 +150,8 @@ public struct Feed: Act {
 public struct Snaps: Act {
     struct Look {
         var dad = "stand", way: Float = 0, bea = "", mood = "happy", gaze: Float = 0, prop: Frame.Prop? = nil, say = ""
+        /// Where the phone was really pointing, who walked past, whether those behind are waving, and which way round she is.
+        var off: SIMD3<Float> = [0, 0, 0], passer = false, wave = false, turn: Float = 0, face = ""
     }
     let place: String, easy: Bool
     private var t: Float = 0, taken = 0, kept = 0, still: Float = 0, note = "", shown: Look?, end = Curtain(), idle: Float = 0,
@@ -161,11 +167,8 @@ public struct Snaps: Act {
         case "borough":
             [
                 Look(mood: "asleep", say: "Eyes shut. Hers. Lovely one of you, though."),
-                Look(dad: "oops", mood: "amazed", say: "Mid-sneeze. You look like a startled owl."),
-                Look(
-                    mood: "amazed", prop: .init("pigeonup", 0.0, 1.22, 1.25, way: 1.0, size: 1.1),
-                    say: "Beautiful. That's the pigeon's best side."),
-                Look(prop: .init("thumb", -0.13, 1.36, 1.75, roll: -0.5, size: 1.5), say: "A lovely picture of your thumb.")
+                Look(dad: "oops", mood: "amazed", say: "Mid-sneeze. You look like a startled owl.", face: "wow"),
+                Look(mood: "crying", say: "She's telling the whole market about it.", face: "wow")
             ]
         case "parliament":
             [
@@ -195,14 +198,30 @@ public struct Snaps: Act {
         }
     }
     private var fine: Look { Look(dad: place == "palace" ? "stand" : "stand", bea: alone ? "stand" : "", mood: "happy", say: "") }
-    private var nice: String {
-        [
-            "borough": "Perfect! Every eye open. It's on video. It's eleven minutes long.",
-            "parliament": "Perfect! Except it's one of the pavement. You had it the wrong way round.",
-            "palace": "Perfect! You'd like one more, to be safe. That's how this happens.",
-            "stpancras": "So dignified! Shame about the man eating a pasty behind you.",
-            "hilltop": "Lovely! One more. You always say one more."
-        ][place] ?? "Lovely!"
+    /// Every eye was open. Something else happened.
+    private var nearly: [Look] {
+        let pigeon = Look(
+            mood: "amazed", prop: .init("pigeonup", 0.05, alone ? 0.52 : 1.24, alone ? 0.95 : 1.05, way: 0.9, size: 1.05),
+            say: "Every eye open! Including the pigeon's.", face: "wow")
+        let thumb = Look(
+            prop: .init("thumb", alone ? -0.05 : -0.05, alone ? 0.62 : 1.38, alone ? 1.3 : 1.5, roll: -0.5, size: 1.5),
+            say: "Perfect! Behind your thumb. It's a lovely thumb.", face: "glad")
+        let passer = Look(say: "Every eye open! On the other side of that man.", passer: true)
+        let shoes = Look(say: "Perfect! It's your shoes. They've never looked better.", off: [0.1, -1.25, 0])
+        let sky = Look(say: "Lovely sky. That's your forehead, at the bottom.", off: [0, 1.0, 0], face: "glad")
+        switch place {
+        case "borough": return [pigeon, thumb, shoes]
+        case "parliament": return [passer, sky, thumb]
+        case "palace":
+            return [Look(say: "Perfect! Every tourist's waving at her instead.", wave: true, face: "glad"), sky, pigeon]
+        case "stpancras":
+            return [Look(say: "So dignified! So's the man waving behind you.", wave: true, face: "glad"), passer, shoes]
+        default:
+            return [
+                Look(bea: "stand", say: "Lovely! One more. You always say one more."), pigeon,
+                Look(bea: "up", say: "Lovely! It's the back of her. It's a good back.", turn: .pi)
+            ]
+        }
     }
     private var last: Look {
         switch place {
@@ -233,7 +252,7 @@ public struct Snaps: Act {
         case "parliament":
             b.pieces = [.init("elizabeth_tower", 11, 0, -150), .init("park_bench", -3.4, 0, -3, way: 3.74)]
             b.trees = [(1, -11, -15, 0.7), (2, -17, -22, 0.8)]
-        case "palace": b.pieces = [.init("buckingham_palace", -16, 0, -120)]
+        case "palace": b.pieces = [.init("buckingham_palace", 0, 0, -118, way: 4.1)]
         case "stpancras": b.pieces = [.init("towers", 20, 0, -85)]
         default:
             b.trees = [(1, -12, -13, 0.55), (0, 13, -15, 0.6)]
@@ -255,8 +274,8 @@ public struct Snaps: Act {
         guard still <= 0, !end.on else { return [] }
         idle = 0
         let was = good
-        shown = ready ? last : now
-        note = "Photo \(Snaps.count[min(3, taken)]). " + (ready ? last.say : was ? nice : now.say)
+        shown = ready ? last : was ? nearly[min(2, taken)] : now
+        note = "Photo \(Snaps.count[min(3, taken)]). " + now.say
         taken += 1
         if was { kept += 1 }
         still = 2.1
@@ -290,12 +309,16 @@ public struct Snaps: Act {
         let l = now
         f.mood = l.mood
         f.gaze = l.gaze
+        f.face = !l.face.isEmpty ? l.face : still > 0 && !end.on ? "glad" : ""
+        if l.passer {  // very close, and very much in the way
+            f.folk.append((2, Frame.Pose(0.12, alone ? -0.55 : 0, alone ? 1.0 : 1.05, -1.35, "walk")))
+        }
         if alone {
             f.dad.hidden = true
-            f.bea = Frame.Pose(0, 0, 0, 0, l.bea.isEmpty ? "stand" : l.bea)
+            f.bea = Frame.Pose(0, 0, 0, l.turn, l.bea.isEmpty ? "stand" : l.bea)
             if l.bea == "hop" { f.bea.y = 0.16 }
             f.eye = [0.1, 0.82, 2.1]
-            f.aim = [0, 0.52, 0]
+            f.aim = [0, 0.52, 0] + l.off
             f.lens = 44
             return f
         }
@@ -321,7 +344,8 @@ public struct Snaps: Act {
                     (
                         i * 3 + 1,
                         Frame.Pose(
-                            Float(i) * 1.0 - 2.5, 0, -3.4 - Float(i % 2) * 0.7, end.on ? 0.1 : 2.9, end.on ? "hello" : "idle")
+                            Float(i) * 1.0 - 2.5, 0, -3.4 - Float(i % 2) * 0.7, end.on || l.wave ? 0.1 : 2.9,
+                            end.on || l.wave ? "hello" : "idle")
                     ))
             }
         } else {
@@ -329,14 +353,14 @@ public struct Snaps: Act {
                 (
                     4,
                     Frame.Pose(
-                        0.95, 0, -2.6, place == "parliament" && end.on ? -1.2 : 0.4,
-                        place == "parliament" && end.on ? "hello" : "idle")
+                        l.wave ? 0.06 : 0.95, 0, l.wave ? -1.3 : -2.6, place == "parliament" && end.on ? -1.2 : l.wave ? 0 : 0.4,
+                        place == "parliament" && end.on || l.wave ? "hello" : "idle")
                 ))
         }
         if let p = l.prop { f.props.append(p) }
         let close = f.pram == nil
         f.eye = [0.02, 1.58, close ? 2.15 : 3.5]
-        f.aim = [0, close ? 1.34 : 1.04, 0]
+        f.aim = [0, close ? 1.34 : 1.04, 0] + l.off
         f.lens = 46
         return f
     }

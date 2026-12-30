@@ -96,8 +96,8 @@ public struct Snack: Act {
             f.props.append(Frame.Prop("bun", -0.33, 1.0, -0.22, way: 0.2, size: 1.35))
         }
         f.pram = Frame.Pose(1.15, 0, -1.7, -0.5, "")
-        f.eye = [0.15, 1.6, 3.7]
-        f.aim = [0.02, 0.6, 0]
+        f.eye = [0.15, 1.7, 4.3]  // room for six buttons
+        f.aim = [0.04, 0.38, 0]
         f.lens = 44
         return f
     }
@@ -305,8 +305,8 @@ public struct Sandwich: Act {
             }
         }
         f.pram = Frame.Pose(1.2, 0, -1.8, -0.5, "")
-        f.eye = [0.08, 1.85, 3.1]
-        f.aim = [0.0, 0.70, 0.1]
+        f.eye = [0.08, 1.55, 3.5]
+        f.aim = [0.0, 0.80, 0.1]
         f.lens = 44
         return f
     }

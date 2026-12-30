@@ -9,20 +9,41 @@ final class DadFigure {
     private let kit: Int, look: Look
     private(set) var marks: [String] = []
     var tired: Float = 0.2, happy: Float = 0.6, speed: Float = 0, jogs = false, pushing = true, startled: Float = 0, act: String?
+    /// "" is tired but fond, as he usually is; "glad" and "wow" are what his face does when she does something.
+    var face = "" { didSet { if face != oldValue { wear() } } }
+    private var closet: [String: (who: Person, marks: [String])] = [:]
     init(look: Look, kit: Int, stains: [String] = []) {
         self.look = look
         self.kit = max(0, kit) % Palette.kits.count
-        let f = Family.at(look.dad)
-        let k = Palette.kits[self.kit]
         marks = stains
-        man = Person(
-            "dad_" + Family.id(look.dad),
-            dyes: Family.dyes([
-                f.hair, self.kit == 0 ? f.shirt : k.shirt,
-                Palette.gilet(look),
-                self.kit == 0 ? f.trousers : k.trousers, f.shoes, f.bag, 0xb08040
-            ]), start: "idle", stains: DadFigure.spill(stains))
-        if let man { root.addChildNode(man.root) }
+        wear()
+    }
+    private func wear() {
+        let id = "dad_" + Family.id(look.dad) + (face.isEmpty ? "" : "_" + face)
+        if closet[id] == nil {
+            let f = Family.at(look.dad)
+            let k = Palette.kits[kit]
+            guard
+                let p = Person(
+                    id,
+                    dyes: Family.dyes([
+                        f.hair, kit == 0 ? f.shirt : k.shirt, Palette.gilet(look), kit == 0 ? f.trousers : k.trousers, f.shoes,
+                        f.bag, 0xb08040
+                    ]), start: "idle", stains: DadFigure.spill(marks))
+            else { return }
+            closet[id] = (p, marks)
+        }
+        guard let p = closet[id]?.who, p !== man else { return }
+        if closet[id]?.marks != marks {
+            p.repaint(DadFigure.spill(marks))
+            closet[id]?.marks = marks
+        }
+        if let m = man {
+            p.follow(m)
+            m.root.removeFromParentNode()
+        }
+        man = p
+        root.addChildNode(p.root)
     }
     var crown: SCNNode? { man?.crown }
     private static func spill(_ m: [String]) -> [(Int, Int)] {
@@ -34,6 +55,7 @@ final class DadFigure {
         guard m != marks else { return }
         marks = m
         man?.repaint(DadFigure.spill(m))
+        for (id, c) in closet where c.who === man { closet[id]?.marks = m }
     }
     func tick(_ dt: Float) {
         startled = max(0, startled - dt)

@@ -25,18 +25,25 @@ public enum Bits {
     static func wedge(_ x: Float, _ y: Float, _ z: Float, _ w: Float, _ h: Float, _ l: Float, _ c: Int) -> Bit {
         Bit(kind: .wedge, a: [x, y, z], b: [w, h, l], colour: c, turn: [0, 0, 0])
     }
-    private static func bird(_ body: Int, _ head: Int, _ beak: Int, _ legs: Int, up: Bool) -> [Bit] {
+    private static func bird(_ body: Int, _ head: Int, _ beak: Int, _ legs: Int, up: Bool, neck: Int? = nil) -> [Bit] {
         var b = [
             ball(0, 0.15, 0, 0.075, 0.075, 0.125, body), ball(0, 0.25, 0.10, 0.046, 0.052, 0.05, head),
-            ball(0, 0.19, 0.075, 0.052, 0.07, 0.05, head), rod([0, 0.245, 0.14], [0, 0.235, 0.18], 0.010, beak),
+            ball(0, 0.19, 0.075, 0.052, 0.07, 0.05, neck ?? head), rod([0, 0.245, 0.14], [0, 0.235, 0.18], 0.010, beak),
             box(0, 0.145, -0.16, 0.08, 0.018, 0.13, body, [-0.12, 0, 0]),
             rod([-0.03, 0.1, 0.01], [-0.03, 0.01, 0.015], 0.007, legs),
             rod([0.03, 0.1, 0.01], [0.03, 0.01, 0.015], 0.007, legs), box(-0.03, 0.006, 0.03, 0.035, 0.01, 0.055, legs),
             box(0.03, 0.006, 0.03, 0.035, 0.01, 0.055, legs)
         ]
+        if let neck {  // two bars on each wing, a purple bib and a white bump over the beak
+            b += [ball(0, 0.175, 0.098, 0.040, 0.034, 0.036, 0x7a5a86), ball(0, 0.254, 0.146, 0.014, 0.010, 0.012, 0xf2efe8)]
+            b.append(ball(0, 0.222, 0.082, 0.047, 0.030, 0.045, neck))
+            if !up {
+                for s in [Float(-1), 1] { b.append(box(s * 0.084, 0.150, -0.06, 0.012, 0.07, 0.014, 0x343c45, [0.3, 0, 0])) }
+            }
+        }
         for s in [Float(-1), 1] {
             b += [
-                ball(s * 0.036, 0.262, 0.122, 0.012, 0.012, 0.012, 0xffffff),
+                ball(s * 0.036, 0.262, 0.122, 0.012, 0.012, 0.012, neck == nil ? 0xffffff : 0xf28a2e),
                 ball(s * 0.043, 0.262, 0.127, 0.007, 0.007, 0.007, 0x15181c)
             ]
             b.append(
@@ -47,8 +54,8 @@ public enum Bits {
         return b
     }
     public static let all: [String: [Bit]] = [
-        "pigeon": bird(0x9aa5b1, 0x4f7a72, 0xf0b53c, 0xd8574a, up: false),
-        "pigeonup": bird(0x9aa5b1, 0x4f7a72, 0xf0b53c, 0xd8574a, up: true),
+        "pigeon": bird(0x9aa5b1, 0x7d8b9a, 0x3a3f46, 0xd8574a, up: false, neck: 0x3f8f7c),
+        "pigeonup": bird(0x9aa5b1, 0x7d8b9a, 0x3a3f46, 0xd8574a, up: true, neck: 0x3f8f7c),
         "gull": bird(0xf6f5f0, 0xf6f5f0, 0xf0a51e, 0xf0a51e, up: false),
         "gullup": bird(0xf6f5f0, 0xf6f5f0, 0xf0a51e, 0xf0a51e, up: true),
         // she drinks from the end that is at nought
@@ -102,8 +109,8 @@ public enum Bits {
             drum(0, 0.04, 0, 0.104, 0.03, 0x2f6f73)
         ],
         "bobble": [
-            ball(0, 0.03, 0, 0.115, 0.115, 0.115, 0xd6392d), drum(0, 0.0, 0, 0.122, 0.05, 0xffffff),
-            ball(0, 0.16, 0, 0.042, 0.042, 0.042, 0xffffff)
+            ball(0, 0.035, 0, 0.118, 0.092, 0.118, 0xd6392d), drum(0, -0.02, 0, 0.124, 0.075, 0xffffff),
+            ball(0, 0.145, 0, 0.042, 0.042, 0.042, 0xffffff)
         ],
         "dadhat": [ball(0, 0.03, 0, 0.13, 0.10, 0.14, 0x3d4a57), box(0, 0.0, 0.12, 0.19, 0.012, 0.13, 0x3d4a57)],
         "daisy": [
@@ -167,7 +174,8 @@ public enum Bits {
             drum(0, 0.72, 0, 0.09, 0.05, 0xf2efe6)
         ],
         "snail": [
-            ball(0, 0.045, -0.01, 0.024, 0.036, 0.036, 0xb9713a), ball(0, 0.012, 0.015, 0.015, 0.012, 0.06, 0xe0c39a),
+            ball(0, 0.045, -0.01, 0.018, 0.034, 0.036, 0xb9713a), ball(0, 0.045, -0.01, 0.022, 0.022, 0.023, 0xd9985a),
+            ball(0, 0.045, -0.008, 0.025, 0.010, 0.011, 0x8a4f26), ball(0, 0.012, 0.015, 0.015, 0.012, 0.06, 0xe0c39a),
             rod([-0.008, 0.02, 0.06], [-0.012, 0.055, 0.075], 0.004, 0xe0c39a),
             rod([0.008, 0.02, 0.06], [0.012, 0.055, 0.075], 0.004, 0xe0c39a)
         ],
@@ -264,18 +272,59 @@ public enum Bits {
             box(-1.75, 1.55, 0.075, 0.04, 1.06, 0.02, 0xf1ece1)
         ],
         "towers": [  // red brick, pointed windows, a clock with no name on it
-            box(0, 9, -6, 62, 18, 6, 0xa94f38), box(0, 18.6, -6, 63, 1.2, 7, 0xe6cfae), box(0, 21, -7, 60, 4, 5, 0x57616c),
-            box(-16, 15, -2, 9, 30, 9, 0xb1553c),
+            box(0, 9, -6, 62, 18, 6, 0x8f4734), box(0, 18.6, -6, 63, 1.2, 7, 0xe6cfae), box(0, 21, -7, 60, 4, 5, 0x57616c),
+            box(-16, 15, -2, 9, 30, 9, 0x9a4c37),
             box(-16, 31, -2, 7, 5, 7, 0xe6cfae), drum(-16, 37, -2, 3.6, 8, 0x57616c), drum(-16, 43, -2, 1.4, 6, 0x57616c),
             drum(-16, 26, 2.6, 2.3, 0.3, 0xfaf6ea, [1.57, 0, 0]),
             box(-16, 26.7, 2.85, 0.24, 1.5, 0.1, 0x22292f), box(-15.6, 26, 2.85, 1.0, 0.24, 0.1, 0x22292f),
-            box(18, 12, -2, 7, 24, 8, 0xb1553c), box(18, 25, -2, 5.5, 3, 6, 0xe6cfae),
+            box(18, 12, -2, 7, 24, 8, 0x9a4c37), box(18, 25, -2, 5.5, 3, 6, 0xe6cfae),
             drum(18, 30, -2, 2.6, 8, 0x57616c)
         ]
             + (0..<30).flatMap { i -> [Bit] in
                 let x = Float(i % 10) * 5.4 - 24.5
                 let y = Float(i / 10) * 5.4 + 3.2
                 return [box(x, y, -2.95, 2.3, 3.5, 0.1, 0xe6cfae), box(x, y - 0.1, -2.88, 1.6, 2.9, 0.1, 0x2b3a47)]
-            }
+            },
+        "terrace": terrace, "bank": bank
     ]
+    /// A row of ordinary London houses, for the back of a square.
+    private static let terrace: [Bit] = (0..<9).flatMap { i -> [Bit] in
+        let x = Float(i - 4) * 5.2
+        let tall = Float(9) + Float(i * 5 % 3) * 0.5
+        let brick = [0xa88a62, 0x8f5a44, 0xb7a27c, 0xe6ddca][i * 3 % 4]
+        let door = [0x2d5a78, 0x8c2f2a, 0x2d6a5c, 0xd9a32e, 0x353b44][i % 5]
+        var b = [
+            box(x, tall / 2, 0, 5.2, tall, 5, brick), box(x, tall + 0.1, 0.1, 5.24, 0.35, 5.2, 0xe9e0cd),
+            box(x, 1.55, 2.5, 5.2, 3.1, 0.10, i % 3 == 1 ? 0xefe7d6 : brick), box(x, 3.2, 2.6, 5.22, 0.16, 0.2, 0xe9e0cd),
+            box(x - 1.6, 1.25, 2.58, 1.25, 2.5, 0.08, 0xf4efe4), box(x - 1.6, 1.15, 2.63, 0.98, 2.2, 0.06, door),
+            box(x - 1.6, 0.08, 2.9, 1.4, 0.16, 0.7, 0xcfc6b6), box(x + 1.9, tall + 0.9, -0.8, 0.9, 1.4, 1.2, brick),
+            drum(x + 1.75, tall + 1.8, -0.8, 0.14, 0.5, 0xb5623f), drum(x + 2.1, tall + 1.8, -0.8, 0.14, 0.5, 0xb5623f)
+        ]
+        for (k, y) in [Float(1.75), 4.7, 7.2].enumerated() {
+            for w in k == 0 ? [Float(1.0)] : [Float(-1.3), 1.3] {
+                b.append(box(x + w, y, 2.55, 1.35, k == 2 ? 1.5 : 1.9, 0.07, 0xf4efe4))
+                b.append(box(x + w, y, 2.59, 1.08, k == 2 ? 1.24 : 1.62, 0.05, (i + k) % 4 == 1 ? 0xffd98a : 0x3e4d5b))
+                b.append(box(x + w, y, 2.63, 1.08, 0.07, 0.03, 0xf4efe4))
+            }
+        }
+        return b
+    }
+    /// The other side of the river: warehouses, flats and trees, a long way off. Lower in the middle, where the view is.
+    private static let bank: [Bit] =
+        [box(0, -1.1, -40, 420, 1.2, 82, 0x8d8a80), box(0, -0.2, 0.6, 420, 1.0, 0.8, 0xa59c8b)]
+        + (0..<19).flatMap { i -> [Bit] in
+            let x = Float(i - 9) * 9.4
+            let tall = 4 + Float(i * 7 % 5) * 1.0 + abs(Float(i - 9)) * 0.8
+            let wide = 6.5 + Float(i * 5 % 3) * 1.3
+            var b = [box(x, tall / 2, -8 - Float(i % 3) * 2, wide, tall, 8, [0xb09a86, 0xa9806a, 0xc9bfae, 0x9aa3a8][i * 3 % 4])]
+            for y in stride(from: Float(1.8), to: tall - 0.8, by: 2.1) {
+                b.append(box(x, y, -3.96 - Float(i % 3) * 2, wide * 0.86, 0.8, 0.1, 0x5d6b77))
+            }
+            if i % 2 == 0 {
+                for k in 0..<3 {
+                    b.append(ball(x + 3.2 + Float(k) * 1.7, 1.3 + Float(k % 2) * 0.4, -1.5, 1.5, 1.6, 1.3, 0x5f7d4e))
+                }
+            }
+            return b
+        }
 }

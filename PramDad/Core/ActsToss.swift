@@ -43,12 +43,15 @@ public struct Rock: Act {
         b.late = true
         b.ground = place == "soho" ? .grass : .pave
         switch place {
-        case "museum": b.pieces = [.init("british_museum", 0, 0, -170)]
+        case "museum": b.pieces = [.init("british_museum", 6, 0, -245, way: -0.55)]
         case "soho":
             b.trees = Acts.park(-9)
-            b.pieces = [.init("park_bench", -2.4, 0, -2.2, way: 3.54)]
+            b.pieces = [.init("park_bench", 0.9, 0, -2.4, way: 3.0)]
         default:
-            b.pieces = [.init("wall", 0, 0, -3.2), .init("river", 0, -0.5, -33), .init("tower_bridge", -46, -7, -190, way: 1.2)]
+            b.pieces = [
+                .init("wall", 0, 0, -3.2), .init("river", 0, -0.5, -33), .init("bank", 0, 0, -62),
+                .init("tower_bridge", 70, 5, -330)
+            ]
         }
         return b
     }
@@ -117,16 +120,16 @@ public struct Rock: Act {
             f.dad.speed = u < 0.95 ? 0.5 : 0
         }
         if place == "soho" {
-            f.folk.append((9, Frame.Pose(-2.4, 0, -2.1, 0.4, "sit")))
+            f.folk.append((9, Frame.Pose(0.9, 0, -2.3, -0.15, "sit")))
         } else {
             f.props.append(
                 Frame.Prop(
                     "gull", place == "museum" ? 0.95 : -0.75, place == "museum" ? 0 : 0.91, place == "museum" ? -0.7 : -3.1,
                     way: end.on ? -0.9 : -0.3, size: 1.7))
         }
-        f.eye = place == "museum" ? [0.4, 1.95, 3.6] : [0.55, 2.75, 2.75]
-        f.aim = place == "museum" ? [0, 0.98, -0.15] : [-0.32, 0.98, 0]
-        f.lens = place == "museum" ? 46 : 50
+        f.eye = place == "museum" ? [0.4, 1.95, 3.6] : [-1.0, 2.25, 3.9]
+        f.aim = place == "museum" ? [0, 0.98, -0.15] : [-0.16, 1.0, -0.2]
+        f.lens = 48
         return f
     }
 }
@@ -179,7 +182,12 @@ public struct Toss: Act {
             .init("street_lamp", -3.6, 0, -4.6)
         ]
         b.trees = Acts.park(-11)
-        if what == .toys { b.pieces = [.init("park_bench", 2.6, 0, -3.0, way: 2.74), .init("street_lamp", -3.2, 0, -4.4)] }
+        if what == .toys {
+            b.pieces = [
+                .init("terrace", 0, 0, -26), .init("park_bench", 2.6, 0, -3.0, way: 2.74), .init("street_lamp", -3.2, 0, -4.4)
+            ]
+            b.trees = [(1, -8, -14, 0.5), (2, 8.5, -13, 0.5)]
+        }
         return b
     }
     public var panel: Panel {
@@ -244,7 +252,7 @@ public struct Toss: Act {
                         ? (splats > 1
                             ? "She ate one! Nearly one. I'm wearing the other eight."
                             : "Clean shirt! Oh. She's saved the last one for me.")
-                        : "A lady's brought the giraffe back. She's staying for the next one."))
+                        : "A lady's brought the giraffe back. She's staying to watch."))
             if what == .carrots { splats = min(5, splats + 1) }
         }
         return out
@@ -255,8 +263,8 @@ public struct Toss: Act {
         f.riding = what != .toys
         f.bea = Frame.Pose(0, 0, 0, 0, end.on ? "play" : next > (easy ? 1.0 : 0.7) ? "up" : "play")
         if what == .toys {  // in her bouncy seat, to aim
-            f.bea = Frame.Pose(0, 0.02, 0.95, 0, "play", tip: -0.42)
-            f.props.append(Frame.Prop("bouncer", 0, 0, 0.92))
+            f.bea = Frame.Pose(0, 0.02, 0.65, 0, "play", tip: -0.42)
+            f.props.append(Frame.Prop("bouncer", 0, 0, 0.62))
         }
         f.mood = "happy"
         f.dad = Frame.Pose(
@@ -277,8 +285,8 @@ public struct Toss: Act {
         }
         f.props += landed
         if end.on, what == .toys {
-            f.folk.append((6, Frame.Pose(0.62, 0, -0.75, -0.3, "hello")))
-            f.props.append(Frame.Prop("giraffe", 0.50, 1.18, -0.38, way: -0.4, size: 1.5))
+            f.folk.append((11, Frame.Pose(0.62, 0, -0.75, -0.3, "hello")))
+            f.props.append(Frame.Prop("giraffe", 0.60, 0.92, -0.36, way: -0.4, size: 1.5))
         }
         f.eye = [0.12, 1.75, what == .toys ? 3.9 : 4.0]
         f.aim = [0, what == .toys ? 1.0 : 1.24, -0.2]

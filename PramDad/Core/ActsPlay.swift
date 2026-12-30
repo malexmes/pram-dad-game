@@ -38,9 +38,10 @@ public struct Pigeon: Act {
         var b = Backdrop()
         b.ground = .pave
         b.pieces = [
-            .init("park_bench", 2.9, 0, -3.0, way: 2.64), .init("street_lamp", -3.4, 0, -5), .init("litter_bin", 4.2, 0, -3.4)
+            .init("terrace", 2, 0, -27), .init("park_bench", 2.9, 0, -3.0, way: 2.64), .init("street_lamp", -3.4, 0, -5),
+            .init("litter_bin", 4.2, 0, -3.4)
         ]
-        b.trees = Acts.park(-12)
+        b.trees = [(1, -8, -14, 0.5), (0, 8.5, -13, 0.5)]
         return b
     }
     public var panel: Panel {

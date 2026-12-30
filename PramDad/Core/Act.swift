@@ -65,6 +65,7 @@ public struct Frame {
     public var pram: Pose?, riding = false  // she is in the pram, so only her movement and her tip are used
     public var folk: [(seed: Int, pose: Pose)] = [], props: [Prop] = []
     public var eye: SIMD3<Float> = [0.4, 1.4, 3.9], aim: SIMD3<Float> = [0, 0.8, 0], lens: Float = 44, stains = 0
+    public var face = ""  // Dad's: "glad", "wow", or nothing in particular, when it goes by what has just happened
     public init() {}
 }
 
@@ -95,6 +96,25 @@ public enum Acts {
         case "southken": Sandwich()
         case "roundhall": Potty(easy: easy)
         default: stop.hasPrefix("end") ? Finale(Int(stop.dropFirst(3)) ?? 1) : nil
+        }
+    }
+    /// Where the camera stands on a phone: a little further back than an act asks for, and looking a little higher, so that nobody's face is
+    /// ever behind what somebody is saying, or anybody's feet behind the buttons.
+    public static func view(_ f: Frame, _ p: Panel, last: Bool) -> (aim: SIMD3<Float>, lens: Float) {
+        guard !last, !p.lens else { return (f.aim, f.lens) }
+        let d = f.aim - f.eye
+        let far = (d.x * d.x + d.y * d.y + d.z * d.z).squareRoot()
+        return (f.aim + [0, far * 0.045, 0], f.lens * 1.06)
+    }
+    /// What Dad's face does when something happens, and for how long.
+    public static func face(_ e: Event) -> (String, Float)? {
+        guard case .play(let s) = e else { return nil }
+        switch s {
+        case .good, .fanfare, .cheer: return ("glad", 4)
+        case .giggle: return ("glad", 2)
+        case .poor, .cry: return ("wow", 1.7)
+        case .honk, .woof: return ("wow", 1.1)
+        default: return nil
         }
     }
     static func ease(_ x: Float) -> Float {

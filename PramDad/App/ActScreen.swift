@@ -71,8 +71,11 @@ struct ActScreen: View {
                 Image(systemName: "pause.fill").font(.system(size: 19))
             }.buttonStyle(Round()).accessibilityLabel("Pause")
             VStack(spacing: 7) {
-                Text(k.hint).font(.text(18, bold: true)).multilineTextAlignment(.center).fixedSize(
-                    horizontal: false, vertical: true)
+                // while somebody is talking, what they say has the room
+                if g.bubble == nil || k.lens || k.meter == nil {
+                    Text(k.hint).font(.text(18, bold: true)).multilineTextAlignment(.center).fixedSize(
+                        horizontal: false, vertical: true)
+                }
                 if let m = k.meter { Bar(value: m, tint: Ink.green, height: 10) }
             }.padding(.horizontal, 14).padding(.vertical, 9).frame(maxWidth: .infinity, minHeight: 52).background(
                 RoundedRectangle(cornerRadius: 14).fill(Ink.paper)
@@ -130,7 +133,7 @@ struct Speech: View {
         VStack(alignment: .leading, spacing: 0) {
             Text(b.who).font(.text(13, bold: true)).foregroundStyle(b.who == "Dad" ? Ink.green : Ink.red)
             Text(b.text).font(.biro(22)).fixedSize(horizontal: false, vertical: true)
-        }.padding(.horizontal, 15).padding(.vertical, 9).frame(maxWidth: 310, alignment: .leading).background(
+        }.padding(.horizontal, 15).padding(.vertical, 9).frame(maxWidth: 372, alignment: .leading).background(
             RoundedRectangle(cornerRadius: 14).fill(Ink.paper.opacity(0.96))
         ).transition(.scale(scale: 0.9).combined(with: .opacity)).allowsHitTesting(false)
     }
