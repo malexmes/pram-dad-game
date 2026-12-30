@@ -25,6 +25,8 @@ App     screens, sound, saves, and the Director, which joins it all up
 | `Steer` | Thumb to direction and speed, reverse, easy turns |
 | `Laughs` | Work calls, more of Nearly Nigel, and what is said in the walking race |
 | `Words` | Everything Dad and the baby say |
+| `Act`, `Acts...`, `Finale` | The scene at each stop and the last scene of each day: who stands where, what they say, what the thumb does. Every one ends by itself, and a test proves it |
+| `Bits` | Small things made of boxes, balls and rods: a bottle, a carrot, a pigeon in a paper hat |
 | `Green`, `GreenWords` | Teapot Green: who runs where, what needs a hand, and the jokes |
 
 ## World: what you see
@@ -38,13 +40,14 @@ App     screens, sound, saves, and the Director, which joins it all up
 | `Family`, `DadFigure`, `BabyFigure`, `PramFigure` | The stars |
 | `ChaseCamera`, `Light`, `Rain`, `Surface`, `Trees` | How it looks |
 | `Regulars`, `Racer` | Nearly Nigel, the fundraisers, and Doreen and Ron with the walking frame |
+| `ActScene` | Draws any scene from `Act` |
 | `GreenScene` | The playground, its children and its camera |
 | `StreetSet`, `Props`, `Shapes` | The coffee cart, arrows and things to spot |
 | `Stage`, `SetPiece` | Small sets: cover, home, platform, train, steps, asking |
 
 ## App: what you touch
 
-`Director` runs the day and is the only thing that changes it. Each screen has a small file. `Play` and `MiniGame` are the twelve little games. `Stick` is the thumb ring and the run button. `DirectorWalk` is what happens between stops: giggles, races, builders' steps. `DirectorRush`, `PlayRush` and `RushScreens` are All at Once. `Sound` makes every note in code. `Bot` plays the game by itself in the simulator and is not in the version for phones.
+`Director` runs the day and is the only thing that changes it. Each screen has a small file. `Play` and `MiniGame` are the twelve little games. `Stick` is the thumb ring and the run button. `DirectorActs` and `ActScreen` show the scene at each stop. `DirectorTrouble` is what goes wrong and how it is put right. `DirectorWalk` is what happens between stops: giggles, races, builders' steps. `DirectorRush`, `PlayRush` and `RushScreens` are All at Once. `Sound` makes every note in code. `Bot` plays the game by itself in the simulator and is not in the version for phones.
 
 ## Decisions
 
