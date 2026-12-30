@@ -44,6 +44,7 @@ Times are GMT. "Look test" means a picture of the models, made on a computer. "I
 | 02:55 | Dad goes round a stopped car and never through it. He stops running about five metres before a road | Tested in the iOS simulator |
 | 04:20 | Beside water Dad walks at the edge and she walks on his far side. Leaves close to the camera no longer hide him | Tested in the iOS simulator: all nine play-throughs of `3fda094`, no crash |
 | 15:00 | A seventh and last day: Teapot Green, a made-up playground laid out like a giant's breakfast, with other children running about. Dad stays close and helps | Built |
+| 16:44 | In its first test Dad got stuck against the slide. It is solid now, there is a way round everything, and a new check looks for corners that could hold him | Tested in the iOS simulator: all ten play-throughs of `14ff8d8`, no crash |
 
 ## Pictures from the app, 29 December 2026
 
