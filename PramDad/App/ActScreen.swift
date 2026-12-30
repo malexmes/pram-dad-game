@@ -47,8 +47,10 @@ struct ActScreen: View {
                     Button {
                         s.tap(i)
                     } label: {
-                        Circle().fill(Ink.yellow.opacity(0.35)).overlay(Circle().stroke(Ink.ink, lineWidth: 2.5)).frame(
-                            width: 62, height: 62)
+                        let on = k.asking?.contains(i) ?? true
+                        Circle().fill(Ink.yellow.opacity(k.asking == nil ? 0.35 : 0.01)).overlay(
+                            Circle().stroke(on ? Ink.yellow : .clear, lineWidth: 5)
+                        ).frame(width: 66, height: 66)
                     }.buttonStyle(.plain).position(x: k.spots[i].x - o.x, y: k.spots[i].y - o.y).accessibilityLabel(
                         "Piece \(i + 1)")
                 }
@@ -106,7 +108,8 @@ struct ActScreen: View {
             Button(k.buttons[0]) { s.tap(0) }.buttonStyle(BigButton())
         } else if !k.buttons.isEmpty {
             LazyVGrid(
-                columns: [GridItem](repeating: GridItem(.flexible(), spacing: 10), count: k.buttons.count == 4 ? 2 : 3),
+                columns: [GridItem](
+                    repeating: GridItem(.flexible(), spacing: 10), count: k.buttons.count % 2 == 0 && k.buttons.count < 6 ? 2 : 3),
                 spacing: 10
             ) {
                 ForEach(k.buttons.indices, id: \.self) { i in

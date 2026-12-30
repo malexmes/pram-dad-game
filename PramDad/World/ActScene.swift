@@ -276,7 +276,7 @@ final class ActScene {
         for (i, c) in most { _ = thing(i, c - 1) }
         for face in ["glad", "wow"] where !(act is Finale) { dad.face = face }
         riding = nil
-        move(0.016)
+        for _ in 0..<8 { move(0.05) }  // everybody's already doing it when the page opens
         // all in the first picture, behind the loading page, so that nothing is made ready in the middle
         things.values.joined().forEach { $0.isHidden = false }
         folk.values.forEach { $0.root.isHidden = false }

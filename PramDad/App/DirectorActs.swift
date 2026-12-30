@@ -5,7 +5,7 @@ import SwiftUI
 final class ActPlay: ObservableObject {
     struct Glass: Equatable {
         var hint = "", buttons: [String] = [], hold: String?, slide = false, meter: Double?, note: String?, white = false,
-            spots: [CGPoint] = [], lens = false, still = false
+            spots: [CGPoint] = [], asking: Set<Int>?, lens = false, still = false
     }
     @Published var scene: ActScene?
     @Published var glass = Glass()
@@ -25,6 +25,7 @@ final class ActPlay: ObservableObject {
             p.hint, p.buttons, p.hold, p.slide, p.note, p.white, p.lens, p.still
         )
         g.meter = p.meter.map { ($0 * 50).rounded() / 50 }
+        g.asking = p.asking
         if let view, !p.targets.isEmpty {
             g.spots = p.targets.map {
                 let q = view.projectPoint(SCNVector3($0.x, $0.y, $0.z))

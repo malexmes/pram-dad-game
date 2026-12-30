@@ -296,6 +296,7 @@ public struct Party: Act {
     public var panel: Panel {
         var p = Panel(end.on ? "Happy nearly birthday to you" : "Tap whoever's asking, before they help themselves.")
         p.meter = Double(min(1, Float(served + helped) / Float(total)))
+        p.asking = Set(asking.indices.filter { asking[$0] > 0 })
         if !end.on { p.targets = Party.seats.enumerated().map { [$1.x, $0 == 0 ? 0.55 : 0.38, $1.z] } }
         return p
     }

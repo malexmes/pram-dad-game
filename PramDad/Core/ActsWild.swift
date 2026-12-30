@@ -332,7 +332,7 @@ public struct Potty: Act {
     let easy: Bool
     private var t: Float = 0, done: Float = 0, noise: [Float] = [0, 0, 0, 0], next: Float = 1.4, heard = 0, hushed = 0,
         put: Float = 0, end = Curtain(), said: Float = 2.5, k = 0
-    static let who: [(x: Float, z: Float)] = [(-1.05, -1.9), (-0.40, -2.35), (0.28, -2.35), (0.92, -1.9)]
+    static let who: [(x: Float, z: Float)] = [(-0.34, -2.1), (0.20, -2.35), (0.74, -2.35), (1.16, -1.9)]
     private var hush = Lines([
         "Shh! Sorry. She's busy.", "Not the trumpet! Not yet!", "Could you sneeze quietly? Thank you. Into a scarf.",
         "Ice cream van! Read the room!"
@@ -359,6 +359,7 @@ public struct Potty: Act {
                 ? "She did it! On the potty!"
                 : put > 0 ? "Not now. She's lost her place." : "She needs quiet. Tap anybody who's about to make a noise.")
         p.meter = Double(min(1, done))
+        p.asking = Set(noise.indices.filter { noise[$0] > 0 })
         if !end.on { p.targets = Potty.who.map { [$0.x, 1.45, $0.z] } }
         return p
     }
@@ -420,7 +421,7 @@ public struct Potty: Act {
             f.bea.y = abs(sinf(t * 6)) * 0.10
             f.mood = "happy"
         }
-        f.dad = Frame.Pose(-0.50, 0, end.on && !up ? -0.1 : 0.0, 0.4, end.on ? "cheer" : put > 0 ? "shy" : "lend")
+        f.dad = Frame.Pose(-0.54, 0, end.on && !up ? -0.1 : 0.0, 0.4, end.on ? "cheer" : put > 0 ? "shy" : "lend")
         for (i, p) in Potty.who.enumerated() {
             f.folk.append((i * 5 + 1, Frame.Pose(p.x, 0, p.z, -p.x * 0.18, end.on ? "hello" : "idle")))
             let n = noise[i]
@@ -437,9 +438,9 @@ public struct Potty: Act {
         }
         f.props.append(
             Frame.Prop(
-                "trumpet", end.on ? 0.66 : 0.86, end.on ? 1.62 : 1.18, -1.62, way: end.on ? -1.15 : -0.1,
+                "trumpet", end.on ? 0.90 : 1.10, end.on ? 1.62 : 1.18, -1.62, way: end.on ? -1.15 : -0.1,
                 tip: end.on ? -0.35 : 0.5, size: 1.5))
-        f.pram = Frame.Pose(1.25, 0, -1.0, -0.6, "")
+        f.pram = Frame.Pose(1.45, 0, -2.7, -0.6, "")
         f.eye = [0.1, 1.6, 4.1]
         f.aim = [0.03, 0.98, -0.3]
         f.lens = 46

@@ -97,7 +97,7 @@ public struct Finale: Act {
             f.mood = "happy"
             let k = Acts.ease((t - 1.5) / 1.6)
             f.props = [
-                Frame.Prop("ricecake", Acts.mix(0.20, -0.14, k), 0.32, 0.45, tip: 0.8, size: 1.25),
+                Frame.Prop("ricecake", Acts.mix(0.20, -0.14, k), 0.29, 0.45, tip: 0.8, size: 0.85),
                 Frame.Prop("cake", 0.40, 0, 0.85, size: 0.6), Frame.Prop("rug", 0, 0, 0.2)
             ]
             f.face = t > 2.6 ? "glad" : ""

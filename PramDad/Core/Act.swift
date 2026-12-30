@@ -31,6 +31,8 @@ public struct Hand: Equatable {
 public struct Panel {
     public var hint: String, buttons: [String] = [], hold: String?, slide = false, meter: Double?, note: String?, white = false,
         targets: [SIMD3<Float>] = [], lens = false, still = false
+    /// Which of the targets want ringing, when it isn't all of them. The rest can still be tapped, and nobody has a ring on their face.
+    public var asking: Set<Int>?
     public init(_ hint: String) { self.hint = hint }
 }
 /// The place: what is underfoot and what is behind.
@@ -101,9 +103,11 @@ public enum Acts {
     /// Where the camera stands on a phone: a little further back than an act asks for, and looking a little higher, so that nobody's face is
     /// ever behind what somebody is saying, or anybody's feet behind the buttons.
     public static func view(_ f: Frame, _ p: Panel, last: Bool) -> (aim: SIMD3<Float>, lens: Float) {
-        guard !last, !p.lens else { return (f.aim, f.lens) }
+        guard !p.lens else { return (f.aim, f.lens) }
         let d = f.aim - f.eye
         let far = (d.x * d.x + d.y * d.y + d.z * d.z).squareRoot()
+        // at the end of a day the words are along the bottom instead
+        if last { return (f.aim - [0, far * 0.075, 0], f.lens * 1.06) }
         return (f.aim + [0, far * 0.045, 0], f.lens * 1.06)
     }
     /// What Dad's face does when something happens, and for how long.
