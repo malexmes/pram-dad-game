@@ -19,4 +19,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "film-${{ matrix.eps }}-${{ matrix.mac }}", path: shots, retention-days: 30, if-no-files-found: ignore }
-# last asked for: the last day, at the playground
+# last asked for: the last day again, after Dad stopped wading through the slide

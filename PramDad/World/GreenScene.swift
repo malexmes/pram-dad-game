@@ -11,7 +11,8 @@ final class GreenScene: Steered {
     var onEvents: ([Green.Event]) -> Void = { _ in }
     private let dad: DadFigure, bea: BabyFigure, pram: PramFigure
     private var kids: [BabyFigure] = [], grown: [Walker] = [], parts: [SCNNode] = [], drive = Steer(), at = Spot(-0.4, 11.6)
-    private var walls = Walls(), eye = SIMD3<Float>(-0.4, 3, 16), aim = SIMD3<Float>(0, 1, 9), was = false, bearing: Float = .pi
+    private var walls = Green.walls(), eye = SIMD3<Float>(-0.4, 2.7, 13.5), aim = SIMD3<Float>(0, 1, 9), was = false,
+        bearing: Float = .pi
     private var last: CFTimeInterval = 0, link: CADisplayLink?, target: Proxy?
 
     private final class Proxy {
@@ -50,7 +51,6 @@ final class GreenScene: Steered {
         toys()
         ground(ease)
         light(ease)
-        fence()
         drive.heading = .pi
         camera.camera = Light.camera(50, near: 0.15, far: 400)
         move(0.016)
@@ -161,6 +161,9 @@ final class GreenScene: Steered {
             let f = SIMD3<Float>(sinf(bearing), 0, cosf(bearing))
             want = me - f * 4.5 + [0, 2.75, 0]
             see = me + f * 2.6 + [0, 0.85, 0]
+            // inside the fence, and never through the sign
+            let out = hypotf(want.x / 15.4, want.z / 13.4)
+            if out > 1 { want = [want.x / out, want.y, want.z / out] }
             // over the top of the teapot and the toast, never through them
             for (c, r, high) in [
                 (SIMD2<Float>(0, -8.5), Float(3.4), Float(5.4)), ([-7.3, 6.4], 3.4, 3.4), ([10.1, -8], 2.9, 4.4)
@@ -186,7 +189,7 @@ final class GreenScene: Steered {
         case .gate, .home: (.pi - 0.45, 3.9)
         case .teapot: green.k % 2 == 0 ? (-0.15, 4.4) : (0.1, 6.2)
         case .lemon: green.k == 2 ? (.pi - 0.15, 6.6) : (.pi + 0.5, 4.4)
-        case .spoon: (.pi - 0.55, 4.6)
+        case .spoon: (.pi - 1.0, 4.6)
         case .jelly: green.k == 1 ? (.pi - 0.3, 4.5) : (1.2, 4.3)
         case .swing: (0.45, 4.7)
         }
@@ -232,6 +235,8 @@ final class GreenScene: Steered {
         func flat(_ picture: String, _ w: CGFloat, _ l: CGFloat, _ each: Float, _ p: SIMD3<Float>) {
             let g = SCNPlane(width: w, height: l)
             let m = Surface.picture(picture, rough: 0.95)
+            // as bright as the parks on the map
+            if picture == "grass.jpg" { m.shaderModifiers = [.surface: "_surface.diffuse.rgb *= float3(2.4, 2.9, 1.7);"] }
             m.diffuse.contentsTransform = SCNMatrix4MakeScale(Float(w) / each, Float(l) / each, 1)
             g.firstMaterial = m
             let n = SCNNode(geometry: g)
@@ -315,38 +320,9 @@ final class GreenScene: Steered {
         fill.simdPosition = [10, 8, -14]
         fill.simdLook(at: .zero, up: [0, 1, 0], localFront: [0, 0, -1])
         Light.apply(Light.mood(.sun, late: false), to: scene, sun: sun.light)
+        scene.lightingEnvironment.intensity = 1.5
         scene.rootNode.add(sun, fill)
     }
-    /// What Dad can't walk through. Nobody walks in front of a swing.
-    private func fence() {
-        func ring(_ x: Float, _ z: Float, _ rx: Float, _ rz: Float, _ n: Int) {
-            for i in 0..<n {
-                let (a, b) = (Float(i) / Float(n) * 2 * .pi, Float(i + 1) / Float(n) * 2 * .pi)
-                walls.add(x + sinf(a) * rx, z + cosf(a) * rz, x + sinf(b) * rx, z + cosf(b) * rz)
-            }
-        }
-        ring(0, 0, 16.4, 14.4, 40)
-        ring(0, -8.5, 2.45, 2.45, 16)
-        ring(-9, -3, 1.05, 1.05, 10)
-        ring(8.6, 1.4, 1.65, 1.65, 12)
-        ring(5.2, 8.2, 0.65, 0.65, 8)
-        ring(-0.4, 3.4, 1.0, 1.0, 10)
-        ring(-1.9, 4.3, 0.75, 0.75, 8)
-        ring(-4.7, 12.0, 0.6, 0.6, 8)
-        for p in Green.grown { ring(Float(p.at.x), Float(p.at.z), 0.25, 0.25, 6) }
-        walls.add(-1.6, -7.0, -3.0, -5.6)  // the steps
-        walls.add(-2.1, -6.4, -2.9, -5.6)
-        walls.add(1.5, -7.5, 5.5, -4.65)  // the spout
-        walls.add(2.7, 8.2, 7.6, 8.2)  // the spoon
-        for i in 0..<5 { walls.add(-9.4 + Float(i) * 1.05, 5.5, -9.4 + Float(i) * 1.05, 7.3) }  // the toast
-        for (a, b, c, d) in [(Float(8.1), Float(-9.05), Float(12.1), Float(-9.05)), (8.1, -6.9, 12.1, -6.9)] {
-            walls.add(a, b, c, d)
-        }
-        walls.add(8.1, -9.05, 8.1, -6.9)
-        walls.add(12.1, -9.05, 12.1, -6.9)
-        walls.add(-3.8, 12.5, -2.2, 12.5)  // the bench
-    }
-
     /// For the test player: the thumb it would need to get to where Dad should be.
     func steer() {
         guard green.mode != .act, !green.near else {

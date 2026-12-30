@@ -4,6 +4,7 @@ import XCTest
 
 /// Plays the whole playground, with a dad who keeps up, a dad who dawdles and every number of children.
 final class GreenTests: XCTestCase {
+    private let walls = Green.walls()
     private func play(seed: UInt64, kids: Int, pace: Float, lag: Float, dt: Float = 1 / 30) -> (Green, Float, [String]) {
         var g = Green(seed: seed, kids: kids)
         var me = Spot(-0.4, 11.6)
@@ -20,7 +21,10 @@ final class GreenTests: XCTestCase {
                 idle = lag
             } else if !g.near && idle < 0 && me.far(to) > 0.2 {
                 let w = Green.ahead(me, to)
-                me = Spot(me.x + Double(sinf(w) * pace * dt), me.z + Double(cosf(w) * pace * dt))
+                me =
+                    walls.slide(
+                        Spot(me.x + Double(sinf(w) * pace * dt), me.z + Double(cosf(w) * pace * dt)), radius: 0.34
+                    ).0
                 speed = pace
             }
             _ = g.tick(dt, me: me, way: 0, speed: speed)
@@ -51,6 +55,30 @@ final class GreenTests: XCTestCase {
         XCTAssertFalse(g.near)
         XCTAssertTrue(g.tap().isEmpty)
         XCTAssertLessThan(g.bea.far(g.turn.at), 20)
+    }
+    /// From anywhere on the lawn, to each thing, against the same walls as the player.
+    func testNoCornerHoldsDad() {
+        var stuck: Set<String> = []
+        for t in Green.turns {
+            for s in t.steps.prefix(1) {
+                let to = Spot(Double(s.dad.x), Double(s.dad.z))
+                for i in stride(from: -15.0, through: 15, by: 1.1) {
+                    for k in stride(from: -13.0, through: 13, by: 1.1) {
+                        var me = Spot(i, k)
+                        guard Green.inside(me), !walls.slide(me, radius: 0.34).1 else { continue }
+                        if Green.round.contains(where: { $0.at.far(me) < $0.r - 0.6 }) { continue }
+                        var n = 0
+                        while me.far(to) > 0.9 && n < 900 {
+                            let w = Green.ahead(me, to)
+                            me = walls.slide(Spot(me.x + Double(sinf(w)) * 0.06, me.z + Double(cosf(w)) * 0.06), radius: 0.34).0
+                            n += 1
+                        }
+                        if n >= 900 { stuck.insert("\(t.thing) from \(i) \(k): stops at \(me)") }
+                    }
+                }
+            }
+        }
+        XCTAssertEqual(stuck.sorted().prefix(12), [])
     }
     func testWordsFit() {
         for t in Green.turns {

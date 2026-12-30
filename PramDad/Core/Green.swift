@@ -336,8 +336,9 @@ public struct Green {
 
     /// Everything that anybody has to walk round, as circles that never touch each other.
     static let round: [(at: Spot, r: Double)] = [
-        (Spot(1.1, -7), 4.55), (Spot(-9, -3), 2.5), (Spot(10.1, -8), 2.6), (Spot(8.6, 1.4), 2.0), (Spot(-7.3, 6.4), 3.1),
-        (Spot(5.2, 8.2), 2.9), (Spot(-1.15, 3.85), 1.8), (Spot(-3.9, 11.9), 1.4), (Spot(4.5, 12.2), 0.8)
+        (Spot(1.1, -7), 5.35), (Spot(-9, -3), 2.5), (Spot(10.1, -8), 2.6), (Spot(8.6, 1.4), 2.0), (Spot(-7.3, 6.4), 3.1),
+        (Spot(5.2, 8.2), 2.9), (Spot(-1.15, 3.85), 1.8), (Spot(-3.9, 11.9), 1.4), (Spot(4.5, 12.2), 0.8), (Spot(7.7, -2.9), 0.75),
+        (Spot(1.7, 10.4), 0.8)
     ]
     static let hide = Spot(-6.775, 6.4)
     static let open: [Spot] = [
@@ -345,7 +346,14 @@ public struct Green {
         Spot(-12, 4), Spot(2, 6), Spot(-4, -1.2)
     ]
     /// The way to go next: straight there, or along the edge of whatever is in between.
-    public static func ahead(_ p: Spot, _ g: Spot) -> Float {
+    public static func ahead(_ p: Spot, _ goal: Spot) -> Float {
+        var g = goal
+        // beside a thing, but on its other side: round the outside first, then in
+        for c in round where g.far(c.at) < c.r - 0.05 {
+            let out = atan2(g.x - c.at.x, g.z - c.at.z)
+            let off = Double(Steer.wrap(Float(atan2(p.x - c.at.x, p.z - c.at.z) - out)))
+            if abs(off) > 0.2 && p.far(goal) > 1 { g = Spot(c.at.x + sin(out) * (c.r + 0.1), c.at.z + cos(out) * (c.r + 0.1)) }
+        }
         let (gx, gz) = (g.x - p.x, g.z - p.z)
         let far = max(0.001, (gx * gx + gz * gz).squareRoot())
         var best = far
@@ -357,7 +365,9 @@ public struct Green {
             guard along > 0, along - c.r < best, abs(side) < c.r else { continue }
             let d = max(0.001, (x * x + z * z).squareRoot())
             let turn = d > c.r + 0.05 ? asin(min(1, (c.r + 0.1) / d)) : 1.75
-            way = atan2(x, z) + (side >= 0 ? -turn : turn)
+            // the swings have the fence on one side: there is only one way round them
+            let left = c.r == 2.6 && p.x > 9 ? c.at.z > p.z : side >= 0
+            way = atan2(x, z) + (left ? -turn : turn)
             best = max(0, along - c.r)
         }
         return Float(way)
@@ -419,8 +429,8 @@ public struct Green {
 
     /// The other grown-ups. There is one beside every child who is on something.
     public static let grown: [Grown] = [
-        Grown(at: Spot(11, -9.65), way: 0, clip: "idle"), Grown(at: Spot(2.7, 9.6), way: .pi, clip: "idle"),
-        Grown(at: Spot(12.3, 2.4), way: -1.8, clip: "idle"), Grown(at: Spot(7.0, -3.4), way: -2.2, clip: "idle"),
+        Grown(at: Spot(11, -9.65), way: 0, clip: "idle"), Grown(at: Spot(1.7, 10.4), way: 2.1, clip: "idle"),
+        Grown(at: Spot(12.3, 2.4), way: -1.8, clip: "idle"), Grown(at: Spot(7.7, -2.9), way: -2.2, clip: "idle"),
         Grown(at: Spot(4.5, 12.2), way: 2.9, clip: "hello"), Grown(at: Spot(-3.0, 12.42), way: .pi, clip: "sit")
     ]
     private mutating func seats() {

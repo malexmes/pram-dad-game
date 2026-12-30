@@ -30,7 +30,7 @@ struct GreenScreen: View {
                 }.buttonStyle(Round()).accessibilityLabel("Pause")
                 Spacer(minLength: 0)
                 VStack(spacing: 5) {
-                    Text("Teapot Green").font(.loud(18))
+                    Text("Teapot Green").font(.loud(17)).lineLimit(1).fixedSize()
                     HStack(spacing: 5) {
                         ForEach(0..<Green.turns.count, id: \.self) { i in
                             Circle().fill(i < p.done ? Ink.green : i == p.done ? Ink.yellow : Ink.ink.opacity(0.14)).frame(
