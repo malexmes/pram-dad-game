@@ -39,7 +39,8 @@ struct Growth {
     let months: Double, length: Float, head: Float  // metres; head size against a one-year-old of the same length
     static func at(_ m: Double) -> Growth {
         let t: [(Double, Float, Float)] = [
-            (2, 0.571, 38.25), (5, 0.640, 41.46), (8, 0.687, 43.37), (11, 0.728, 44.58), (16, 0.786, 45.87), (23, 0.855, 47.04)
+            (2, 0.571, 38.25), (5, 0.640, 41.46), (8, 0.687, 43.37), (11, 0.728, 44.58), (16, 0.786, 45.87), (23, 0.855, 47.04),
+            (30, 0.907, 47.93)
         ]
         let a = t.min { abs($0.0 - m) < abs($1.0 - m) }!
         return Growth(months: m, length: a.1, head: a.2 / (a.1 * 100) / 0.607)

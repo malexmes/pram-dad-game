@@ -20,12 +20,14 @@ final class BabyFigure {
     }
     var mood: BabyMood = .calm { didSet { if mood != oldValue { wear() } } }
     var older: Bool { months >= 10 }
-    init(look: Look, months: Double) {
+    private let light: Bool  // half the triangles, for the other children
+    init(look: Look, months: Double, light: Bool = false, feet: Bool = false) {
         self.look = look
+        self.light = light
         self.months = months
         grown = Growth.at(months)
         size = grown.length / 1.75
-        place = months < 6 ? .cot : .seat
+        place = feet ? .feet : months < 6 ? .cot : .seat
         wear()
     }
     private var face: String {
@@ -57,7 +59,7 @@ final class BabyFigure {
                 id,
                 dyes: Family.dyes([
                     f.babyHair, knit, knit, older ? 0x4a5f78 : 0x8aa0a8, older ? 0x8a5c38 : 0xb98f5e, hat, 0xf2eee2
-                ]), part: place == .feet ? .whole : .above, start: clip)
+                ]), part: place == .feet ? (light ? .half : .whole) : .above, start: clip)
         else { return }
         p.headSize = grown.head
         p.root.simdScale = [size, size, size]

@@ -163,7 +163,35 @@ public enum Story {
             ], start: 675, bath: 1050,
             decay: [.food: 0.24, .happiness: 0.20, .comfort: 0.12, .rest: 0.14, .cleanliness: 0.12, .warmth: 0.06, .fun: 0.24],
             weather: [.sun, .cold, .cloud], outfit: "The trusty gilet. It's mostly snacks now.",
-            finale: "She walked the last bit home, holding your hand. Look how far you've both come.", slots: 7)
+            finale: "She walked the last bit home, holding your hand. Look how far you've both come.", slots: 7),
+        Episode(
+            id: 7, title: "Teapot Green", age: "Two and a bit", months: 30,
+            blurb:
+                "One last day out. There's a playground she's heard about from a boy called Rufus. It isn't on any map. Rufus is two.",
+            change: "Runs everywhere. Asks why. Isn't listening to the answer.",
+            pram: "Buggy. It carries the coats now", arrival: "London Blackfriars",
+            stops: [
+                Stop(
+                    id: "southken", name: "South Kensington", job: "Lunch on a bench, cut the right way", game: .catching,
+                    care: .feed,
+                    done: "She wanted squares. You cut squares. She wanted triangles. You cut triangles. She wanted it whole.",
+                    km: 2.4),
+                Stop(
+                    id: "roundhall", name: "the big round hall", job: "The potty. Now. Right now", game: .dash, care: .change,
+                    done: "She did it! On the potty! You cheered. A coach party cheered. Somebody inside played a trumpet.",
+                    km: 2.5),
+                Stop(
+                    id: "green", name: "Teapot Green", job: "Let her run. Stay close. Bring rice cakes", game: .catching,
+                    care: nil,
+                    done:
+                        "She fell asleep on your shoulder before the gate had shut. You carried her, and pushed an empty pram. You'd forgotten how light it is.",
+                    km: 2.5)
+            ], start: 665, bath: 1050,
+            decay: [.food: 0.24, .happiness: 0.16, .comfort: 0.12, .rest: 0.13, .cleanliness: 0.11, .warmth: 0.06, .fun: 0.24],
+            weather: [.sun, .cloud], outfit: "A clean shirt! It lasted until the front door.",
+            finale:
+                "She doesn't need the pram much now. You still packed eleven muslins. She's asked to go again tomorrow. So have you.",
+            slots: 7)
     ]
     /// Small errands for the days with no plan. Each is one place and one little game.
     public static let errands: [Stop] = [

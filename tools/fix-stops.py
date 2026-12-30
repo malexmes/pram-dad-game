@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Moves the start and finish of every stop on to ground a pram can reach, about 230 m apart on foot. Reads .build/walls.bin from tools/walls.py"""
-import json, math, pathlib, struct
+import json, math, pathlib, struct, sys
 from walls import outside
 from collections import deque
 ROOT = pathlib.Path(__file__).resolve().parent.parent; F = ROOT / "PramDad/Resources/places-osm.json"
@@ -10,6 +10,7 @@ for _ in range(struct.unpack_from("<I", d)[0]):
     l, = struct.unpack_from("<I", d, o); name = d[o + 4:o + 4 + l].decode(); o += 4 + l
     sx, sz, gx, gz = struct.unpack_from("<4d", d, o); m, = struct.unpack_from("<I", d, o + 32); w = struct.unpack_from(f"<{m}f", d, o + 36); o += 36 + m * 4 + N * N   # the ground map is worked out again below
     v, = struct.unpack_from("<I", d, o); roads = struct.unpack_from(f"<{v}f", d, o + 4); o += 4 + v * 4
+    if sys.argv[1:] and name not in sys.argv[1:]: continue   # only the stops asked for
     ox, oz = gx - H, gz - H
     def grid(r):
         shut = bytearray(N * N)

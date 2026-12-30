@@ -16,7 +16,7 @@ App     screens, sound, saves, and the Director, which joins it all up
 |---|---|
 | `Basics` | Needs, bag, weather, and dice that can be repeated |
 | `Day` | One day out: clock, distance, moods, what each action does |
-| `Episodes` | The six days and the side missions |
+| `Episodes` | The seven days and the side missions |
 | `Railway` | Stations, simulated times, the way home |
 | `Rush` | All at Once: four things that overlap, and everything said in it |
 | `Spanners` | What goes wrong, and the ways out |
@@ -25,6 +25,7 @@ App     screens, sound, saves, and the Director, which joins it all up
 | `Steer` | Thumb to direction and speed, reverse, easy turns |
 | `Laughs` | Work calls, more of Nearly Nigel, and what is said in the walking race |
 | `Words` | Everything Dad and the baby say |
+| `Green`, `GreenWords` | Teapot Green: who runs where, what needs a hand, and the jokes |
 
 ## World: what you see
 
@@ -37,6 +38,7 @@ App     screens, sound, saves, and the Director, which joins it all up
 | `Family`, `DadFigure`, `BabyFigure`, `PramFigure` | The stars |
 | `ChaseCamera`, `Light`, `Rain`, `Surface`, `Trees` | How it looks |
 | `Regulars`, `Racer` | Nearly Nigel, the fundraisers, and Doreen and Ron with the walking frame |
+| `GreenScene` | The playground, its children and its camera |
 | `StreetSet`, `Props`, `Shapes` | The coffee cart, arrows and things to spot |
 | `Stage`, `SetPiece` | Small sets: cover, home, platform, train, steps, asking |
 

@@ -70,7 +70,7 @@ struct Credits: View {
         ),
         (
             "A work of fiction",
-            "The people, trains, times and events are made up. Real places appear because the game is set in London. Pram Dad is not connected with, endorsed by or paid for by any transport body, railway company, business, charity or place shown."
+            "The people, trains, times and events are made up, and so is Teapot Green. Real places appear because the game is set in London. Pram Dad is not connected with, endorsed by or paid for by any transport body, railway company, business, charity or place shown."
         ),
         (
             "The map of London",

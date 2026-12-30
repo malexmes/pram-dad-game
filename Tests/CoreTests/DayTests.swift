@@ -58,7 +58,7 @@ func play(_ ep: Int, seed: UInt64, skill: Double, sense: Bool, help: Double = 0)
 final class DayTests: XCTestCase {
     func testBalance() {
         for (name, skill, sense) in [("careless", 0.3, false), ("ordinary", 0.6, true), ("excellent", 0.88, true)] {
-            for ep in 1...6 {
+            for ep in 1...7 {
                 var m: [Medal: Int] = [:]
                 var sum = 0
                 var km = 0.0
@@ -90,7 +90,7 @@ final class DayTests: XCTestCase {
         }
     }
     func testEverybodyGetsThereInTheEnd() {  // even careless players, with Gran's help
-        for ep in 1...6 {
+        for ep in 1...7 {
             for s in 0..<200 {
                 var help = 0.0
                 var passed = false

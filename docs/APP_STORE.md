@@ -13,7 +13,7 @@
 
 ## Promotional text (170)
 
-Six days out with your baby. See London together, learn as you go, meet lovely people and be home in time for bath. You've got this.
+Seven days out with your baby. See London together, learn as you go, meet lovely people and be home in time for bath. You've got this.
 
 ## Description
 
@@ -21,8 +21,11 @@ London is hard enough. Try doing it with a baby.
 
 You're a new dad with a pram, a plan and a coffee. You're still learning, and that's half the fun. Take the train in. Walk the real streets. Feed, rock, change and sing. Ask somebody for a hand on the steps, because people love to help. Then get everybody home in time for bath.
 
-SIX DAYS, TWO YEARS
+SEVEN DAYS, TWO YEARS AND A BIT
 The baby grows up as you play. She smiles, laughs, crawls, walks and discovers the word no.
+
+TEAPOT GREEN
+A made-up playground, laid out like a giant's breakfast. Bounce on the egg, slide down the spout, and stay close. She's quick now.
 
 A REAL LONDON
 Walk in 3D from Bankside to Hampstead Heath, by way of Primrose Hill, King's Cross and Covent Garden. Streets and landmarks come from open maps.

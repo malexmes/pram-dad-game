@@ -68,9 +68,12 @@ public struct WayBack {
                 note: "Four stops. Time for a cuddle."),
             WayBack(
                 line: "The little local train", from: "Gospel Oak", to: "West Hampstead",
-                note: "Three stops, sitting down. You've had worse holidays.")
+                note: "Three stops, sitting down. You've had worse holidays."),
+            WayBack(
+                line: "The underground", from: "South Kensington", to: "London Blackfriars",
+                note: "Seven stops. She counted them. There were nineteen.")
         ]
-        let w = ways[max(0, min(5, episode - 1))]
+        let w = ways[max(0, min(ways.count - 1, episode - 1))]
         guard w.to == "West Hampstead", ["West Hampstead", "Kentish Town"].contains(home) else { return w }
         return WayBack(
             line: "The long way round", from: w.from, to: "St Pancras International",

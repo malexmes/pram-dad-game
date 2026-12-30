@@ -87,8 +87,8 @@ struct Results: View {
                                 }
                             }
                         }
-                        Button(r.passed && r.episode < 6 ? "Next day out" : "Days out") {
-                            g.go(r.passed && r.episode < 6 ? .brief(r.episode + 1) : .episodes)
+                        Button(r.passed && r.episode < Story.episodes.count ? "Next day out" : "Days out") {
+                            g.go(r.passed && r.episode < Story.episodes.count ? .brief(r.episode + 1) : .episodes)
                         }.buttonStyle(BigButton()).padding(.horizontal, 4)
                         Button(r.passed ? "Go again for a better medal" : "Try that day again") { g.go(.brief(r.episode)) }
                             .buttonStyle(BigButton(fill: Ink.paper, ink: Ink.ink)).padding(.horizontal, 4)

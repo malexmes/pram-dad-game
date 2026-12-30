@@ -26,6 +26,21 @@ struct Pick: View {
                     .overlay(RoundedRectangle(cornerRadius: 14).stroke(Ink.ink, lineWidth: 1.5))
                 }.buttonStyle(.plain)
             }
+            heading("A made-up playground", "Not on any map")
+            Button {
+                g.enterGreen()
+            } label: {
+                HStack(spacing: 12) {
+                    Image(systemName: "figure.and.child.holdinghands").font(.system(size: 26)).foregroundStyle(Ink.green)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("Teapot Green").font(.text(18, bold: true))
+                        Text("Let her run about. Stay close. The gate's shut").font(.text(15)).foregroundStyle(Ink.grey)
+                    }.multilineTextAlignment(.leading)
+                    Spacer(minLength: 0)
+                }.padding(14).frame(maxWidth: .infinity, minHeight: 64).background(
+                    RoundedRectangle(cornerRadius: 14).fill(Ink.yellow)
+                ).overlay(RoundedRectangle(cornerRadius: 14).stroke(Ink.ink, lineWidth: 1.5))
+            }.buttonStyle(.plain)
             heading("Just wander", "Pick anywhere and go")
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible())], spacing: 12) {
                 ForEach(places, id: \.id) { s in

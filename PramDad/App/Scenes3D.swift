@@ -82,7 +82,7 @@ struct City3D: UIViewRepresentable {
 
 extension SCNView {
     /// Keeps the last picture until the next screen is up, so that there is no blank moment between the two.
-    fileprivate func letGoLater(_ c: Set3D.Keep? = nil, tries: Int = 40) {
+    func letGoLater(_ c: Set3D.Keep? = nil, tries: Int = 40) {
         rendersContinuously = false
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
             if tries > 0, c?.busy == true { return self.letGoLater(c, tries: tries - 1) }

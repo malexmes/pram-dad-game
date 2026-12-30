@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Put a thumb down anywhere in the lower half. Push to walk, lean to turn, pull back to reverse.
 struct Stick: View {
-    let world: World
+    let world: any Steered
     private let reach: CGFloat = 56
     @State private var from: CGPoint? = nil
     @State private var now = CGPoint.zero
@@ -64,7 +64,7 @@ private struct Tip: View {
 
 /// Hold it to run, or tap it to keep running and tap again to stop.
 struct RunButton: View {
-    let world: World, tiny: Bool
+    let world: any Steered, tiny: Bool
     @State private var on = false
     @State private var before = false
     @State private var since = Date.distantPast

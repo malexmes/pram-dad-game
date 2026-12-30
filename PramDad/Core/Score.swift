@@ -89,7 +89,7 @@ public enum Badge: String, Codable, CaseIterable, Identifiable {
         case .train: "Ride 200 km by rail, bus and underground"
         case .calm: "Finish a day with no meltdown"
         case .bathTime: "Get home with 30 minutes to spare"
-        case .ultimate: "Gold in all six episodes"
+        case .ultimate: "Gold in all seven episodes"
         }
     }
     public var symbol: String {
@@ -163,7 +163,7 @@ public struct Profile: Codable, Equatable {
         give(.train, ridden >= 200)
         give(.calm, r.tally.calm)
         give(.bathTime, r.minutesLeft >= 30)
-        give(.ultimate, (1...6).allSatisfy { best[$0]?.medal == .gold })
+        give(.ultimate, (1...Story.episodes.count).allSatisfy { best[$0]?.medal == .gold })
         return got
     }
 }

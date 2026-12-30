@@ -11,7 +11,7 @@ final class DadFigure {
     var tired: Float = 0.2, happy: Float = 0.6, speed: Float = 0, jogs = false, pushing = true, startled: Float = 0, act: String?
     init(look: Look, kit: Int, stains: [String] = []) {
         self.look = look
-        self.kit = max(0, kit) % 6
+        self.kit = max(0, kit) % Palette.kits.count
         let f = Family.at(look.dad)
         let k = Palette.kits[self.kit]
         marks = stains

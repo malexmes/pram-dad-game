@@ -31,7 +31,7 @@ final class PramFigure {
         flip.simdEulerAngles.y = .pi
         root.addChildNode(flip)
         flip.addChildNode(body)
-        for p in PramFigure.read(cot ? "cot" : episode == 6 ? "buggy" : ahead ? "ahead" : "seat") {
+        for p in PramFigure.read(cot ? "cot" : episode >= 6 ? "buggy" : ahead ? "ahead" : "seat") {
             guard let g = p.geometry.copy() as? SCNGeometry else { continue }
             let m = SCNMaterial()
             let c = p.dye == 1 ? cloth : p.dye == 2 ? rug : p.colour

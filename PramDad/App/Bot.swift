@@ -14,7 +14,7 @@ import SwiftUI
             g = d
             func arg(_ k: String) -> String? { d.args.firstIndex(of: k).flatMap { $0 + 1 < d.args.count ? d.args[$0 + 1] : nil } }
             let asked = (arg("-eps") ?? "1").split(separator: ",").compactMap { Int($0) }
-            only = asked.filter { $0 <= 6 }
+            only = asked.filter { $0 <= 6 } + (asked.contains(12) ? [7] : [])  // 12 is the last day, at the playground
             tour = asked.contains(7)  // the notebook, the settings and two side missions
             rush = asked.contains(9) || asked.contains(10)  // All at Once, twice
             rounds = asked.contains(10) ? 8 : 2  // or eight times, on every setting from the richest street to the lightest
@@ -131,10 +131,31 @@ import SwiftUI
                 }
                 return
             }
+            if g.screen == .green, g.sheet == nil, let s = g.green?.scene, g.green?.seen == true { return play(s) }
             wait -= 1
             if wait > 0 { return }
             wait = fast ? 4 : 11
             act()
+        }
+        /// Follows her round the playground, and helps when the button comes up.
+        private var helped = 0
+        private func play(_ s: GreenScene) {
+            let q = s.green
+            for f in q.faults { note("FAILED \(f) at \(q.turn.thing) \(q.k)") }
+            s.steer()
+            s.dash = beats % 80 > 50
+            if stage != "\(q.turn.thing) \(q.k)" {
+                (stage, next) = ("\(q.turn.thing) \(q.k)", 0)
+                note("GREEN \(stage) \(g.me.best.count)")
+            }
+            next += 1
+            if next == 240 { note("STUCK at \(stage) \(q.mode) \(q.dad.x) \(q.dad.z)") }
+            if next > 480 { note("FAILED the playground stopped at \(stage)") }
+            helped = q.near ? helped + 1 : 0
+            if helped > 4 {
+                helped = 0
+                s.help()
+            }
         }
         /// Walks until the race is over and the laughing has stopped, and then goes to the next place.
         private func race(_ w: World) {
@@ -260,7 +281,7 @@ import SwiftUI
                     g.leave()
                     g.go(.pick)
                 }
-            case .street: break
+            case .street, .green: break
             }
         }
     }

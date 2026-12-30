@@ -27,8 +27,9 @@ struct Rosette: View {
 struct Episodes: View {
     @EnvironmentObject var g: Director
     var body: some View {
-        Page(title: "Days out", note: "Six days out. One gets bigger. One gets better. Both need a nap.", back: { g.go(.title) })
-        {
+        Page(
+            title: "Days out", note: "Seven days out. One gets bigger. One gets better. Both need a nap.", back: { g.go(.title) }
+        ) {
             ForEach(Story.episodes) { e in
                 let open = g.me.open(e.id)
                 let best = g.me.best[e.id]
@@ -41,12 +42,13 @@ struct Episodes: View {
                                 RoundedRectangle(cornerRadius: 14).fill(
                                     [
                                         Ink.yellow, Ink.sky, Color(hex: 0xf2a65a), Ink.pink, Color(hex: 0x9cc58b),
-                                        Color(hex: 0xc3b1dd)
-                                    ][e.id - 1])
+                                        Color(hex: 0xc3b1dd), Color(hex: 0x8fc4c4)
+                                    ][(e.id - 1) % 7])
                                 BabyFace(
-                                    mood: open ? [.asleep, .amazed, .happy, .proud, .happy, .sad][e.id - 1] : .asleep,
+                                    mood: open
+                                        ? [.asleep, .amazed, .happy, .proud, .happy, .sad, .happy][(e.id - 1) % 7] : .asleep,
                                     look: g.me.look, older: e.months >= 10
-                                ).padding(7).scaleEffect(0.76 + Double(e.id) * 0.045)
+                                ).padding(7).scaleEffect(0.76 + Double(min(6, e.id)) * 0.045)
                             }.frame(width: 82, height: 82)
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(e.age).font(.biro(17)).foregroundStyle(Ink.biro)

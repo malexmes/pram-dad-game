@@ -47,15 +47,15 @@ public enum Trouble {
         let scale = [
             "a taster", "a proper one, with a second verse", "a sleeper hit", "a double album",
             "one we'll mention at her wedding",
-            "one she announced herself, on the bus"
-        ][max(0, min(5, episode - 1))]
+            "one she announced herself, on the bus", "a farewell tour. It's played every venue"
+        ][max(0, min(6, episode - 1))]
         return Spanner(
             id: "poo", title: "POO EXPLOSION",
             text:
                 "A rumble. A pause. A very proud smile. It's \(scale). The nearest changing table on our map is \(table) metres away. She'd like to thank everybody who believed in her.",
             hint: "She's gone very quiet. She's concentrating.", hurt: [.cleanliness: 60, .comfort: 25, .happiness: 12],
             place: .street, from: 1,
-            to: 6,
+            to: 7,
             choices: [
                 Choice(
                     "table", "Head for the changing table", game: .dash, min: 12, [.cleanliness: 75, .comfort: 30], mood: 4,
@@ -77,7 +77,7 @@ public enum Trouble {
         id: "steps", title: "Steps",
         text:
             "Lots of them, with no ramp or lift on our map. Brake on. You're British, so you'll have to do something truly frightening. You'll have to ask.",
-        hint: "Steps ahead. Who puts steps in a city?", hurt: [:], place: .steps, from: 1, to: 6,
+        hint: "Steps ahead. Who puts steps in a city?", hurt: [:], place: .steps, from: 1, to: 7,
         choices: [
             Choice(
                 "bump", "One step at a time, with a helper", game: .bump, min: 4, [.comfort: 4, .fun: 8], mood: 3,
@@ -165,7 +165,7 @@ public enum Trouble {
             id: "phone", title: "Eyes up, Dad",
             text:
                 "You've stopped to check the map, holding a nice phone out like a tray of cakes. Pull in by the wall, brake on, phone close.",
-            hint: "Which way's north? Let's stop and look.", hurt: [:], place: .street, from: 1, to: 6,
+            hint: "Which way's north? Let's stop and look.", hurt: [:], place: .street, from: 1, to: 7,
             choices: [
                 Choice(
                     "grip", "Hold on tight", game: .grip, min: 1, [:], mood: 5,
@@ -192,7 +192,7 @@ public enum Trouble {
         Spanner(
             id: "toy", title: "Teddy overboard",
             text: "Teddy's gone. He was here at the last corner. Her lip's starting to go. So's yours.",
-            hint: "Something small hit the pavement.", hurt: [.happiness: 26, .fun: 12], place: .street, from: 2, to: 6,
+            hint: "Something small hit the pavement.", hurt: [.happiness: 26, .fun: 12], place: .street, from: 2, to: 7,
             choices: [
                 Choice(
                     "back", "Go back for it", game: .dash, min: 8, [.happiness: 34, .fun: 10], mood: 4,
@@ -210,7 +210,7 @@ public enum Trouble {
             id: "shower", title: "Here comes the rain",
             text: "It's raining. Your phone says it isn't. Pull in, brake on, and don't argue with your phone.",
             hint: "Was that a drop of rain?",
-            hurt: [.warmth: 24, .comfort: 10], place: .street, from: 1, to: 6,
+            hurt: [.warmth: 24, .comfort: 10], place: .street, from: 1, to: 7,
             choices: [
                 Choice(
                     "cover", "Fit the rain cover", min: 2, [.warmth: 24, .comfort: 8], mood: 4, needs: .rainCover,
@@ -231,7 +231,7 @@ public enum Trouble {
         Spanner(
             id: "granny", title: "A friendly word",
             text: "A lady stops to say hello. She thinks the baby needs a hat. The baby's wearing a hat. It's a very good hat.",
-            hint: "Somebody's coming over to say hello.", hurt: [.fun: -4], place: .street, from: 1, to: 6,
+            hint: "Somebody's coming over to say hello.", hurt: [.fun: -4], place: .street, from: 1, to: 7,
             choices: [
                 Choice(
                     "nod", "Say thank you and have a chat", min: 3, [.happiness: 6], mood: 3, kind: true,
@@ -246,7 +246,7 @@ public enum Trouble {
             ]),
         Spanner(
             id: "pigeon", title: "Nine pigeons", text: "She had one rice cake. Now she has nine pigeons. Word gets round.",
-            hint: "Somebody's spotted our snack.", hurt: [.food: 10, .happiness: 8], place: .street, from: 3, to: 6,
+            hint: "Somebody's spotted our snack.", hurt: [.food: 10, .happiness: 8], place: .street, from: 3, to: 7,
             choices: [
                 Choice(
                     "save", "Save the rice cake", game: .catching, min: 2, [.food: 14, .fun: 12], mood: 3,
@@ -261,7 +261,7 @@ public enum Trouble {
             text:
                 "She's worked out the buckle. It took you three weeks, and there was a video. She's standing beside you, holding your hand and beaming.",
             hint: "Click.",
-            hurt: [.comfort: 6], place: .street, from: 4, to: 6,
+            hurt: [.comfort: 6], place: .street, from: 4, to: 7,
             choices: [
                 Choice(
                     "catch", "Brake on, straps back on", game: .dash, min: 3, [.fun: 18], mood: 2,
@@ -275,7 +275,7 @@ public enum Trouble {
             id: "no", title: "A very big no",
             text: "\"No.\" To what? To pavements. To sleeves. To Tuesday. She isn't cross. She's just working through the list.",
             hint: "Somebody's got big feelings, and very small shoes.", hurt: [.happiness: 26, .comfort: 8], place: .street,
-            from: 5, to: 6,
+            from: 5, to: 7,
             choices: [
                 Choice(
                     "two", "Offer two choices, both yours", min: 3, [.happiness: 26], mood: 4,
@@ -296,7 +296,7 @@ public enum Trouble {
             text:
                 "There are works ahead. A sign says use the other pavement. The other pavement has the same sign. They're pointing at each other.",
             hint: "Cones.",
-            hurt: [.comfort: 6], place: .walk, from: 1, to: 6,
+            hurt: [.comfort: 6], place: .walk, from: 1, to: 7,
             choices: [
                 Choice(
                     "squeeze", "Follow the marked path slowly", game: .dash, min: 3, [.fun: 8], mood: 3,
@@ -314,7 +314,7 @@ public enum Trouble {
             id: "queue", title: "The queue",
             text:
                 "There was a queue, so you joined it. You don't know what it's for. Nor does the man in front. He's been here since ten.",
-            hint: "People, standing in a line.", hurt: [.fun: 8], place: .walk, from: 1, to: 6,
+            hint: "People, standing in a line.", hurt: [.fun: 8], place: .walk, from: 1, to: 7,
             choices: [
                 Choice(
                     "leave", "Slip away politely", min: 3, [:], mood: 1,
@@ -328,7 +328,7 @@ public enum Trouble {
         Spanner(
             id: "rider", title: "Bicycle coming",
             text: "Somebody's wheeling a delivery bike along a narrow bit of pavement.",
-            hint: "Ding ding! Somebody's coming.", hurt: [.happiness: 6], place: .walk, from: 1, to: 6,
+            hint: "Ding ding! Somebody's coming.", hurt: [.happiness: 6], place: .walk, from: 1, to: 7,
             choices: [
                 Choice(
                     "tuck", "Tuck in and let them by", game: .grip, min: 1, [.fun: 8], mood: 3,
@@ -341,7 +341,7 @@ public enum Trouble {
             ]),
         Spanner(
             id: "delay", title: "Signal failure", text: "delay", hint: "The train sighs.", hurt: [.fun: 12, .comfort: 6],
-            place: .train, from: 1, to: 6,
+            place: .train, from: 1, to: 7,
             choices: [
                 Choice(
                     "peek", "Peekaboo, whole carriage", game: .catching, min: 8, [.fun: 24, .happiness: 12], mood: 5,
@@ -357,7 +357,7 @@ public enum Trouble {
             id: "coffee", title: "The lid",
             text:
                 "This morning's coffee, long since cold, has gone all over your lap. She's completely dry. You look like you've had an exciting tunnel.",
-            hint: "Something's cold. Something's very cold.", hurt: [:], place: .train, from: 1, to: 6,
+            hint: "Something's cold. Something's very cold.", hurt: [:], place: .train, from: 1, to: 7,
             choices: [
                 Choice(
                     "wipe", "Wipes. All the wipes", min: 3, [:], mood: 2, needs: .wipes,
@@ -369,7 +369,7 @@ public enum Trouble {
         Spanner(
             id: "smell", title: "Was that us?",
             text: "There's a whiff. The whole carriage is looking at its shoes. She's looking very, very proud.",
-            hint: "Is that a whiff?", hurt: [.cleanliness: 24], place: .train, from: 2, to: 6,
+            hint: "Is that a whiff?", hurt: [.cleanliness: 24], place: .train, from: 2, to: 7,
             choices: [
                 Choice(
                     "loo", "Find the changing table on board", game: .nappy, min: 6, [.cleanliness: 34], mood: 2, needs: .nappies,
@@ -389,7 +389,7 @@ public enum Trouble {
         id: "clipboard", title: "Two minutes?",
         text:
             "Two people with clipboards and enormous smiles are raising money for charity. \"Have you got two minutes?\" You haven't had two minutes since she was born.",
-        hint: "Clipboards ahead. They've seen the pram.", hurt: [:], place: .street, from: 1, to: 6,
+        hint: "Clipboards ahead. They've seen the pram.", hurt: [:], place: .street, from: 1, to: 7,
         choices: [
             Choice(
                 "chat", "Stop for a chat", min: 5, [.happiness: 12, .fun: 10], mood: 8, kind: true,

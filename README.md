@@ -2,7 +2,7 @@
 
 **London is hard enough. Try doing it with a baby.**
 
-A native iPhone game. You're a new dad with a pram, a plan and a lot to learn. Take the train in, walk the real streets, ask for a hand on the steps and be home in time for bath. Over six days out the baby grows from two months to nearly two years.
+A native iPhone game. You're a new dad with a pram, a plan and a lot to learn. Take the train in, walk the real streets, ask for a hand on the steps and be home in time for bath. Over seven days out the baby grows from two months to two and a half.
 
 | | |
 |---|---|
@@ -28,7 +28,7 @@ Pictures from the real app, running in Apple's iPhone simulator.
 
 GitHub itself cannot run an iPhone game. It keeps the code, builds it and tests it.
 
-## The six days
+## The seven days
 
 | Day | Age | Where |
 |---|---|---|
@@ -38,6 +38,9 @@ GitHub itself cannot run an iPhone game. It keeps the code, builds it and tests 
 | 4 | 11 months | Primrose Hill, Russell Square, the museum steps |
 | 5 | 16 months | Covent Garden, Trafalgar Square, St James's Park |
 | 6 | 23 months | Hampstead, the Heath ponds, the top of the Heath |
+| 7 | 30 months | South Kensington, the big round hall, and Teapot Green |
+
+**Teapot Green** is a made-up playground: a giant's breakfast left out on a lawn. She runs ahead, Dad stays close, and one big button helps her up, across or down. It isn't a real place and isn't based on one. It is also in **Wander London**, open from the start.
 
 **All at Once** is one short walk to a corner shop. Home rings, the baby cries, it rains and work rings, and none of them will take turns.
 

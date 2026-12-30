@@ -143,7 +143,8 @@ public enum Words {
         ["Bababa.", "Pfffft.", "Mamama.", "(waves at a van)", "(chews the strap)"],
         ["Dada!", "Dada! (To a bus.)", "Uh-oh.", "(points at everything)", "(claps, for no reason)"],
         ["No.", "Bus!", "Mine.", "Again.", "(finds a stick)", "(waves bye-bye to a bench)"],
-        ["Daddy up.", "More bus.", "Me do it.", "What's that?", "(sings, one word)", "No shoe."]
+        ["Daddy up.", "More bus.", "Me do it.", "What's that?", "(sings, one word)", "No shoe."],
+        ["I do it.", "Why?", "Why, though?", "I not tired. (Yawns.)", "Daddy, that's a bus.", "(tells a pigeon about it)"]
     ]
     public static let orders: [(name: String, line: String, minutes: Int, energy: Double)] = [
         (

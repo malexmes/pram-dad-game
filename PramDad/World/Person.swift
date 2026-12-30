@@ -7,6 +7,10 @@ final class Person {
     private let flip = SCNNode(), bones: [SCNNode], shape: SCNNode
     private var now = "", was = "", fade: Float = 1, u: Float = 0, v: Float = 0
     var headSize: Float = 1
+    /// Movements that go by the ground covered, so that no foot slides.
+    private static let walks: Set = [
+        "walk", "run", "tired", "toddle", "dash", "lift", "stroll", "jog", "climb", "hold"
+    ]
     private(set) var dyes: [SIMD3<Float>]
     init?(_ id: String, dyes: [SIMD3<Float>], part: Body.Part = .whole, start: String, stains: [(Int, Int)] = []) {
         guard let b = Body.get(id), b.clips[start] != nil else { return nil }
@@ -29,8 +33,8 @@ final class Person {
         v = u
         now = name
         fade = 0
-        if ["walk", "run", "tired", "toddle", "dash", "lift"].contains(name)
-            && ["walk", "run", "tired", "toddle", "dash", "lift"].contains(was)
+        if Person.walks.contains(name)
+            && Person.walks.contains(was)
         {
             return
         }
@@ -40,7 +44,7 @@ final class Person {
     func tick(_ dt: Float, ground: Float = 0) {
         func on(_ n: String, _ x: Float) -> Float {
             guard let c = body.clips[n] else { return x }
-            let y = x + (["walk", "run", "tired", "toddle", "dash", "lift"].contains(n) ? ground : dt) / c.length
+            let y = x + (Person.walks.contains(n) ? ground : dt) / c.length
             return y - floorf(y)
         }
         u = on(now, u)

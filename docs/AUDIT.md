@@ -71,11 +71,12 @@ Checked against the [App Review Guidelines](https://developer.apple.com/app-stor
 |---|---|---|---|
 | 1.1.1 | Nothing discriminatory or mean | Pass | The joke is always on Dad or the day. `check.py`: "No unkind words". No ethnic labels |
 | 1.1.6 | No false features | Pass | Train times are labelled as simulated on the board |
+| 1.1, 2.3.8 | Children in the game are shown suitably | Pass | Apple's rules, read on 30 December 2026, do not forbid children playing. They play dressed, in daylight, behind a shut gate, with grown-ups beside them. `GreenTests`: nothing starts until Dad is next to her |
 | 1.3 | Kids category has its own rules | Pass | We do not choose it, and the listing does not say "for kids" |
 | 1.4.1 | No unsafe health advice | Pass | Credits say it is not advice and send parents to a health visitor or the NHS |
 | 1.5 | A way to reach the developer | Pass | Support address in the listing. The GitHub issues page is public |
 | 1.6, 5.1 | Privacy | Pass | No permissions, and nothing is collected. The optional sign-in is written but switched off ([ACCOUNT.md](ACCOUNT.md)), so no part of it is offered or used. Policy linked and also shown in the app |
-| 2.1 | Complete, no crashes, tested **on a device** | **Yours** | All six days, two side missions and All at Once finish, in the simulator. Older builds were closed by iOS twice while opening: see the top of this page. Apple's wording is "tested on-device", so play it on your iPhone first |
+| 2.1 | Complete, no crashes, tested **on a device** | **Yours** | All days, two side missions and All at Once finish, in the simulator. Older builds were closed by iOS twice while opening: see the top of this page. Apple's wording is "tested on-device", so play it on your iPhone first |
 | 2.3.1 | No hidden features | Pass | The test player exists only in the simulator build. It is not in the iPhone build |
 | 2.3.3 | Screenshots show the game in use | Pass | `docs/store`: seven pictures from the game itself, enlarged by a tenth to the size Apple asks for |
 | 2.3.6 | Honest age rating | Pass | Answers ready in APP_STORE.md |
@@ -87,7 +88,7 @@ Checked against the [App Review Guidelines](https://developer.apple.com/app-stor
 | 2.5.2 | Everything inside the app | Pass | Nothing is downloaded |
 | 3.1 | Payments | Pass | There are none in this version |
 | 4.1 | Not a copycat | Pass | Own idea, words and look. The music is CC0 and credited |
-| 4.2 | More than a thin app | Pass | Six days, eleven missions, All at Once, a dozen or so little games, a 3D city |
+| 4.2 | More than a thin app | Pass | Seven days, eleven missions, All at Once, a dozen or so little games, a 3D city |
 | 4.3 | Not spam | Pass | One app. No clones |
 | 5.2.1 | No protected material | Pass | The licence register. No logos, liveries, roundel, black cab, hire bike or modern landmark. Place names are used as plain facts |
 | 5.2.4, 5.2.5 | No hint of Apple's approval | Pass | None in the app or listing |
@@ -124,7 +125,7 @@ The credits say plainly: "Built with the help of AI coding tools". Apple does no
 
 | # | Job | Time | Why |
 |---|---|---|---|
-| 1 | Play all six days on your iPhone. Note anything odd | 1 hour | Rule 2.1 |
+| 1 | Play all seven days on your iPhone. Note anything odd | 1 hour | Rule 2.1 |
 | 2 | Done: the name was searched in the UK trade mark register and the App Store | | Rule 2.3.7 |
 | 3 | Join the Apple Developer Program | 15 minutes, then Apple's checks | Needed for TestFlight |
 | 4 | Say yes or no to the money proposal | 5 minutes | It decides the price |

@@ -9,7 +9,7 @@ extension Trouble {
                 "Work's ringing. \"It's just a quick one.\" It's never been a quick one. The last quick one had a lunch break. She's got a rattle, and she isn't afraid to use it.",
             hint: "Your pocket's buzzing. It isn't good news. It's Gary.", hurt: [.fun: 16, .happiness: 14, .comfort: 8],
             place: .street,
-            from: 2, to: 6,
+            from: 2, to: 7,
             choices: [
                 Choice(
                     "take", "Pull in, brake on, take the call", game: .mute, min: 12, [.fun: 8], mood: 1,
@@ -31,7 +31,7 @@ extension Trouble {
             id: "call_camera", title: "Cameras on, everybody",
             text:
                 "It's a video call. Eight little faces, and one of them's you. There's carrot on your forehead. It's been there since breakfast. You've been to a bank like this.",
-            hint: "\"Shall we all pop our cameras on?\" Oh no.", hurt: [.fun: 14, .happiness: 8], place: .street, from: 3, to: 6,
+            hint: "\"Shall we all pop our cameras on?\" Oh no.", hurt: [.fun: 14, .happiness: 8], place: .street, from: 3, to: 7,
             choices: [
                 Choice(
                     "nod", "Nod wisely and hold that button", game: .mute, min: 9, [.fun: 10], mood: 3,
@@ -53,7 +53,7 @@ extension Trouble {
                 "\"Can everybody see that?\" They can. It's not the sales figures. It's four hundred and twelve photos of her asleep. They're all the same photo. They'd like you to go on.",
             hint: "Somebody on the call just said \"aww\". That's not a sales noise.", hurt: [.fun: 14, .happiness: 8],
             place: .street,
-            from: 4, to: 6,
+            from: 4, to: 7,
             choices: [
                 Choice(
                     "present", "Present the photos as if you meant to", game: .mute, min: 9, [.fun: 10], mood: 4,

@@ -6,7 +6,7 @@ concurrency: { group: play-a, cancel-in-progress: true }
 jobs:
   play:
     runs-on: macos-15   # free Macs are scarce, and these come soonest
-    timeout-minutes: 170
+    timeout-minutes: 200
     steps:
       - uses: actions/checkout@v4
       - name: Build for the simulator
@@ -16,9 +16,9 @@ jobs:
       - name: Play them one after another
         run: |
           mkdir days; bad=""
-          for d in 6 7 5 4; do echo "=== $d ==="; bash tools/play.sh $d || bad="$bad $d"; xcrun simctl shutdown all; mv shots days/day-$d; done
+          for d in 12 6 7 5 4; do echo "=== $d ==="; bash tools/play.sh $d || bad="$bad $d"; xcrun simctl shutdown all; mv shots days/day-$d; done
           echo "Not finished:${bad:- none}"; [ -z "$bad" ]
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: "days 6 7 5 4", path: days, retention-days: 30, if-no-files-found: ignore }
+        with: { name: "days 12 6 7 5 4", path: days, retention-days: 30, if-no-files-found: ignore }
 # asked for: 100

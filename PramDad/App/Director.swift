@@ -10,7 +10,7 @@ enum Screen: Equatable {
     case plan(Int)
     case stride(Int)
     case street(Int)
-    case extra, result, notebook, settings, join, credits, pick, wander, rush
+    case extra, result, notebook, settings, join, credits, pick, wander, rush, green
 }
 struct Trial {
     let game: Game, title: String
@@ -52,6 +52,9 @@ final class Director: ObservableObject {
             world?.stick = .zero
             world?.dash = false
             world?.close = close(sheet)
+            green?.scene?.paused = sheet != nil
+            green?.scene?.stick = .zero
+            green?.scene?.dash = false
         }
     }
     @Published var me = Profile()
@@ -77,6 +80,7 @@ final class Director: ObservableObject {
     @Published var giggling = false
     var riding = false  // the player has put the older baby in the pram
     @Published var rush: Rush?  // All at Once, while it is being played
+    @Published var green: GreenPlay?  // the playground of the last day
     var bot: Bot?
     let args = ProcessInfo.processInfo.arguments
 
@@ -119,12 +123,15 @@ final class Director: ObservableObject {
         tell { $0.woke() }
         if screen == .title { Sound.shared.tune("street") }
         world?.run()
+        if green?.seen == true { green?.scene?.run() }
     }
     func sleep() {
         if case .street = screen, sheet == nil { sheet = .pause }
+        if screen == .green, sheet == nil { sheet = .pause }
         flush()
         save()
         world?.stop()
+        green?.scene?.stop()
         Comfort.shared.closed()
         tell { $0.slept() }
         Sound.shared.pause()
@@ -182,7 +189,7 @@ final class Director: ObservableObject {
         Sound.shared.play(.poor, 0.5)
     }
     /// The baby as she is on this day out.
-    var older: Bool { Story.episode(day?.episode ?? result?.episode ?? min(6, max(1, episode))).months >= 10 }
+    var older: Bool { Story.episode(day?.episode ?? result?.episode ?? min(Story.episodes.count, max(1, episode))).months >= 10 }
     /// Called by the train once it has been moving for a moment.
     func trainTrouble() { if let s = day?.pending { spring(s) } }
     func alight(home: Bool) {
@@ -244,7 +251,8 @@ final class Director: ObservableObject {
     func open() -> World {
         loading = true
         world?.letGo()
-        let w = World(look: me.look, episode: day?.episode ?? min(6, max(1, episode)), stains: day?.stains ?? [])
+        let w = World(
+            look: me.look, episode: day?.episode ?? min(Story.episodes.count, max(1, episode)), stains: day?.stains ?? [])
         w.onEvent = { [weak self] in self?.hear($0) }
         world = w
         apply()
@@ -407,6 +415,7 @@ final class Director: ObservableObject {
 
     func job(_ n: Int) {
         guard let s = day?.story.stops[n] else { return }
+        if s.id == "green" { return enterGreen() }
         tap()
         sheet = .play(
             Trial(game: s.game, title: s.job) { [weak self] q in
@@ -444,6 +453,7 @@ final class Director: ObservableObject {
     func leave() {
         errand = nil
         rush = nil
+        shutGreen()
         flush()
         save()
         close()
@@ -492,6 +502,7 @@ final class Director: ObservableObject {
     private var walkedHere = 0.0
     private func tick() {
         bot?.tick()
+        greenTick()
         guard let w = world, w.ready else { return }
         beat += 1
         if later != nil { offTheRoad() }
@@ -521,7 +532,7 @@ final class Director: ObservableObject {
             let d = day
             let p = dice.unit()
             if p < 0.3 {
-                say(me.look.babyName, fresh(Words.baby[min(5, max(0, (d?.episode ?? 1) - 1))]))
+                say(me.look.babyName, fresh(Words.baby[min(Words.baby.count - 1, max(0, (d?.episode ?? 1) - 1))]))
                 Sound.shared.play(.coo, 0.4)
             } else {
                 say(

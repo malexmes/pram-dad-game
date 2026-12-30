@@ -25,6 +25,7 @@ struct Root: View {
             case .credits: Credits()
             case .pick: Pick()
             case .rush: RushIntro()
+            case .green: if let p = g.green { GreenScreen(p: p) }
             }
             SheetView()
         }.background(Ink.sand.ignoresSafeArea()).foregroundStyle(Ink.ink).dynamicTypeSize(...DynamicTypeSize.xLarge)

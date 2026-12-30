@@ -6,7 +6,7 @@ These are the owner's permanent requirements. `tools/check.py` enforces what a s
 
 - The street gets lighter by itself when a phone is old, hot, short of memory or saving its battery: `Core/Ease.swift` decides, `World/Comfort.swift` listens. Anything new on the street must obey it.
 - No forced answers (`!`), and no audio engine. `tools/check.py` refuses both.
-- A version may go to players only when that exact version has finished all six days, the side missions and the long run (eight rounds of All at Once, on all four settings, with low-memory warnings and a trip to another app) without a stop.
+- A version may go to players only when that exact version has finished all seven days, the side missions and the long run (eight rounds of All at Once, on all four settings, with low-memory warnings and a trip to another app) without a stop.
 - Tests cannot prove 99.9%. It takes about 3,000 sessions in a row without a crash to be 95% sure of it. Apple's crash reports from TestFlight and the App Store are the real measure. Say so.
 
 ## The regulars
@@ -15,7 +15,7 @@ These are the owner's permanent requirements. `tools/check.py` enforces what a s
 - **The charity fundraisers** stand outside stations. They are kind, saying no is fine, and no real charity is named or hinted at.
 
 ## The objective
-People find it funny, relatable and enjoyable enough to play again and tell a friend. It must also never crash: that is the condition for everything else. No version goes to a player until all six days, the side missions and All at Once have finished on that exact version without a crash. Every change is judged by both. Passing tests shows that it works. Only real parents playing it can show that it is fun, so never claim that it is until they have.
+People find it funny, relatable and enjoyable enough to play again and tell a friend. It must also never crash: that is the condition for everything else. No version goes to a player until all seven days, the side missions and All at Once have finished on that exact version without a crash. Every change is judged by both. Passing tests shows that it works. Only real parents playing it can show that it is fun, so never claim that it is until they have.
 
 ## The game
 1. Native Swift. SwiftUI and SceneKit only. No web view, no outside packages, no internet.
@@ -38,7 +38,7 @@ People find it funny, relatable and enjoyable enough to play again and tell a fr
 ## The code
 13. `Core` holds the rules and imports no drawing code. `World` holds the 3D street and knows no screens. `App` holds screens and sound.
 14. One file, one job. None over 560 lines.
-15. Every change passes `swift test` and `python3 tools/check.py`. Then the iPhone build plays all six days by itself.
+15. Every change passes `swift test` and `python3 tools/check.py`. Then the iPhone build plays all seven days by itself.
 16. Say only what is true: written, built, tested in the simulator, tested on a phone, on TestFlight, submitted, approved. Measure, do not guess.
 
 ## Safety

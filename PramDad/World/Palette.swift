@@ -12,7 +12,7 @@ enum Palette {
         Kit(shirt: 0xcfe0f2, trousers: 0xc9a877), Kit(shirt: 0xe9c7c7, trousers: 0x3e4d66),
         Kit(shirt: 0xfbfaf6, trousers: 0x3e4d66),
         Kit(shirt: 0xb8814c, trousers: 0x5b5148), Kit(shirt: 0x9aa7a0, trousers: 0x6e7f94),
-        Kit(shirt: 0x40566e, trousers: 0x4a4a4a)
+        Kit(shirt: 0x40566e, trousers: 0x4a4a4a), Kit(shirt: 0xd9b45e, trousers: 0x46566a)
     ]
 
     static func pram(_ l: Look) -> Int { l.pram == 0 ? Family.at(l.dad).pram : prams[(l.pram - 1) % prams.count] }
