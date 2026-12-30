@@ -328,7 +328,9 @@ final class World: NSObject {
         if frame % 20 == 0 { city.stream(at) }
         if frame % 120 == 0 { comfort(120 / Double(ease.frames)) }
         if frame % 6 == 0 {
-            byRoad = nearRoad(at, World.margin)
+            // near a road, or walking towards one
+            let far = Spot(at.x + Double(sinf(heading)) * 5, at.z + Double(cosf(heading)) * 5)
+            byRoad = nearRoad(at, World.margin) || nearRoad(far, 1)
             let step = Spot(at.x + Double(sinf(heading)) * 2.4, at.z + Double(cosf(heading)) * 2.4)
             crossing = ready && (kerb > 0 || nearRoad(at, 0.4) || nearRoad(step, 0))
             let next = hint && ready ? trail?.ahead(at, points: props.ahead, every: 3.4) ?? [] : []
@@ -366,7 +368,10 @@ final class World: NSObject {
         let cz = Double(cosf(heading))
         let nose = step < 0 ? -0.35 : 0.35
         let length = abs(step)
-        let (s, hit) = city.walls.slide(Spot(at.x + sx * (step + nose), at.z + cz * (step + nose)), radius: 0.62)
+        let to = traffic.round(
+            Spot(at.x + sx * (step + nose), at.z + cz * (step + nose)),
+            SIMD2(Float(sx), Float(cz)) * (step < 0 ? -1 : 1), dt)
+        let (s, hit) = city.walls.slide(to, radius: 0.62)
         at = Spot(s.x - sx * nose, s.z - cz * nose)
         if at.far(was) > length * 1.6 + 0.05 {
             let k = length * 1.5 / at.far(was)
@@ -388,6 +393,8 @@ final class World: NSObject {
     var inRoad: Bool {
         ready && (nearRoad(at, 0) || nearRoad(Spot(at.x - Double(sinf(heading)), at.z - Double(cosf(heading))), 0))
     }
+    /// The pram has gone into a car. It never should: the test looks for it.
+    var inCar: Bool { ready && traffic.holds(at) }
     /// Tarmac, or anywhere that a car drives.
     private func nearRoad(_ p: Spot, _ near: Float) -> Bool { city.inRoad(p, near: near) || onRoad(p, -near) }
     private func onRoad(_ p: Spot, _ inside: Float) -> Bool {

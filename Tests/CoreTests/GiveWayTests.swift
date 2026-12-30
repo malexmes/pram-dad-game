@@ -27,6 +27,30 @@ final class GiveWayTests: XCTestCase {
         XCTAssertLessThan(gap(5, long: 4.3, top: 7.5, crossing: false), 0)
         XCTAssertGreaterThan(gap(1, long: 4.3, top: 7.5, crossing: false), 6)
     }
+
+    /// Walks straight at a standing car from every side and at every slant. He goes round it, and he always gets past.
+    func testHeGoesRoundACarAndNeverThroughIt() {
+        for long in [Float(4.3), 9.4] {
+            for turn in stride(from: Float(0), to: 6.28, by: 0.13) {
+                for off in stride(from: Float(-2), through: 2, by: 0.25) {
+                    let way = SIMD2<Float>(1, 0)
+                    let go = SIMD2(Foundation.cos(turn), Foundation.sin(turn))
+                    var p = go * -9 + SIMD2(-go.y, go.x) * off
+                    var t = 0
+                    while p.x * go.x + p.y * go.y < 7 && t < 60 * 25 {
+                        let was = p
+                        p = GiveWay.round(p + go * (1.4 / 60), go, [0, 0], way, long: long)
+                        let d = p - was
+                        let far = (d.x * d.x + d.y * d.y).squareRoot()
+                        if far > 0.035 { p = was + d * (0.035 / far) }  // as `World.advance` does
+                        t += 1
+                        XCTAssertGreaterThan(GiveWay.room(p, [0, 0], way, long: long), -0.05)
+                    }
+                    XCTAssertLessThan(t, 60 * 25, "stuck at \(p), going \(turn), \(off)")
+                }
+            }
+        }
+    }
 }
 
 final class TarmacTests: XCTestCase {

@@ -98,6 +98,7 @@ import SwiftUI
                     }
                 }
                 if w.onFeet && w.inRoad { note("FAILED she is on her feet in the road") }
+                if w.inCar { note("FAILED the pram is in a car") }
                 if races { return race(w) }
                 w.steer()
                 w.dash = beats % 160 > 90  // some of the way at a run

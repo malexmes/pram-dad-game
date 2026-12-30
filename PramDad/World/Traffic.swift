@@ -5,9 +5,12 @@ final class Traffic {
     private struct Car {
         let node: SCNNode, long: Float, top: Float
         var street: Street, s: Float = 0, forward = true, v: Float = 5, fresh = true
+        var spot: SIMD2<Float> { SIMD2(node.simdPosition.x, node.simdPosition.z) }
+        var way: SIMD2<Float> { SIMD2(sinf(node.simdEulerAngles.y), cosf(node.simdEulerAngles.y)) }
     }
     private let root: SCNNode, city: City
     private var cars: [Car] = [], frame = 0
+    private var leant: Float = 0  // seconds that the pram has been up against a car
     var most = 9
 
     init(_ root: SCNNode, _ city: City) {
@@ -35,6 +38,33 @@ final class Traffic {
         }
     }
 
+    /// Where the pram goes when cars are about: round them, never through them.
+    func round(_ at: Spot, _ go: SIMD2<Float>, _ dt: Float) -> Spot {
+        var p = SIMD2(Float(at.x), Float(at.z))
+        var touched: Int?
+        for (i, c) in cars.enumerated() where GiveWay.room(p, c.spot, c.way, long: c.long) < 0 {
+            p = GiveWay.round(p, go, c.spot, c.way, long: c.long)
+            touched = i
+        }
+        guard let i = touched else {
+            leant = max(0, leant - dt)
+            return at
+        }
+        leant += dt
+        if leant > 9 {  // wedged between a car and a wall. The car goes, so that nobody is ever stuck
+            leant = 0
+            cars[i].node.removeFromParentNode()
+            cars.remove(at: i)
+        }
+        return Spot(Double(p.x), Double(p.y))
+    }
+
+    /// Whether a place is inside a car.
+    func holds(_ p: Spot) -> Bool {
+        let p = SIMD2(Float(p.x), Float(p.z))
+        return cars.contains { GiveWay.room(p, $0.spot, $0.way, long: $0.long) < -0.75 }
+    }
+
     private func send(near me: SIMD2<Float>) {
         let near = city.streets.filter { s in
             guard s.points.count > 1, s.width >= 5.5 else { return false }
@@ -59,6 +89,12 @@ final class Traffic {
         for (j, o) in cars.enumerated() where j != i {
             let p = SIMD2(o.node.simdPosition.x, o.node.simdPosition.z)
             if blocked(from: q, way, to: p, room: (c.long + o.long) / 2 + 3, wide: 1.8) { want = 0 }
+        }
+        // never a wheel nearer to a pram that is already close
+        let gap = GiveWay.room(me, q, way, long: c.long)
+        if !c.fresh && gap < 0.3 && gap < GiveWay.room(me, c.spot, c.way, long: c.long) {
+            cars[i].v = 0
+            return true
         }
         c.v += (want - c.v) * min(1, dt * (want < c.v ? 4 : 1))
         c.s += c.v * dt
