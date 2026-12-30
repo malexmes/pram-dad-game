@@ -59,6 +59,34 @@ public enum Words {
         "I only borrowed the scooter. It's my niece's.", "It said \"easy work\" online. Eleven years ago.",
         "Is this... is this warm?", "Same time tomorrow?", "I've got a phone at home. I just like the ride."
     ]
+    /// Nearly Nigel, one visit at a time. What he gets, what Dad says and what he says. It goes somewhere, slowly, like him.
+    public static let saga: [(prize: Int, dad: String, him: String)] = [
+        (0, "He wanted my phone. He's got my banana. We'll both cope.", "That's never a phone."),
+        (4, "It's him again. He got a good handful of air.", "Sorry! Lovely baby, by the way."),
+        (1, "He's got the wipes! He'll find out what they're worth.", "Eleven years I've been doing this."),
+        (2, "He's got a nappy. A used one. I was looking for a bin.", "Is this... is this warm?"),
+        (0, "Another banana! I'd packed him one, to be honest.", "Ooh. You remembered."),
+        (3, "He's got my plan. He'll be nine minutes late, too.", "Page four's good. \"Be spontaneous.\""),
+        (5, "He's got one sock. Join the club, mate.", "Mum said I should've been a baker."),
+        (6, "He's got the sick cloth. He's wearing it. As a scarf.", "Do you know what? It's cosy."),
+        (7, "He's stolen the bath duck! We'll hear him coming now.", "It squeaks! I'm finished in this business."),
+        (4, "He missed by a metre. I think he's stopped trying.", "I made scones last night. Just saying."),
+        (0, "Banana number three. We should set up an account.", "It's for the banana bread. I've got orders."),
+        (3, "That's not the plan. That's my shopping list, mate.", "Eggs, flour... You're a baker too!"),
+        (5, "He's got the other sock! That's the pair!", "I'll knit her some. I knit now."),
+        (4, "He just waved. He didn't even reach. I miss it already.", "Can't stop! I've got loaves in!")
+    ]
+    /// While London is being unfolded.
+    public static let waits = [
+        "Nobody has ever folded a map back. Not once.",
+        "Going back for the wipes. Then for the keys. Then for the baby. Joking. She's here.",
+        "Putting one very small arm into one very small sleeve.", "Asking the pram nicely. The pram is thinking about it.",
+        "Looking for the other shoe. It was in the kettle.", "Leaving the house. Attempt four.",
+        "Pigeons are getting into position.", "Counting the muslins. Eleven. There were twelve.",
+        "Dad is just closing his eyes for one sec", "Checking the bag. Checking it again. Smelling the bag.",
+        "She was asleep. Then you opened a crisp packet in Leeds.", "Warming up the rain, in case it's needed."
+    ]
+    public static let quiet = ["Nearly home.", "Lights on. Kettle on.", "One more street."]
     public static let fundraiser = [
         "Hiya! Love the pram! No? Have a gorgeous day!", "Have you got two min... No. You've got a baby. Go!",
         "Nobody's stopped since ten. The baby waved. I'm made up.", "It's for a good cause! So's getting her home. Bye!"

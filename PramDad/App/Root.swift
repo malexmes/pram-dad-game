@@ -25,6 +25,7 @@ struct Root: View {
             case .credits: Credits()
             case .pick: Pick()
             case .rush: RushIntro()
+            case .act: if let p = g.play { ActScreen(p: p).id(ObjectIdentifier(p)) }
             case .green: if let p = g.green { GreenScreen(p: p) }
             }
             SheetView()

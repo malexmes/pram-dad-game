@@ -2,7 +2,7 @@ import SceneKit
 
 /// What the street tells the game.
 enum StreetEvent {
-    case trouble, arrived, cafe
+    case trouble, arrived, cafe, landmark
     case sight(Int)
     case bump, person, road
     case race(String, Int)  // somebody with a walking frame, and how the race is going
@@ -59,6 +59,16 @@ final class World: NSObject {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in self?.chase.jump = false }
     }
 
+    /// Two seconds of her face, straight on, wherever she is. Then back.
+    func peek(_ on: Bool) {
+        chase.jump = true
+        chase.face = on ? baby.crown : nil
+        pram.open = on
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in self?.chase.jump = false }
+    }
+    /// Who may turn up in this street, and how far his story has got.
+    func cast(race: Bool, nigel: Bool, clipboards: Bool, visit: Int) { regulars.cast(race, nigel, clipboards, visit) }
+
     /// Set this before `go`, and there is a corner shop at the goal.
     var shop: Bool {
         get { props.shop }
@@ -77,6 +87,9 @@ final class World: NSObject {
         set { drive.speed = newValue }
     }
     var metres = 0.0, seconds = 0.0, total = 250.0, troubled = false
+    private(set) var went = 0.0  // metres walked in this street. Nobody else sets it back to nothing
+    private var spied = false
+    var landmark = false  // there is a teapot at the end of the way
     private var arrived = false, visited = false, seen: Set<String> = [], bumpWait: Float = 0, personWait: Float = 0,
         kerb: Float = 0, roadWait: Float = 0
 
@@ -160,7 +173,7 @@ final class World: NSObject {
     /// Goes to a place and builds what is round it. `goal` is nil when the player is free to wander.
     func go(to start: Spot, goal: Spot?, face: Spot? = nil) {
         (at, trail, ready, arrived, visited, troubled) = (start, nil, false, false, false, false)
-        (metres, seconds, speed, glances) = (0, 0, 0, 0)
+        (metres, seconds, speed, glances, went, spied) = (0, 0, 0, 0, 0, false)
         (way, wheeWait, legsWait, dash, stirred) = (nil, 0, 0, false, false)
         (clear, byRoad, crossing) = (0, true, false)
         (sideWait, narrow, damp) = (0, false, 0)
@@ -184,6 +197,7 @@ final class World: NSObject {
             props.dress(t, from: at, walls: city.walls)
             if works { props.build(t, from: at, walls: city.walls) { [self] in !nearRoad($0, 2.5) } }
             regulars.dress(t, from: at)
+            if landmark { props.crown(t.goal, from: at) }
         }
         crowd.fill(ease.people - regulars.count, round: at)
         city.stream(at)
@@ -408,7 +422,10 @@ final class World: NSObject {
             let k = length * 1.5 / at.far(was)
             at = Spot(was.x + (at.x - was.x) * k, was.z + (at.z - was.z) * k)
         }
-        if step > 0 { metres += was.far(at) }
+        if step > 0 {
+            metres += was.far(at)
+            went += was.far(at)
+        }
         bumpWait -= dt
         if hit && speed > 1.5 && bumpWait < 0 && was.far(at) < length * 0.4 {
             bumpWait = 2.5
@@ -442,7 +459,11 @@ final class World: NSObject {
 
     private func events(_ dt: Float) {
         if let t = trail {
-            if !troubled && (t.left(at) ?? total) < total * 0.62 && metres > 45 {
+            if landmark && !spied && went > 8 {
+                spied = true
+                onEvent?(.landmark)
+            }
+            if !troubled && (t.left(at) ?? total) < total * 0.62 && went > min(45, total * 0.2) {
                 troubled = true
                 onEvent?(.trouble)
             }

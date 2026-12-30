@@ -24,6 +24,7 @@ final class DadFigure {
             ]), start: "idle", stains: DadFigure.spill(stains))
         if let man { root.addChildNode(man.root) }
     }
+    var crown: SCNNode? { man?.crown }
     private static func spill(_ m: [String]) -> [(Int, Int)] {
         m.prefix(5).enumerated().map {
             (["coffee": 0x5a3a22, "milk": 0xfaf6ea, "shirt": 0xb98a2f, "scarf": 0xb98a2f][$1] ?? 0xe07b2a, $0 * 3 + 1)

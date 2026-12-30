@@ -50,15 +50,21 @@ extension Director {
     }
     func play(_ s: Stop) {
         tap()
-        sheet = .play(
-            Trial(game: s.game, title: s.job, carry: s.game == .ask) { [weak self] _ in
-                guard let self else { return }
-                self.me.errands.insert(s.id)
-                self.save()
-                self.errand = nil
-                self.tell { $0.note { $0.finished(100) } }
-                self.over("Stamped in the notebook", s.done, true)
-            })
+        let scene = acted(s.id)
+        let end = { [weak self] (_: Double) in
+            guard let self else { return }
+            self.me.errands.insert(s.id)
+            self.save()
+            self.errand = nil
+            self.tell { $0.note { $0.finished(100) } }
+            self.over("Stamped in the notebook", s.done, true) {
+                guard scene else { return }
+                self.shutAct()
+                self.screen = .pick
+            }
+        }
+        if scene { return act(s.id, title: s.job, done: end) }
+        sheet = .play(Trial(game: s.game, title: s.job, carry: s.game == .ask, done: end))
     }
 
     // MARK: fast and slow
@@ -116,6 +122,27 @@ extension Director {
             guard let self, let w, self.world === w, self.sheet == nil else { return }
             w.cut(close: false)
             w.paused = false
+        }
+    }
+    /// She has said something, so everybody looks at her for two seconds. Never in the road, never when she is upset and not all day long.
+    func funny(_ line: String) {
+        say(me.look.babyName, line, hold: 2.2)
+        guard rush == nil, sheet == nil, let w = world, w.ready, !w.paused, !w.inRoad, !w.racing, day?.asleep != true,
+            day?.crying != true,
+            Date().timeIntervalSince(peeked) > 40
+        else { return }
+        peeked = Date()
+        bot?.saw("PEEK")
+        w.stick = .zero
+        w.paused = true
+        giggling = true
+        w.baby.mood = .happy
+        w.peek(true)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self, weak w] in
+            guard let w else { return }
+            w.peek(false)
+            self?.giggling = false
+            if let self, self.world === w, self.sheet == nil { w.paused = false }
         }
     }
     /// A real laugh comes at about four months. Until then, it is a coo.

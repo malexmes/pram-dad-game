@@ -136,6 +136,7 @@ public struct Profile: Codable, Equatable {
     public var today: Day?
     public var rush: Int?  // the best at All at Once. Older saves do not have it
     public var nigel: Int?  // goes that Nearly Nigel has had at the phone. He has never got it
+    public var bag: [Item]?  // what went in it last time
     public var raced: Int?  // races against Doreen and Ron. Nobody has beaten them
     public init() {}
 

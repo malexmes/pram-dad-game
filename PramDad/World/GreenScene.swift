@@ -190,7 +190,7 @@ final class GreenScene: Steered {
         case .teapot: green.k % 2 == 0 ? (-0.15, 4.4) : (0.1, 6.2)
         case .lemon: green.k == 2 ? (.pi - 0.15, 6.6) : (.pi + 0.5, 4.4)
         case .spoon: (.pi - 1.0, 4.6)
-        case .jelly: green.k == 1 ? (.pi - 0.3, 4.5) : (1.2, 4.3)
+        case .jelly: green.k == 1 ? (-0.55, 5.2) : (1.2, 4.3)
         case .swing: (0.45, 4.7)
         }
     }
@@ -276,7 +276,6 @@ final class GreenScene: Steered {
         pram.root.simdEulerAngles.y = 2.5
         if let bench = TileReader.model("park_bench", Surface.plain()) {
             bench.simdPosition = [-3.0, 0, 12.5]
-            bench.simdEulerAngles.y = .pi
             scene.rootNode.addChildNode(bench)
         }
         for way in [Float(0), .pi] {

@@ -44,6 +44,10 @@ public struct Day: Codable, Equatable {
     public var missed = 0  // trains
     public var help: Double  // kindness from Gran after a hard day
     private var stopped: Bool?  // older saves do not have it
+    /// The walking race happens once a day, in a street without Nearly Nigel. On her first day out that is the last one.
+    public var raceStreet: Int { episode == 1 ? 2 : (pooStreet + 1) % 3 }
+    /// Nobody asks for anything on the way to her first feed.
+    public func clipboards(_ n: Int) -> Bool { episode > 1 || n > 0 }
     /// Dad has already talked to the charity fundraisers today.
     public var chatted: Bool {
         get { stopped ?? false }

@@ -9,7 +9,8 @@ final class BabyFigure {
     let root = SCNNode(), months: Double, size: Float
     private let look: Look, grown: Growth
     private var self_: Person?, shown = ""
-    var speed: Float = 0, act: String?
+    var speed: Float = 0, act: String?, gaze: Float = 0
+    private var closet: [String: Person] = [:]  // one for each face she has pulled today
     var place: Place = .seat {
         didSet {
             if place != oldValue {
@@ -51,6 +52,7 @@ final class BabyFigure {
     private func wear() {
         let id = (older ? "tot_" : "baby_") + Family.id(look.baby) + "_" + face
         guard id != shown else { return }
+        if let p = closet[id + "\(place)"] { return put(p, id) }
         let f = Family.at(look.baby)
         let hat = Palette.hat(look)
         let knit = older ? hat : f.knit
@@ -63,12 +65,23 @@ final class BabyFigure {
         else { return }
         p.headSize = grown.head
         p.root.simdScale = [size, size, size]
-        self_?.root.removeFromParentNode()
+        if !light { closet[id + "\(place)"] = p }
+        put(p, id)
+    }
+    private func put(_ p: Person, _ id: String) {
+        if let s = self_ {
+            p.follow(s)
+            s.root.removeFromParentNode()
+        }
         self_ = p
         shown = id
         root.addChildNode(p.root)
     }
+    /// Where the head is, for a hat or a bottle.
+    var crown: SCNNode? { self_?.crown }
+    var headSize: Float { grown.head }
     func tick(_ dt: Float) {
+        self_?.gaze = gaze
         self_?.play(clip)
         self_?.tick(dt, ground: speed * dt / size)
     }

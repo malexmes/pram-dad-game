@@ -78,6 +78,17 @@ struct SheetView: View {
                 }.buttonStyle(BigButton())
                 Button("That'll do nicely") { t.done(q) }.buttonStyle(BigButton(fill: Ink.sand, ink: Ink.ink))
             }
+        case .encore(let more, let enough):
+            VStack(alignment: .leading, spacing: 14) {
+                Text("So close! We'll call that the rehearsal").font(.loud(21)).fixedSize(horizontal: false, vertical: true)
+                Text("The second go is always easier. Ask any parent of two. Actually, don't.").font(.text(18)).fixedSize(
+                    horizontal: false, vertical: true)
+                Button("One more go") {
+                    g.tap()
+                    more()
+                }.buttonStyle(BigButton())
+                Button("That'll do nicely") { enough() }.buttonStyle(BigButton(fill: Ink.sand, ink: Ink.ink))
+            }
         case .care: CareSheet()
         case .moment(let m): RushSheet(m: m)
         case .rushed: RushEnd()

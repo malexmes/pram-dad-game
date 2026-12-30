@@ -7,7 +7,8 @@ import UIKit
 final class Sound: NSObject, AVAudioPlayerDelegate {
     static let shared = Sound()
     enum Cue: String, CaseIterable {
-        case tap, pop, good, poor, coo, giggle, cry, rumble, step, shutter, chime, coffee, honk, ring, buzz
+        case tap, pop, good, poor, coo, giggle, cry, rumble, step, shutter, chime, coffee, honk, ring, buzz, prr, woof, fanfare,
+            note, cheer
     }
     /// Everything to do with sound happens here, one thing at a time, so that a slow sound service never holds up the game.
     private let desk = DispatchQueue(label: "sound", qos: .userInitiated)
@@ -235,6 +236,42 @@ final class Sound: NSObject, AVAudioPlayerDelegate {
         case .buzz:  // work: a phone against a set of keys
             return buffer(
                 wave(0.7) { t in (t.truncatingRemainder(dividingBy: 0.36) < 0.24 ? 1 : 0) * (s(145 * t) + 0.5 * s(290 * t)) * 0.2
+                })
+        case .prr:  // a pigeon, or Dad being one
+            return buffer(
+                wave(0.95) { t in
+                    let u = t < 0.42 ? t / 0.42 : (t - 0.42) / 0.53
+                    let f = (t < 0.42 ? 330 : 390) + 46 * sin(.pi * u)
+                    return (s(f * t) + 0.3 * s(2 * f * t)) * sin(.pi * min(1, u)) * (0.62 + 0.38 * s(23 * t)) * 0.34
+                })
+        case .woof:
+            return buffer(
+                wave(0.5) { t in
+                    let u = t.truncatingRemainder(dividingBy: 0.25)
+                    low += (n() - low) * 0.35
+                    let f = 260 - 520 * u
+                    return u > 0.15 ? 0 : (s(f * u) + 0.5 * s(2 * f * u) + low * 0.8) * sin(.pi * u / 0.15) * 0.4
+                })
+        case .fanfare:  // our own four notes, on a cheap trumpet
+            return buffer(
+                wave(1.9) { t in
+                    [(0.0, 392.0, 0.16), (0.18, 392, 0.16), (0.36, 523.25, 0.3), (0.7, 659.25, 1.15)].reduce(0) { a, q in
+                        let u = t - q.0
+                        guard u > 0, u < q.2 else { return a }
+                        let f = q.1 * (1 + 0.006 * s(5.5 * u) * min(1, u * 3))
+                        let v = (1...6).reduce(0.0) { $0 + s(f * Double($1) * u) / pow(Double($1), 0.8) }
+                        return a + v * min(1, u * 40) * min(1, (q.2 - u) * 14) * 0.13
+                    }
+                })
+        case .note:
+            return buffer(wave(0.3) { t in (s(523.25 * t) + 0.4 * s(1046.5 * t) + 0.25 * s(1569.75 * t)) * exp(-t * 7) * 0.32 })
+        case .cheer:  // a coach party, a little way off
+            return buffer(
+                wave(1.8) { t in
+                    low += (n() - low) * 0.22
+                    let clap = pow(abs(s(4.3 * t + 0.1 * s(1.7 * t))), 6) * n() * 0.5
+                    let voices = [310.0, 370, 415, 520].reduce(0.0) { $0 + s(($1 + 26 * s(0.7 * t)) * t) } * 0.07
+                    return (low * 0.7 + clap + voices) * sin(.pi * min(1, t / 1.8)) * 0.42
                 })
         case .honk: return buffer(wave(0.35) { t in (s(311 * t) + s(392 * t) + 0.4 * s(622 * t)) * 0.16 })
         }

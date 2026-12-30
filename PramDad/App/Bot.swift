@@ -70,7 +70,24 @@ import SwiftUI
         }
         func saw(_ s: String) {
             note("SAW \(s)")
+            count[s.split(separator: " ").first.map(String.init) ?? s, default: 0] += 1
             if s.hasPrefix("RACE 2") { rest = 30 }  // stop and watch the winner
+        }
+        /// What has turned up today. A joke that nobody ever sees is a fault, so the test fails without it.
+        private var count: [String: Int] = [:]
+        private func check(_ n: Int) {
+            func want(_ k: String, _ least: Int, _ most: Int, _ what: String) {
+                let c = count[k, default: 0]
+                note("\(c >= least && c <= most ? "PRESENT" : "FAILED") day \(n) \(what): \(c)")
+            }
+            want("TROUBLE", 3, 9, "something happens in every street")
+            want("BIG", 1, 1, "the big one, once")
+            if [2, 3, 4, 5, 6].contains(n) { want("STAR", 1, 1, "Gary or Nigel, as promised") }
+            want("ACT", n == 7 ? 6 : 8, 20, "scenes, and their endings")
+            want("NIGEL", 0, 2, "Nearly Nigel, twice at most")
+            want("RACE", 0, 3, "one race at most")
+            if n == 7 { want("TEAPOT", 1, 1, "she sees the teapot first") }
+            count = [:]
         }
         private var walking: Bool {
             if case .street = g.screen { return true }
@@ -103,7 +120,7 @@ import SwiftUI
                 if races { return race(w) }
                 w.steer()
                 w.dash = beats % 160 > 90  // some of the way at a run
-                if beats % 200 < 7 && w.metres > 8 { w.stick = CGPoint(x: 0.15, y: 1) }  // and a little in reverse
+                if beats % 200 < 7 && w.went > 8 { w.stick = CGPoint(x: 0.15, y: 1) }  // and a little in reverse
                 if w.speed < 0.3 {
                     next += 1
                     if next > 24 {
@@ -131,6 +148,12 @@ import SwiftUI
                 }
                 return
             }
+            if g.screen == .act {
+                acting += 1
+                if acting == 400 { note("FAILED a scene has not ended") }
+            } else {
+                acting = 0
+            }
             if g.screen == .green, g.sheet == nil, let s = g.green?.scene, g.green?.seen == true { return play(s) }
             wait -= 1
             if wait > 0 { return }
@@ -138,7 +161,7 @@ import SwiftUI
             act()
         }
         /// Follows her round the playground, and helps when the button comes up.
-        private var helped = 0
+        private var helped = 0, acting = 0
         private func play(_ s: GreenScene) {
             let q = s.green
             for f in q.faults { note("FAILED \(f) at \(q.turn.thing) \(q.k)") }
@@ -192,6 +215,7 @@ import SwiftUI
                     var e = t
                     e.easy = true
                     g.sheet = .play(e)
+                case .encore(_, let enough): enough()
                 case .care: if let d = g.day { g.care(cure(d.worst)) }
                 case .cafe: g.order(0)
                 case .pause: g.sheet = nil
@@ -236,6 +260,7 @@ import SwiftUI
             case .episodes: if let n = only.first(where: { g.me.best[$0] == nil }) { g.go(.brief(n)) } else { g.go(.title) }
             case .brief(let n):
                 note("EPISODE \(n)")
+                count = [:]
                 g.begin(n)
             case .bag: g.pack([.nappies, .wipes, .milk, .snack, .spareClothes, .blanket])
             case .board: if let d = g.day { g.board(d.departures()[1], home: g.goingHome) }
@@ -246,7 +271,9 @@ import SwiftUI
             case .plan(let n): g.take(g.routes(n)[n == 0 ? 0 : g.day?.episode == 2 && n == 1 ? 5 : 1], n)
             case .stride: wait = 1
             case .extra: if (g.day?.walked ?? 10) < 9.2 { g.lap(1) } else { g.headHome() }
+            case .act: wait = 1
             case .result:
+                check(g.result?.episode ?? 0)
                 note("RESULT \(g.result?.medal.title ?? "") \(g.result?.total ?? 0)")
                 g.screen = .title
             case .notebook: g.go(races ? .pick : .settings)

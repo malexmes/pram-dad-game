@@ -1,4 +1,5 @@
 import SceneKit
+import UIKit
 
 /// What the game adds to a street: the goal, the arrows on the pavement, the coffee cart and things worth pointing at.
 final class StreetSet {
@@ -16,6 +17,9 @@ final class StreetSet {
         cartNode?.removeFromParentNode()
         stall?.removeFromParentNode()
         stall = nil
+        steam = []
+        pot?.removeFromParentNode()
+        pot = nil
         board?.node.removeFromParentNode()
         (board, met) = (nil, false)
         sights.forEach { $0.node.removeFromParentNode() }
@@ -54,6 +58,52 @@ final class StreetSet {
         }
     }
 
+    private var pot: SCNNode?, steam: [SCNNode] = []
+    /// The top of the giant teapot, over the trees beyond the goal, with flags on strings all the way to it.
+    func crown(_ goal: Spot, from at: Spot) {
+        let n = SCNNode()
+        let red = 0xd9483b
+        let cream = 0xf7ead0
+        n.add(
+            Shape.ball([4.6, 4.2, 4.6], red, [0, 5.6, 0]), Shape.drum(2.5, 0.35, cream, [0, 9.5, 0]),
+            Shape.ball([2.3, 1.0, 2.3], red, [0, 9.7, 0]), Shape.ball([0.6, 0.6, 0.6], 0xffc931, [0, 11.0, 0]),
+            Shape.rod([3.4, 5.4, 0], [5.4, 9.2, 0], 0.62, red), Shape.rod([-4.0, 7.4, 0], [-6.2, 6.6, 0], 0.36, cream),
+            Shape.rod([-6.2, 6.6, 0], [-5.9, 4.2, 0], 0.36, cream), Shape.rod([-5.9, 4.2, 0], [-4.0, 3.6, 0], 0.36, cream))
+        let d = max(1, goal.far(at))
+        let (x, z) = ((goal.x - at.x) / d, (goal.z - at.z) / d)
+        n.simdPosition = [Float(goal.x + x * 34), 0, Float(goal.z + z * 34)]
+        n.simdEulerAngles.y = Float(atan2(-x, -z))
+        let puff = SCNMaterial()
+        puff.lightingModel = .constant
+        puff.diffuse.contents = UIColor.white
+        puff.writesToDepthBuffer = false
+        steam = (0..<9).map { _ in
+            let g = SCNSphere(radius: 0.8)
+            g.segmentCount = 12
+            g.firstMaterial = puff
+            let s = SCNNode(geometry: g)
+            s.castsShadow = false
+            n.addChildNode(s)
+            return s
+        }
+        let flags = [0xd9483b, 0xffc931, 0x9cc9e8, 0xf0a7bd, 0x9fd6b8, cream]
+        for k in 0..<4 {  // strings of flags across the way
+            let far = Float(6 + k * 11)
+            for side in [Float(-3.6), 3.6] {
+                n.addChildNode(Shape.rod([side, 0, 26 + far], [side, 3.7, 26 + far], 0.05, cream))
+            }
+            for i in 0..<9 {
+                let u = Float(i) / 8
+                let y = 3.62 - sinf(u * .pi) * 0.42
+                n.addChildNode(
+                    Shape.box([0.42, 0.44, 0.02], flags[(i + k) % 6], [-3.4 + 6.8 * u, y - 0.2, 26 + far], round: 0.01))
+            }
+        }
+        n.castsShadow = false
+        root.addChildNode(n)
+        pot = n
+    }
+
     /// A place at the side of the way, and the turn that faces it.
     private func beside(_ way: [Spot], _ part: Double, _ side: Double, _ room: Double, _ walls: Walls) -> (Spot, Float) {
         let k = min(way.count - 2, Int(Double(way.count) * part))
@@ -72,6 +122,12 @@ final class StreetSet {
     func tick(_ dt: Float) {
         frame += dt * 60
         beacon?.simdEulerAngles.y += dt
+        for (i, s) in steam.enumerated() {  // up out of the spout, getting bigger and thinner
+            let u = (frame * 0.0042 + Float(i) / Float(steam.count)).truncatingRemainder(dividingBy: 1)
+            s.simdPosition = [5.6 + u * 1.6 + sinf(u * 7 + Float(i)) * 0.25, 9.5 + u * 6.5, 0]
+            s.simdScale = SIMD3(repeating: 0.5 + u * 1.5)
+            s.opacity = CGFloat(min(1, u * 5) * (1 - u)) * 0.75
+        }
         for (i, s) in sights.enumerated() { s.node.simdPosition.y = 0.12 + abs(sinf(frame * 0.05 + Float(i))) * 0.03 }
     }
 

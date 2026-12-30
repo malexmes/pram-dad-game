@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct StreetView: View {
+    @State private var line = Loading.next()
     @EnvironmentObject var g: Director
     var body: some View {
         ZStack {
@@ -17,7 +18,7 @@ struct StreetView: View {
                     ).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
                 }
             }
-            if g.loading { Loading() }
+            if g.loading { Loading(line: line) }
         }
     }
     private var hud: some View {
@@ -75,12 +76,7 @@ struct StreetView: View {
                 ).padding(.vertical, 5).background(Capsule().fill(Ink.yellow)).overlay(Capsule().stroke(Ink.ink, lineWidth: 2))
             }
             if let b = g.bubble {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(b.who).font(.text(13, bold: true)).foregroundStyle(b.who == "Dad" ? Ink.green : Ink.red)
-                    Text(b.text).font(.biro(21)).fixedSize(horizontal: false, vertical: true)
-                }.padding(.horizontal, 15).padding(.vertical, 9).frame(maxWidth: 300, alignment: .leading).background(
-                    RoundedRectangle(cornerRadius: 14).fill(Ink.paper.opacity(0.96))
-                ).transition(.scale(scale: 0.9).combined(with: .opacity))
+                Speech(b: b)
             }
             Spacer()
             if let r = g.rush { RushButtons(r: r) }
@@ -110,6 +106,13 @@ struct StreetView: View {
     }
 }
 struct Loading: View {
+    var line = Loading.next(), title = "Unfolding London"
+    /// A different one each time, in order, so that nobody sees the same one twice in a day.
+    private static var n = Int.random(in: 0..<Words.waits.count)
+    static func next() -> String {
+        n += 1
+        return Words.waits[n % Words.waits.count]
+    }
     @State private var on = false
     var body: some View {
         ZStack {
@@ -118,9 +121,9 @@ struct Loading: View {
                 Image(systemName: "map.fill").font(.system(size: 54)).foregroundStyle(Ink.green).rotation3DEffect(
                     .degrees(on ? 24 : -24), axis: (0, 1, 0)
                 ).animation(.easeInOut(duration: 0.8).repeatForever(), value: on)
-                Text("Unfolding London").font(.loud(23))
-                Text("Nobody has ever folded one back. Not once.").font(.biro(20)).foregroundStyle(Ink.biro)
-            }
+                Text(title).font(.loud(23))
+                Text(line).font(.biro(21)).foregroundStyle(Ink.biro).multilineTextAlignment(.center)
+            }.padding(34)
         }.onAppear { on = true }
     }
 }

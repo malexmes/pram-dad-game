@@ -66,6 +66,17 @@ enum Shape {
         n.simdEulerAngles = turn
         return n
     }
+    /// Half a square, cut from corner to corner and lying flat, with its long side at the back.
+    static func wedge(_ s: SIMD3<Float>, _ c: Int, _ p: SIMD3<Float>) -> SCNNode {
+        let q = UIBezierPath()
+        q.move(to: CGPoint(x: CGFloat(-s.x / 2), y: CGFloat(s.z / 2)))
+        q.addLine(to: CGPoint(x: CGFloat(s.x / 2), y: CGFloat(s.z / 2)))
+        q.addLine(to: CGPoint(x: 0, y: CGFloat(-s.z / 2)))
+        q.close()
+        let n = node(SCNShape(path: q, extrusionDepth: CGFloat(s.y)), paint(c), p)
+        n.simdEulerAngles.x = -.pi / 2
+        return n
+    }
     /// A side view, given some thickness. Along z, with the front at +z.
     static func slab(_ points: [(CGFloat, CGFloat)], width: CGFloat, _ m: SCNMaterial, soft: CGFloat = 0.06) -> SCNNode {
         let p = UIBezierPath()

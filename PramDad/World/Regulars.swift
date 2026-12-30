@@ -15,6 +15,14 @@ final class Regulars {
         asking.forEach { root.addChildNode($0.root) }
         clear()
     }
+    /// Who may come today. The clipboards have the morning off when it is her very first outing.
+    func cast(_ race: Bool, _ nigel: Bool, _ clipboards: Bool, _ visit: Int) {
+        (self.race, self.once, boards) = (race, nigel, clipboards)
+        self.nigel.visit = visit
+        if !nigel { self.nigel.rest(9999) }
+        if race { self.nigel.rest(9999) }  // one lot at a time
+    }
+    private var race = true, once: Bool?, boards = true
     func clear() {
         nigel.rest(Float.random(in: 16...40))
         racer.rest()
@@ -24,7 +32,7 @@ final class Regulars {
     /// The fundraisers stand where the way passes a station. In one street in three without a station, they are there anyway.
     func dress(_ trail: Trail, from at: Spot) {
         let way = trail.ahead(at, points: 200)
-        guard way.count > 24 else { return }
+        guard boards, way.count > 24 else { return }
         var best = (far: 70.0, k: -1)
         for k in 6..<(way.count - 8) {
             for h in Places.all.stations {
@@ -66,11 +74,14 @@ final class Regulars {
         for f in asking where f.here {
             if f.tick(dt, me: at, eye: eye) { return .fundraiser }
         }
-        if let n = racer.tick(dt, me: at, heading: heading, speed: speed, free: nigel.idle, eye: eye, city, quiet) {
+        if race, let n = racer.tick(dt, me: at, heading: heading, speed: speed, free: nigel.idle, eye: eye, city, quiet) {
             return .race(racer.name, n)
         }
         if racer.busy && nigel.idle { return nil }  // one at a time, please
-        return nigel.tick(dt, me: at, heading: heading, speed: speed, eye: eye, city)
+        let news = nigel.tick(dt, me: at, heading: heading, speed: speed, eye: eye, city)
+        if case .puzzled = news, once != nil { once = false }
+        if once == false && nigel.idle { nigel.rest(9999) }  // once in a street is funny. Twice is a nuisance
+        return news
     }
 }
 
@@ -84,6 +95,7 @@ private final class Scooterist {
     /// From just before the grab until he is in front, where he can be seen without any help.
     private(set) var passing = false
     var idle: Bool { act == .resting }
+    var visit: Int?  // his story so far. It decides what he goes home with
 
     init() {
         var d = Walker.folk["chore_man"]?.dyes.first ?? []
@@ -172,7 +184,9 @@ private final class Scooterist {
             if along > -0.5 {
                 act = .gone
                 clock = 0
-                prize = (prize + Int.random(in: 1..<prizes.count)) % prizes.count  // never the same thing twice running
+                prize =
+                    visit.map { Words.saga[$0 % Words.saga.count].prize }
+                    ?? (prize + Int.random(in: 1..<prizes.count)) % prizes.count  // never the same thing twice running
                 prizes[prize].isHidden = false
                 man?.play("huh")
                 news = .nearly(prize)

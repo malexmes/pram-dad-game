@@ -134,6 +134,15 @@ struct Bag: View {
                 }
                 Spacer()
             }.padding(14).background(RoundedRectangle(cornerRadius: 14).fill(Ink.paper))
+            if let old = g.me.bag, picked.isEmpty {
+                Button {
+                    Sound.shared.play(.pop, 0.5)
+                    Buzz.tap()
+                    picked = Array(old.prefix(slots))
+                } label: {
+                    Label("Same bag as last time", systemImage: "arrow.counterclockwise")
+                }.buttonStyle(BigButton(fill: Ink.sand, ink: Ink.ink))
+            }
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible())], spacing: 12) {
                 ForEach(Item.allCases) { i in
                     let on = picked.contains(i)

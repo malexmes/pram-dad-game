@@ -8,6 +8,8 @@ final class ChaseCamera {
     var look: Float = 0
     /// Close enough to see his face, with a little light on it.
     var close = false { didSet { lamp.intensity = close ? 520 : 0 } }
+    /// Somebody's head. While this is set, the camera is in front of it and nowhere else.
+    weak var face: SCNNode?
     /// She is lying down, so look from higher up.
     var over = false
     /// For people who feel sick when the view swings: it cuts instead.
@@ -19,6 +21,7 @@ final class ChaseCamera {
     private var lean: Float = 0, rush: Float = 0
     /// The next change between near and far is a cut, not a swing.
     var jump = false
+    private var peeked = false
     private var was = false, side: Float = 0.55
     private var at = SIMD3<Float>(0, 4, 8), aim = SIMD3<Float>(0, 1, 0)
 
@@ -41,6 +44,20 @@ final class ChaseCamera {
     }
 
     func follow(_ p: SIMD3<Float>, _ heading: Float, moving: Bool, walls: Walls, _ dt: Float) {
+        if let m = face?.simdWorldTransform {
+            let v = m * SIMD4<Float>(0, 0, -1, 0)
+            let c = m * SIMD4<Float>(0, 0.10, 0, 1)
+            let f = simd_normalize(SIMD3(v.x, v.y, v.z))
+            node.simdPosition = SIMD3(c.x, c.y, c.z) + f * 0.92 + [0, 0.14 * (1 - abs(f.y)), 0]
+            node.simdLook(at: SIMD3(c.x, c.y - 0.05, c.z), up: [0, 1, 0], localFront: [0, 0, -1])
+            lamp.intensity = 420
+            peeked = true
+            return
+        }
+        if peeked {
+            peeked = false
+            lamp.intensity = close ? 520 : 0
+        }
         var want: SIMD3<Float>
         var to: SIMD3<Float>
         var k: Float

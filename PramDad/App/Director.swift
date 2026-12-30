@@ -10,7 +10,7 @@ enum Screen: Equatable {
     case plan(Int)
     case stride(Int)
     case street(Int)
-    case extra, result, notebook, settings, join, credits, pick, wander, rush, green
+    case extra, result, notebook, settings, join, credits, pick, wander, rush, green, act
 }
 struct Trial {
     let game: Game, title: String
@@ -23,6 +23,7 @@ enum Sheet {
     case outcome(String, String, Bool)
     case play(Trial)
     case again(Trial, Double)
+    case encore(() -> Void, () -> Void)  // the same, for a scene: once more, or that will do
     case care
     case cafe
     case errand(Stop)
@@ -53,6 +54,7 @@ final class Director: ObservableObject {
             world?.dash = false
             world?.close = close(sheet)
             green?.scene?.paused = sheet != nil
+            play?.scene?.paused = sheet != nil
             green?.scene?.stick = .zero
             green?.scene?.dash = false
         }
@@ -74,12 +76,16 @@ final class Director: ObservableObject {
     var dice = Dice(UInt64.random(in: 1...UInt64.max))
     /// Something to stop for, kept until the pram is off the road.
     var later: (what: () -> Void, since: Date)?
-    private var bag: Any?, beat = 0, sinceTalk = 0, after: (() -> Void)?
+    private var bag: Any?, beat = 0, sinceTalk = 0
+    var after: (() -> Void)?
     private var waiting: Departure?
     @Published var errand: Stop?
     @Published var giggling = false
     var riding = false  // the player has put the older baby in the pram
     @Published var rush: Rush?  // All at Once, while it is being played
+    @Published var play: ActPlay?  // a stop with a scene of its own
+    var spilt: [String] = []
+    var peeked = Date.distantPast
     @Published var green: GreenPlay?  // the playground of the last day
     var bot: Bot?
     let args = ProcessInfo.processInfo.arguments
@@ -124,14 +130,16 @@ final class Director: ObservableObject {
         if screen == .title { Sound.shared.tune("street") }
         world?.run()
         if green?.seen == true { green?.scene?.run() }
+        if play?.seen == true { play?.scene?.run() }
     }
     func sleep() {
         if case .street = screen, sheet == nil { sheet = .pause }
-        if screen == .green, sheet == nil { sheet = .pause }
+        if screen == .green || screen == .act, sheet == nil { sheet = .pause }
         flush()
         save()
         world?.stop()
         green?.scene?.stop()
+        play?.scene?.stop()
         Comfort.shared.closed()
         tell { $0.slept() }
         Sound.shared.pause()
@@ -164,6 +172,7 @@ final class Director: ObservableObject {
     }
     func pack(_ i: [Item]) {
         day?.pack(i)
+        me.bag = i
         save()
         go(.board)
     }
@@ -244,6 +253,11 @@ final class Director: ObservableObject {
         let start = d.x.map { Spot($0, d.z ?? 0) } ?? Spot(s.sx, s.sz)
         riding = false
         w.works = d.x == nil && (d.episode == 5 && n != 1 || d.episode == 6 && n == 1)  // not twice on one walk
+        w.landmark = d.story.stops[n].id == "green"
+        w.cast(
+            race: n == d.raceStreet && d.x == nil, nigel: n != d.raceStreet && d.x == nil && (d.episode > 1 || n > 0),
+            clipboards: d.clipboards(n),
+            visit: me.nigel ?? 0)
         w.go(to: start, goal: Spot(s.x, s.z))
         w.troubled = d.met
         if resume, let p = d.pending { after = { [weak self] in self?.sheet = .spanner(p) } }
@@ -280,6 +294,9 @@ final class Director: ObservableObject {
             let s = d.streetTrouble(n, table: max(120, t / 10 * 10))
             day = d
             if let s {
+                bot?.saw("TROUBLE \(s.id)")
+                if s.id == "poo" { bot?.saw("BIG") }
+                if s.id == Trouble.star(d.episode)?.id { bot?.saw("STAR \(s.id)") }
                 if s.id == "shower" {
                     w.weather(.rain)
                     w.pram.cover.isHidden = true
@@ -316,13 +333,20 @@ final class Director: ObservableObject {
         case .road: say("Dad", fresh(Words.crossing))
         case .whee, .legs, .works, .race, .hop, .pond: moved(e)
         case .nearly(let prize):
+            let part = Words.saga[(me.nigel ?? 0) % Words.saga.count]
             me.nigel = (me.nigel ?? 0) + 1
             bot?.saw("NIGEL \(prize)")
             Sound.shared.play(.honk, 0.35)
             Buzz.tap()
-            say("Dad", Words.goes(me.nigel ?? 0) ?? fresh(Words.nearly[min(prize, Words.nearly.count - 1)]), hold: 3.2)
+            say("Dad", day != nil ? part.dad : fresh(Words.nearly[min(prize, Words.nearly.count - 1)]), hold: 3.2)
         case .eased(let n): bot?.saw("EASE \(n)")
-        case .puzzled: say("Nearly Nigel", fresh(Words.nigel), hold: 2.8)
+        case .puzzled:
+            let n = max(0, (me.nigel ?? 1) - 1) % Words.saga.count
+            say("Nearly Nigel", day != nil ? Words.saga[n].him : fresh(Words.nigel), hold: 2.8)
+        case .landmark:
+            bot?.saw("TEAPOT")
+            Sound.shared.play(.giggle, 0.6)
+            funny("(points) TEAPOT! Daddy! It's HOT!")
         case .fundraiser:
             bot?.saw("FUNDRAISER")
             Sound.shared.play(.pop, 0.6)
@@ -353,8 +377,8 @@ final class Director: ObservableObject {
         return line
     }
     /// A joke with a second half holds the bubble, so that nothing talks over it.
-    func say(_ who: String, _ t: String, hold: Double = 0) {
-        guard me.settings.captions || who != "Dad", hold > 0 || Date() > held else { return }
+    func say(_ who: String, _ t: String, hold: Double = 0, always: Bool = false) {
+        guard always || me.settings.captions || who != "Dad", hold > 0 || Date() > held else { return }
         held = Date().addingTimeInterval(hold)
         let b = Bubble(who: who, text: t)
         bubble = b
@@ -362,72 +386,23 @@ final class Director: ObservableObject {
         DispatchQueue.main.asyncAfter(deadline: .now() + 3.4) { [weak self] in if self?.bubble == b { self?.bubble = nil } }
     }
 
-    // MARK: trouble
-    func spring(_ s: Spanner) {
-        if across({ [weak self] in self?.spring(s) }) { return }
-        flush()
-        day?.hit(s)
-        save()
-        sheet = .hint(s)
-        Sound.shared.play(s.id == "poo" ? .rumble : .pop)
-        s.id == "poo" ? Buzz.thud() : Buzz.tap()
-        world?.baby.mood = s.id == "poo" ? .proud : .amazed
-        world?.dad.startled = 2
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.7) { [weak self] in
-            if case .hint(let q) = self?.sheet, q.id == s.id { self?.sheet = .spanner(s) }
-        }
-    }
-    func text(_ s: Spanner) -> String { s.id == "delay" ? Railway.hiccups[(day?.episode ?? 1) % Railway.hiccups.count] : s.text }
-    func choose(_ s: Spanner, _ c: Choice) {
-        tap()
-        let end = { [weak self] (q: Double) in
-            guard let self, var d = self.day else { return }
-            let line = d.settle(s, c, quality: q)
-            self.day = d
-            self.world?.dad.mark(d.stains)
-            if c.id == "cover" { self.world?.pram.cover.isHidden = false }
-            self.save()
-            if s.id == "works" { self.pastTheWorks(c) }
-            self.over(s.id == "poo" ? "Dealt with" : s.title, line, q > 0.45)
-        }
-        if let g = c.game {
-            sheet = .play(Trial(game: g, title: c.label, carry: s.id == "steps" || s.id == "works", done: end))
-        } else {
-            end(1)
-        }
-    }
-    /// The end of a little game. A bad one can be tried once more, and the second go is easier.
-    func scored(_ t: Trial, _ q: Double) { if q < 0.4 && !t.easy { sheet = .again(t, q) } else { t.done(q) } }
-    func over(_ title: String, _ line: String, _ good: Bool, then: (() -> Void)? = nil) {
-        after = then
-        Sound.shared.play(good ? .good : .poor)
-        good ? Buzz.good() : Buzz.bad()
-        sheet = .outcome(title, line, good)
-        world?.baby.mood = good ? .happy : .calm
-    }
-    func dismiss() {
-        tap()
-        sheet = nil
-        let a = after
-        after = nil
-        a?()
-    }
-
     func job(_ n: Int) {
         guard let s = day?.story.stops[n] else { return }
         if s.id == "green" { return enterGreen() }
         tap()
-        sheet = .play(
-            Trial(game: s.game, title: s.job) { [weak self] q in
-                guard let self, var d = self.day else { return }
-                let l = d.job(n, quality: q)
-                self.day = d
-                self.save()
-                self.over("Done", l, true) {
-                    self.close()
-                    self.screen = n < 2 ? .plan(n + 1) : .extra
-                }
-            })
+        let end = { [weak self] (q: Double) in
+            guard let self, var d = self.day else { return }
+            let l = d.job(n, quality: q)
+            self.day = d
+            self.save()
+            self.over("Done", l, true) {
+                self.close()
+                self.shutAct()
+                self.screen = n < 2 ? .plan(n + 1) : .extra
+            }
+        }
+        if acted(s.id) { return act(s.id, title: s.job, done: end) }
+        sheet = .play(Trial(game: s.game, title: s.job, done: end))
     }
     func lap(_ km: Double) {
         tap()
@@ -445,15 +420,13 @@ final class Director: ObservableObject {
         episode = r.episode
         save()
         tell { $0.note { $0.finished(r.total) } }
-        Sound.shared.tune("lullaby")
-        Sound.shared.play(.good)
-        Buzz.good()
-        screen = .result
+        finale(r.episode)
     }
     func leave() {
         errand = nil
         rush = nil
         shutGreen()
+        shutAct()
         flush()
         save()
         close()
@@ -532,8 +505,8 @@ final class Director: ObservableObject {
             let d = day
             let p = dice.unit()
             if p < 0.3 {
-                say(me.look.babyName, fresh(Words.baby[min(Words.baby.count - 1, max(0, (d?.episode ?? 1) - 1))]))
                 Sound.shared.play(.coo, 0.4)
+                funny(fresh(Words.baby[min(Words.baby.count - 1, max(0, (d?.episode ?? 1) - 1))]))
             } else {
                 say(
                     "Dad",
