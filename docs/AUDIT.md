@@ -1,6 +1,6 @@
 # Audit: what was asked for, what was done, and the proof
 
-Date: 29 December 2026. Build checked: `9f5f404`.
+Date: 30 December 2026. Build checked: `3fda094`.
 
 **How to read this.** *Pass* means it is done and the proof is named. *Part* means some of it is done, and the gap is stated. *Yours* means only the owner can do it. Nothing is marked Pass on trust.
 
@@ -10,27 +10,31 @@ Date: 29 December 2026. Build checked: `9f5f404`.
 
 A player inside the app plays each day from the first screen to the last, using the same thumb stick as you. The build fails if it gets stuck or the app stops.
 
-**Newest full run, `9f5f404`**
+**Newest full run, `3fda094`**
 
 | | Result | Length | Most memory | Longest freeze while opening | Longest pause after the first street opens |
 |---|---|---|---|---|---|
-| Day 1 | Gold Dad 94 | 8.4 min | 280 MB | 4.7 s | 2.6 s |
-| Day 2 | Silver Dad 83 | 8.6 min | 233 MB | 4.7 s | 4.7 s |
-| Day 3 | Gold Dad 90 | 7.4 min | 316 MB | 11.7 s | 2.2 s |
-| Day 4 | Gold Dad 92 | 7.2 min | 342 MB | 3.9 s | 4.9 s |
-| Day 5 | Gold Dad 91 | 10.2 min | 319 MB | 2.2 s | 1.3 s |
-| Day 6 | Gold Dad 91 | 9.9 min | 243 MB | 3.3 s | None over 1.2 s |
-| Side missions, small iPhone | Two done | 4.7 min | 290 MB | 1.6 s | 2.1 s |
-| Side missions, iPad | Two done | 4.8 min | 289 MB | 3.4 s | 2.0 s |
-| All at Once, twice | 97 and 96 | 5.5 min | 318 MB | 2.5 s | 1.3 s |
+| Day 1 | Gold Dad 92 | 8.3 min | 285 MB | 2.9 s | 1.7 s |
+| Day 2 | Silver Dad 86 | 8.3 min | 238 MB | 3.2 s | 1.6 s |
+| Day 3 | Gold Dad 92 | 7.5 min | 308 MB | 2.8 s | 1.5 s |
+| Day 4 | Gold Dad 89 | 6.7 min | 338 MB | 2.1 s | 1.3 s |
+| Day 5 | Gold Dad 90 | 8.8 min | 328 MB | 1.8 s | 2.7 s |
+| Day 6 | Gold Dad 91 | 9.2 min | 242 MB | 3.3 s | 2.0 s |
+| Side missions, small iPhone | Two done | 4.5 min | 287 MB | 4.4 s | 2.4 s |
+| Side missions, iPad | Two done | 4.7 min | 288 MB | 3.0 s | 2.1 s |
+| All at Once, twice | 99 and 96 | 6.3 min | 304 MB | 4.8 s | 1.5 s |
 
 These are simulator figures, on shared test computers that are often badly overloaded. They say nothing exact about a real phone. Pauses under 1.2 seconds are not counted. The last column counts later loading screens as well as walks.
 
-**How often it has stopped.** Twice on older builds, both times while opening. iOS once closed day 4 as it opened, and it has opened every time since that was changed. On 29 December at 05:50 an older build stopped 11 seconds after opening, on an overloaded test computer. Apple's sound service did not answer for nine seconds, and iOS closes an app when that happens. The sound now has its own queue and starts after the title picture. Since that change the last five versions have been played 41 times from the first screen to the last, and none has stopped. That is a good sign and not proof. To show 99.9%, about 3,000 sessions without a stop are needed, and only Apple's own reports from real phones can give that.
+**How often it has stopped.** Twice on older builds, both times while opening. iOS once closed day 4 as it opened, and it has opened every time since that was changed. On 29 December at 05:50 an older build stopped 11 seconds after opening, on an overloaded test computer. Apple's sound service did not answer for nine seconds, and iOS closes an app when that happens. The sound now has its own queue and starts after the title picture. Since that change the last ten versions have been played 78 times from the first screen to the last, and none has stopped. That is a good sign and not proof. To show 99.9%, about 3,000 sessions without a stop are needed, and only Apple's own reports from real phones can give that.
 
 **Still open: the first seconds.** In the simulator the screen freezes for a few seconds just after the app opens, while iOS draws the first 3D picture. Once, on a very overloaded computer, it lasted 82 seconds. The game did about 3 seconds of work in that time, so it was waiting. The first change took most of the freeze off the opening screen and moved it to the next one. A second change was aimed at that. It averaged 4.2 seconds over nine launches with it and 3.6 seconds over nine without it, so there is no proof that it helped. The test computers vary too much to say more. Look for it on your phone.
 
-**Still open: short pauses in a walk.** The picture sometimes stops for a second or two. In one test, day 5 stopped for 28 seconds. It has not happened again in the four plays of day 5 since, and the cause was not found. Coming back from another app can also hold the picture still for a few seconds: 4.9 seconds once, on day 4. On your phone, look for any stop longer than a blink and note where it was.
+**Still open: short pauses in a walk.** The picture sometimes stops for a second or two. In one test, day 5 stopped for 28 seconds. It has not happened again in any play of day 5 since, and the cause was not found. Coming back from another app can also hold the picture still for a few seconds: 4.9 seconds once, on day 4. On your phone, look for any stop longer than a blink and note where it was.
+
+**Safety, checked on film.** The films of the last three versions were read as rows of stills for anything a careful parent would mind. Four things were found and changed. Cars in every lane now wait while the pram crosses. Dad goes round a stopped car or bus and never through it: a separate test walks him at one from every side, and he can be seen going round a bus in All at Once. When she is old enough to walk she still rides, strapped in, near any road. Beside water Dad walks at the edge and she walks on his far side. The test player now fails the build if she is on foot in a road, if she walks beside water for more than three seconds, or if the pram is ever inside a car.
+
+**Seen and left alone.** In Parliament Square the marked way follows a road for a few seconds. Dad walks there, never runs, and cars wait. A tree trunk can fill the picture for a moment when the camera swings, seen once in King's Cross. The moment when she changes sides beside water has been written, but the test player has not come across it on film yet.
 
 ## 1. Your brief, line by line
 
@@ -53,7 +57,7 @@ These are simulator figures, on shared test computers that are often badly overl
 | 15 | Realistic, homely, cute music, matching icon | Part | The films. Four CC0 tunes, in the licence register. The owner has heard samples and is happy with them for now | Taste is yours to judge. It is a small game for a phone, not a studio's |
 | 16 | Six dads, six babies, mix and match | Pass | The family screen, on film | |
 | 17 | Three or four buttons | Pass | Street screen: walk, care, map, look round | |
-| 18 | Native, iPhone only, offline, under 700 MB, no crashes | Part | 346 MB at most over every play of the last five versions. Two stops on older builds, answered at the top of this page | Measured in a simulator. A real iPhone has not been tried |
+| 18 | Native, iPhone only, offline, under 700 MB, no crashes | Part | 346 MB at most over every play of the last ten versions. Two stops on older builds, answered at the top of this page | Measured in a simulator. A real iPhone has not been tried |
 | 19 | Everything ours, CC0 or open. No brands. Disclaimer | Pass | [ASSET_LICENSING.md](ASSET_LICENSING.md). `check.py` reads the words and data for about 100 names. In the Credits | |
 | 20 | App Store pack | Pass | [APP_STORE.md](APP_STORE.md), [PRIVACY.md](PRIVACY.md), [TESTFLIGHT.md](TESTFLIGHT.md), `docs/store` | |
 | 21 | Clean parts, tests, documents, audit | Pass | [ARCHITECTURE.md](ARCHITECTURE.md). `check.py` fails the build if the parts mix | |
