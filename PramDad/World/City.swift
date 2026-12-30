@@ -79,6 +79,11 @@ final class City {
         tiles.values.contains { close($0, p, Double(near) + 1) && $0.tarmac.holds(p, near: near) }
     }
 
+    /// Within so many metres of a pond or the river.
+    func byWater(_ p: Spot, near: Float) -> Bool {
+        tiles.values.contains { close($0, p, Double(near) + 1) && $0.pool.holds(p, near: near) }
+    }
+
     func clear() {
         tiles.values.forEach(remove)
         tiles = [:]

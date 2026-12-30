@@ -306,7 +306,7 @@ final class Director: ObservableObject {
             Buzz.thud()
             say("Dad", fresh(Words.bumpInto))
         case .road: say("Dad", fresh(Words.crossing))
-        case .whee, .legs, .works, .race, .hop: moved(e)
+        case .whee, .legs, .works, .race, .hop, .pond: moved(e)
         case .nearly(let prize):
             me.nigel = (me.nigel ?? 0) + 1
             bot?.saw("NIGEL \(prize)")

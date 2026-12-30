@@ -97,6 +97,15 @@ public enum Words {
         "Road! In you hop. Straps on. Your chauffeur's nearly awake.", "Road ahead. Up you come. Feet off duty.",
         "Cars about, so you ride. You wave. I'll do the walking."
     ]
+    /// Dad always walks next to the water.
+    public static let waterSide = [
+        "Swap sides! Dads go next to the water. It's in the manual.", "You that side. If anybody's falling in, it's me.",
+        "Other side, poppet. I'll be the wall. I've been training for this."
+    ]
+    /// Water on both sides, so she rides.
+    public static let waterBoth = [
+        "Water both sides. In you hop. The ducks will wait.", "Up you come. You can wave at the ducks from there."
+    ]
     /// When the player asks to let her out beside a road.
     public static let notHere = ["Not by the road, poppet. Shoes on standby.", "As soon as we're clear of the cars. Promise."]
     public static let upYouCome = [

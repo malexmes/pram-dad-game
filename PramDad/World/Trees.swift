@@ -56,6 +56,19 @@ struct Tree {
     }
 }
 
+extension Tree {
+    /// The same tree for a walk. Leaves closer to the camera than Dad are not drawn, so that he is never lost behind them.
+    private static var street: [Int: SCNGeometry] = [:]
+    static func walked(_ kind: Int) -> SCNNode {
+        if let g = street[kind] { return SCNNode(geometry: g) }
+        let n = real(kind)
+        guard let g = n.geometry?.copy() as? SCNGeometry, let bark = g.materials.last else { return n }
+        g.materials = [Surface.cutout("leaf.png", far: 5.4), bark]
+        street[kind] = g
+        return SCNNode(geometry: g)
+    }
+}
+
 /// The trees round Dad that are close enough to be real. A fixed number, moved about as he walks.
 final class Grove {
     private let root: SCNNode
@@ -71,7 +84,7 @@ final class Grove {
             up[k] = nil
         }
         for t in close where up[key(t)] == nil {
-            let n = Tree.real(t.kind)
+            let n = Tree.walked(t.kind)
             n.simdPosition = [t.spot.x, 0.12, t.spot.y]
             n.simdEulerAngles.y = t.turn
             n.simdScale = SIMD3(repeating: t.scale)

@@ -77,6 +77,9 @@ extension Director {
         case .hop:
             bot?.saw("HOP")
             say("Dad", fresh(Words.roadAhead), hold: 2.6)
+        case .pond(let both):
+            bot?.saw(both ? "POND rides" : "POND swaps")
+            say("Dad", fresh(both ? Words.waterBoth : Words.waterSide), hold: 2.6)
         default: break
         }
     }
@@ -162,6 +165,7 @@ extension Director {
             riding = false
             return say("Dad", fresh(Words.notHere), hold: 2.6)
         }
+        if !w.onFeet && w.narrow { return say("Dad", fresh(Words.waterBoth), hold: 2.6) }
         riding = w.onFeet
         w.walks(!riding)
         say(riding ? "Dad" : me.look.babyName, fresh(riding ? Words.upYouCome : Words.down))

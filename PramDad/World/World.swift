@@ -8,6 +8,7 @@ enum StreetEvent {
     case race(String, Int)  // somebody with a walking frame, and how the race is going
     case whee, legs, works  // going fast, little legs that cannot, and a way with steps in it
     case hop  // a road is near, so she has been lifted into the pram
+    case pond(Bool)  // water on her side, so she swaps sides with Dad. True: water on both sides, so she rides
     case nearly(Int)
     case puzzled, fundraiser
     case mark(Places.Mark)
@@ -26,6 +27,9 @@ final class World: NSObject {
     var stick = CGPoint.zero, paused = false, hint = true
     var dash = false  // the run button
     private var byRoad = true
+    private var side: Float = 1, swing: Float = 1, sideWait: Float = 0  // the side that she walks on: 1 is Dad's left
+    private(set) var narrow = false  // water on both sides
+    private(set) var damp: Float = 0  // seconds that she has been on her feet beside water. It should never be many
     private var crossing = false  // in the road, or about to step into it: every lane waits
     private var clear: Float = 0  // seconds since they were last near a road
     /// Near a road, or only just away from one. She rides, strapped in.
@@ -159,6 +163,7 @@ final class World: NSObject {
         (metres, seconds, speed, glances) = (0, 0, 0, 0)
         (way, wheeWait, legsWait, dash, stirred) = (nil, 0, 0, false, false)
         (clear, byRoad, crossing) = (0, true, false)
+        (sideWait, narrow, damp) = (0, false, 0)
         walks(false)  // until it is clear that there is no road here
         comfort(0)
         props.clear()
@@ -228,12 +233,13 @@ final class World: NSObject {
 
     /// The older baby walks beside the pram, until her legs say otherwise. Never beside a road.
     @discardableResult func walks(_ yes: Bool) -> Bool {
-        guard episode >= 5, (baby.place == .feet) != yes, !yes || !roadside else { return false }
+        guard episode >= 5, (baby.place == .feet) != yes, !yes || !roadside && !narrow else { return false }
         if yes {
             baby.root.removeFromParentNode()
             baby.place = .feet
             baby.root.simdEulerAngles = .zero
-            baby.root.simdPosition = [0.62, 0, -0.55]
+            swing = side
+            baby.root.simdPosition = beside
             rig.addChildNode(baby.root)
         } else {
             baby.root.removeFromParentNode()
@@ -242,6 +248,31 @@ final class World: NSObject {
         return true
     }
     var onFeet: Bool { baby.place == .feet }
+    /// Beside the pram, on the side away from the water. When she changes sides she goes round behind Dad.
+    private var beside: SIMD3<Float> { [0.62 * sinf(swing * .pi / 2), 0, -0.55 - 1.2 * cosf(swing * .pi / 2)] }
+    private func out(_ x: Float, _ z: Float) -> Spot {
+        let (s, c) = (sinf(heading), cosf(heading))
+        return Spot(at.x + Double(c * x + s * z), at.z + Double(c * z - s * x))
+    }
+    /// Dad walks next to the water. She never does.
+    private func dry(_ dt: Float) {
+        sideWait -= dt
+        if swing != side {
+            swing = side > swing ? min(side, swing + dt * 1.5) : max(side, swing - dt * 1.5)
+        }
+        if onFeet { baby.root.simdPosition = beside }
+        guard frame % 6 == 0 else { return }
+        let here = city.byWater(out(1.6 * side, -0.55), near: 1.6)
+        let there = city.byWater(out(-1.6 * side, -0.55), near: 1.6)
+        narrow = here && there
+        if narrow {
+            if walks(false) { onEvent?(.pond(true)) }
+        } else if here && sideWait < 0 {
+            (side, sideWait) = (-side, 2)
+            if onFeet { onEvent?(.pond(false)) } else { swing = side }
+        }
+        damp = onFeet && city.byWater(out(beside.x, beside.z), near: 0.7) ? damp + dt * 6 : 0
+    }
 
     /// Over the builders' steps, with a helper on the front, and out on the far side.
     func over() {
@@ -433,6 +464,7 @@ final class World: NSObject {
             clear = 0
             if walks(false) { onEvent?(.hop) }
         }
+        dry(dt)
         kerb = max(0, kerb - dt)
         roadWait -= dt
         if frame % 6 == 0 && roadWait < 0 && speed > 0.4 && !nearRoad(at, 0),

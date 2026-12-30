@@ -83,7 +83,7 @@ struct Stamp {
 final class Tile {
     let i: Int, j: Int
     var node = SCNNode(), segs: [Float] = [], streets: [Street] = [], benches: [SIMD2<Float>] = [], water: [SIMD2<Float>] = [],
-        trees: [Tree] = [], tarmac = Tarmac()
+        trees: [Tree] = [], tarmac = Tarmac(), pool = Tarmac()
     init(_ i: Int, _ j: Int) {
         self.i = i
         self.j = j
@@ -131,6 +131,7 @@ enum TileReader {
                 o += c * 4
             }
             for k in m.groups[4] where Int(k) < n { t.water.append([m.v[Int(k) * 11] + ox, m.v[Int(k) * 11 + 2] + oz]) }
+            for k in stride(from: 0, to: t.water.count - 2, by: 3) { t.pool.add(t.water[k], t.water[k + 1], t.water[k + 2]) }
             t.tarmac = tarmac(m, n, ox, oz)
             t.segs.reserveCapacity(ns * 4 + np * 4)
             for k in 0..<(ns * 4) {
