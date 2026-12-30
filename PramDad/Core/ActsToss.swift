@@ -124,9 +124,9 @@ public struct Rock: Act {
                     "gull", place == "museum" ? 0.95 : -0.75, place == "museum" ? 0 : 0.91, place == "museum" ? -0.7 : -3.1,
                     way: end.on ? -0.9 : -0.3, size: 1.7))
         }
-        f.eye = place == "museum" ? [0.4, 1.95, 3.6] : [0.75, 2.6, 3.1]
-        f.aim = place == "museum" ? [0, 0.98, -0.15] : [-0.12, 0.98, 0]
-        f.lens = place == "museum" ? 46 : 48
+        f.eye = place == "museum" ? [0.4, 1.95, 3.6] : [0.55, 2.75, 2.75]
+        f.aim = place == "museum" ? [0, 0.98, -0.15] : [-0.32, 0.98, 0]
+        f.lens = place == "museum" ? 46 : 50
         return f
     }
 }

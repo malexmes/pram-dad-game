@@ -45,6 +45,9 @@ Times are GMT. "Look test" means a picture of the models, made on a computer. "I
 | 04:20 | Beside water Dad walks at the edge and she walks on his far side. Leaves close to the camera no longer hide him | Tested in the iOS simulator: all nine play-throughs of `3fda094`, no crash |
 | 15:00 | A seventh and last day: Teapot Green, a made-up playground laid out like a giant's breakfast, with other children running about. Dad stays close and helps | Built |
 | 16:44 | In its first test Dad got stuck against the slide. It is solid now, there is a way round everything, and a new check looks for corners that could hold him | Tested in the iOS simulator: all ten play-throughs of `14ff8d8`, no crash |
+| 17:00 | Every day was storyboarded and scored out of ten from pictures of the real app. The honest scores were 6, 6, 5, 5, 6, 6 and 8 | Written |
+| 17:10 | The storyboard found a real fault. A counter was set back to nothing four times a second, so the poo explosion, Gary's calls and Nearly Nigel's story had never appeared in the days. They only worked in the side missions and in All at Once | Found |
+| 19:30 | Repaired, and the test player now fails when a surprise does not turn up. Every stop has a scene of its own in place of the old little games, and every day has its own last scene. One race a day, and Nearly Nigel's story moves on each time | Built, not yet seen in the app |
 
 ## Pictures from the app, 29 December 2026
 

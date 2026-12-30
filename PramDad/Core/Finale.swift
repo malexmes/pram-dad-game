@@ -60,8 +60,8 @@ public struct Finale: Act {
             f.mood = "asleep"
             f.dad = Frame.Pose(-0.62, 0, -0.40, 0.95, "bob")
             f.props = [Frame.Prop("gull", 0.55, 0.91, -2.95, way: -0.5, size: 1.7)]
-            f.eye = [0.7, 2.35, 3.5 - 0.5 * u]
-            f.aim = [-0.12, 1.0, 0]
+            f.eye = [0.7, 2.6, 3.4 - 0.4 * u]
+            f.aim = [0.0, 1.0, 0]
         case 2:
             f.dad = Frame.Pose(-0.18, 0, -0.42, 0.3, "sit")
             f.pram = Frame.Pose(-0.62, 0, 0.75, 0.35, "")
