@@ -106,7 +106,7 @@ public struct Feed: Act {
             out.append(
                 guest == .gull
                     ? .say("Dad", "All gone! So has my sandwich. I was watching you.")
-                    : .say("Dad", "All gone! The dog's owner clapped. The dog's owner is six."))
+                    : .say("Dad", "All gone! He's taken the empty. He's very tidy."))
         }
         return out
     }
@@ -132,13 +132,30 @@ public struct Feed: Act {
                     -3.55, way: way, size: 1.7))
             if end.on { f.props.append(Frame.Prop("bun", 1.05 * x, 1.52, -3.35, size: 1.5)) }
         } else {
-            f.props.append(
-                Frame.Prop("*corgi", x * 0.66, 0.55 + (walking ? abs(sinf(t * 8)) * 0.03 : 0), -0.95, way: way, size: 1.35))
-            f.props.append(Frame.Prop("ledge", 0, 0, -0.95))
+            if let left = end.left {  // round the front, and off with it
+                let run = min(1, (3.4 - left) / 1.0)
+                let on = Acts.mix(-1.3, 0.12, Acts.ease(run))
+                let bounce = run < 1 ? abs(sinf(t * 11)) * 0.06 : 0
+                f.props += [
+                    Frame.Prop("*corgi", on, bounce, 0.95, way: run < 1 ? -.pi / 2 : .pi - 0.35, size: 1.35),
+                    Frame.Prop(
+                        "bottle", on + (run < 1 ? 0.32 : -0.24), 0.45 + bounce, run < 1 ? 1.0 : 1.36, roll: .pi / 2, size: 1.3)
+                ]
+            } else {
+                f.props.append(
+                    Frame.Prop(
+                        "*corgi", x * 0.66, 0.55 + (walking ? abs(sinf(t * 8)) * 0.03 : 0), -0.95, way: way + .pi, size: 1.35))
+                f.props.append(Frame.Prop("ledge", 0, 0, -0.95))
+            }
         }
         f.face = end.on ? (guest == .gull && (end.left ?? 0) < 1.6 ? "wow" : "glad") : on ? "" : missed > 0.8 ? "wow" : ""
         f.eye = [0.12, 1.62, 2.25]
         f.aim = [0.04, 1.34, 0]
+        if guest == .dog, let left = end.left {  // back a bit, to see who's come round
+            let k = Acts.ease((3.4 - left) / 0.7)
+            f.eye.z = Acts.mix(2.25, 3.9, k)
+            f.aim.y = Acts.mix(1.34, 0.95, k)
+        }
         f.lens = 46
         return f
     }
@@ -201,13 +218,20 @@ public struct Snaps: Act {
     /// Every eye was open. Something else happened.
     private var nearly: [Look] {
         let pigeon = Look(
-            mood: "amazed", prop: .init("pigeonup", 0.05, alone ? 0.52 : 1.24, alone ? 0.95 : 1.05, way: 0.9, size: 1.05),
+            mood: "amazed", prop: .init("pigeonup", 0.05, 1.24, 1.05, way: 0.9, size: 1.05),
             say: "Every eye open! Including the pigeon's.", face: "wow")
         let thumb = Look(
-            prop: .init("thumb", alone ? -0.05 : -0.05, alone ? 0.62 : 1.38, alone ? 1.3 : 1.5, roll: -0.5, size: 1.5),
+            prop: .init("thumb", -0.05, 1.38, 1.5, roll: -0.5, size: 1.5),
             say: "Perfect! Behind your thumb. It's a lovely thumb.", face: "glad")
         let passer = Look(say: "Every eye open! On the other side of that man.", passer: true)
         let shoes = Look(say: "Perfect! It's your shoes. They've never looked better.", off: [0.1, -1.25, 0])
+        let carrot = Look(
+            prop: .init("mash", 0.0, 1.32, 2.55, tip: 1.3, roll: 0.6, size: 4.2),
+            say: "Lovely and orange. That's carrot, on the lens.",
+            face: "glad")
+        let dog = Look(
+            mood: "amazed", gaze: 0.5, prop: .init("*corgi", 0.21, 0, 0.42, way: .pi - 0.25, size: 1.1),
+            say: "Every eye open! Including the dog's. You haven't got a dog.")
         let sky = Look(say: "Lovely sky. That's your forehead, at the bottom.", off: [0, 1.0, 0], face: "glad")
         switch place {
         case "borough": return [pigeon, thumb, shoes]
@@ -215,10 +239,10 @@ public struct Snaps: Act {
         case "palace":
             return [Look(say: "Perfect! Every tourist's waving at her instead.", wave: true, face: "glad"), sky, pigeon]
         case "stpancras":
-            return [Look(say: "So dignified! So's the man waving behind you.", wave: true, face: "glad"), passer, shoes]
+            return [Look(say: "So dignified! So's the man waving behind you.", wave: true, face: "glad"), passer, carrot]
         default:
             return [
-                Look(bea: "stand", say: "Lovely! One more. You always say one more."), pigeon,
+                Look(bea: "stand", say: "Lovely! One more. You always say one more."), dog,
                 Look(bea: "up", say: "Lovely! It's the back of her. It's a good back.", turn: .pi)
             ]
         }
@@ -313,6 +337,7 @@ public struct Snaps: Act {
         if l.passer {  // very close, and very much in the way
             f.folk.append((2, Frame.Pose(0.12, alone ? -0.55 : 0, alone ? 1.0 : 1.05, -1.35, "walk")))
         }
+        if let p = l.prop { f.props.append(p) }
         if alone {
             f.dad.hidden = true
             f.bea = Frame.Pose(0, 0, 0, l.turn, l.bea.isEmpty ? "stand" : l.bea)
@@ -357,7 +382,6 @@ public struct Snaps: Act {
                         place == "parliament" && end.on || l.wave ? "hello" : "idle")
                 ))
         }
-        if let p = l.prop { f.props.append(p) }
         let close = f.pram == nil
         f.eye = [0.02, 1.58, close ? 2.15 : 3.5]
         f.aim = [0, close ? 1.34 : 1.04, 0] + l.off

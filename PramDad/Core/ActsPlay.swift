@@ -174,7 +174,7 @@ public struct Crawl: Act {
         return b
     }
     public var panel: Panel {
-        var p = Panel(end.on ? "She won. She's asked for a trophy. It's a daisy." : "Left knee, right knee. Keep up with her.")
+        var p = Panel(end.on ? "She won. The dog came second. You took part." : "Left knee, right knee. Keep up with her.")
         p.buttons = end.on ? [] : ["Left knee", "Right knee"]
         p.meter = Double(min(1, bea / Crawl.far))
         return p
@@ -250,6 +250,11 @@ public struct Crawl: Act {
         for i in 0..<9 {
             let z = z0 + 2.4 + Float(i / 2) * 2.8 + (i % 2 == 0 ? 0.5 : 0.75)
             f.props.append(Frame.Prop("daisy", 0.30 + (i % 2 == 0 ? 0.34 : 0.55) * (i % 4 < 2 ? 1 : -0.6), 0, z, size: 1.9))
+        }
+        if stops >= 4 {  // and now there are three of them in it
+            let z = z0 + (end.on ? bea - 0.30 : min(dad, bea) - 0.55)
+            let up = end.on ? 0 : abs(sinf(t * 8)) * 0.03
+            f.props.append(Frame.Prop("*corgi", 0.04, up, z, way: .pi, size: 1.05))
         }
         if end.on { f.props.append(Frame.Prop("daisy", 0.26, 0.24, z0 + bea + 0.34, size: 1.7)) }
         f.props.append(Frame.Prop("rug", 0, 0, z0 + Crawl.far + 0.3))

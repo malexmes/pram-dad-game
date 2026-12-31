@@ -47,6 +47,7 @@ public struct Finale: Act {
         said = true
         switch day {
         case 2: return [.play(.prr)]
+        case 3: return [.play(.pop)]
         case 4, 7: return [.play(.coo)]
         case 5: return [.play(.giggle)]
         default: return []
@@ -79,18 +80,21 @@ public struct Finale: Act {
             f.face = t > 4.2 ? "glad" : ""
             f.props = [Frame.Prop("pigeon", 0.42, 0.46, -0.42, way: t > 2.4 ? -0.7 : 0.3, tip: nod, size: 1.8)]
         case 3:
-            f.dad = Frame.Pose(-0.3, 0, -0.42, 0.2, "sit")
+            // he eats her carrot while she's asleep. She isn't asleep
+            let caught = t > 4.4
+            f.dad = Frame.Pose(-0.34, 0, -0.42, 0.2, "munch")
             f.stains = 5
-            f.face = "glad"
-            f.pram = Frame.Pose(0.62, 0, 0.45, -0.3, "")
+            f.face = caught ? "wow" : "glad"
+            f.pram = Frame.Pose(0.47, 0, 0.35, -0.3, "")
             f.riding = true
-            f.mood = "asleep"
+            f.mood = caught ? "amazed" : "asleep"
+            f.gaze = caught ? -0.7 * Acts.ease((t - 4.4) / 0.4) : 0
             f.props = [
-                Frame.Prop("carrot", -0.24, 0.98, -0.02, tip: 0.9, roll: 0.5, size: 1.5),
-                Frame.Prop("bowl", -0.72, 0.47, -0.38, size: 0.9)
+                Frame.Prop("carrot", -0.30, 1.17 + sinf(t * 3.5) * 0.008, -0.10, tip: 0.5, roll: 0.9, size: 1.4),
+                Frame.Prop("bowl", -0.36, 0.60, -0.10, size: 0.9)
             ]
-            f.eye = [0, 1.55, 4.3 - 0.4 * u]
-            f.aim = [0.1, 0.9, 0]
+            f.eye = [0.1, 1.55, 3.7 - 0.4 * u]
+            f.aim = [0.08, 0.86, 0]
         case 4:
             f.dad = Frame.Pose(-0.34, 0, -0.1, 0.45, "floor")
             f.bea = Frame.Pose(0.30, 0, 0.22, -0.6, "floor")

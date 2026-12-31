@@ -21,7 +21,7 @@ public struct Rock: Act {
         lull = Lines(
             place == "museum"
                 ? [
-                    "Shh. It echoes in here. In here. In here.", "Nobody sneeze. It'd go round till Thursday.",
+                    "Shh. It echoes in here. In here. In here.", "Not you, sir. I was rocking her.",
                     "Eyes closing. Don't cheer. Don't. Cheer."
                 ]
                 : place == "soho"
@@ -43,7 +43,10 @@ public struct Rock: Act {
         b.late = true
         b.ground = place == "soho" ? .grass : .pave
         switch place {
-        case "museum": b.pieces = [.init("british_museum", 6, 0, -245, way: -0.55)]
+        case "museum":
+            b.pieces = [
+                .init("british_museum", 6, 0, -245, way: -0.55), .init("park_bench", 0.80, 0, -1.7, way: 3.0)
+            ]
         case "soho":
             b.trees = Acts.park(-9)
             b.pieces = [.init("park_bench", 0.9, 0, -2.4, way: 3.0)]
@@ -58,7 +61,7 @@ public struct Rock: Act {
     public var panel: Panel {
         var p = Panel(
             end.on
-                ? "Fast asleep. You did that."
+                ? (place == "museum" ? "Fast asleep. So's the tour." : "Fast asleep. You did that.")
                 : fast > 0.4 ? "Slower. Much slower." : "Slide side to side, slowly. Rock the pram.")
         p.slide = !end.on
         p.meter = Double(min(1, sleepy))
@@ -97,7 +100,7 @@ public struct Rock: Act {
                 .say(
                     "Dad",
                     place == "museum"
-                        ? "(whispers) She's asleep. (echoes) Asleep. Asleep. Asleep."
+                        ? "(whispers) She's asleep. (echoes) So are they. So are they."
                         : place == "soho"
                             ? "(whispers) She's gone. So has the man on the bench."
                             : "(whispers to a gull) I did that. That was me."))
@@ -114,21 +117,36 @@ public struct Rock: Act {
         f.mood = end.on || sleepy > 0.75 ? "asleep" : sleepy > 0.35 ? "calm" : fast > 0.3 ? "crying" : "amazed"
         let back: Float = -0.95 + d * 0.7
         f.dad = Frame.Pose(0.1 + sinf(way) * back, 0, 0.1 + cosf(way) * back, way, end.on ? "bob" : "idle")
-        if end.on {  // on tiptoe, to tell somebody
+        if end.on, place == "museum" {  // nobody left to tell
+            f.dad.clip = "ask"
+        } else if end.on {  // on tiptoe, to tell somebody
             let u = Acts.ease((4.4 - (end.left ?? 0)) / 1.2)
             f.dad = Frame.Pose(f.dad.x + 0.55 * u, 0, f.dad.z - 0.25 * u, way + 1.5 * u, u < 0.95 ? "stroll" : "ask")
             f.dad.speed = u < 0.95 ? 0.5 : 0
         }
-        if place == "soho" {
+        if place == "museum" {  // it works on everybody
+            for (i, seed) in [9, 10, 4].enumerated() {
+                let x = 0.27 + Float(i) * 0.53
+                let gone = end.on ? 1 : Acts.ease((sleepy - 0.18 - Float(i) * 0.25) / 0.12)
+                f.folk.append((seed, Frame.Pose(x, 0, -1.62, 0.1, "sit", tip: gone * (0.20 + sinf(t * 1.6 + x * 4) * 0.02))))
+                guard gone > 0.5 else { continue }
+                for k in 0..<2 {
+                    let u = (t * 0.4 + Float(k) * 0.5 + x).truncatingRemainder(dividingBy: 1)
+                    f.props.append(
+                        Frame.Prop(
+                            "zed", x + 0.10 + u * 0.12, 1.32 + u * 0.4, -1.35, roll: sinf(u * 6) * 0.3, size: 0.6 + u * 0.7)
+                    )
+                }
+            }
+        } else if place == "soho" {
             f.folk.append((9, Frame.Pose(0.9, 0, -2.3, -0.15, "sit")))
         } else {
             f.props.append(
                 Frame.Prop(
-                    "gull", place == "museum" ? 0.95 : -0.75, place == "museum" ? 0 : 0.91, place == "museum" ? -0.7 : -3.1,
-                    way: end.on ? -0.9 : -0.3, size: 1.7))
+                    "gull", -0.75, 0.91, -3.1, way: end.on ? -0.9 : -0.3, size: 1.7))
         }
-        f.eye = place == "museum" ? [0.4, 1.95, 3.6] : [-1.0, 2.25, 3.9]
-        f.aim = place == "museum" ? [0, 0.98, -0.15] : [-0.16, 1.0, -0.2]
+        f.eye = place == "museum" ? [0.5, 1.95, 3.6] : [-1.0, 2.25, 3.9]
+        f.aim = place == "museum" ? [0.22, 0.98, -0.15] : [-0.16, 1.0, -0.2]
         f.lens = 48
         return f
     }
@@ -287,6 +305,15 @@ public struct Toss: Act {
         if end.on, what == .toys {
             f.folk.append((11, Frame.Pose(0.62, 0, -0.75, -0.3, "hello")))
             f.props.append(Frame.Prop("giraffe", 0.60, 0.92, -0.36, way: -0.4, size: 1.5))
+        }
+        if let left = end.left, what == .carrots {  // the last one was never meant for the bowl
+            let u = min(1, (4 - left) / 0.7)
+            f.face = u < 1 ? "wow" : ""
+            f.props.append(
+                u < 1
+                    ? Frame.Prop(
+                        "mash", f.dad.x * u, Acts.mix(0.92, 1.72, u) + 1.4 * u * (1 - u), Acts.mix(0.85, -0.8, u), tip: u * 7,
+                        size: 2) : Frame.Prop("mash", 0, 0, 0, size: 3.2, on: .dad))
         }
         f.eye = [0.12, 1.75, what == .toys ? 3.9 : 4.0]
         f.aim = [0, what == .toys ? 1.0 : 1.24, -0.2]

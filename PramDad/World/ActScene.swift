@@ -278,8 +278,11 @@ final class ActScene {
         riding = nil
         for _ in 0..<8 { move(0.05) }  // everybody's already doing it when the page opens
         // all in the first picture, behind the loading page, so that nothing is made ready in the middle
-        things.values.joined().forEach { $0.isHidden = false }
-        folk.values.forEach { $0.root.isHidden = false }
+        // (far off and out of the way, or a stranger stands in front of Dad for a moment)
+        for n in things.values.joined() + folk.values.map(\.root) where n.isHidden {
+            n.simdPosition = [0, 0, -75]
+            n.isHidden = false
+        }
     }
     private func ground(_ b: Backdrop) {
         func flat(_ picture: String, _ side: CGFloat, _ each: Float, _ z: Float, _ y: Float) {

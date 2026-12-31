@@ -52,6 +52,8 @@ Object.assign(DAD, {
 });
 Object.assign(PLAY, { crawl: crawl(.62, .05), floor: floor((u, s, c) => ({ L: 'talk', R: 'talk', gest: .5 + .4 * s, look: .2 * s, nod: -.12 + .05 * c }), 24, 1.6), sulk: floor((u, s, c) => ({ L: 'lap', R: 'lap', look: .5, nod: .22 + .03 * c }), 28, 3), flat: still(20, .9, (u, s, c) => ({ L: 'wing', R: 'wing', nod: -.12, look: .3, sway: 0, after: (M, J) => { turn(M, J, 'shinL', 15, -.35 - .35 * s); turn(M, J, 'shinR', 19, -.35 + .35 * s); } })), point: still(24, 1.4, (u, s, c) => ({ R: 'ahead', look: .1 * s, nod: -.05, lean: .03 * c, sway: 0 })) });
 HOLD.ahead = { p: [.10, -.06, .50], n: [-1, 0, 0], e: [.4, -1, 0], f: [0, .1, 1] }; GRIP.ahead = [.2, .3];
+// a cold carrot, on a bench, with great dignity
+GRIP.sip = [.5, .8]; DAD.munch = still(24, 1.8, (u, s, c) => ({ sit: .45, L: 'lap', R: 'sip', nod: .06 + .05 * s, look: .05 * c, sway: 0 }));
 const list = [];
 async function one(file, id, clips, tone) {
   const j = JSON.parse(fs.readFileSync(file)), n = j.n, m = j.idx[0] + j.idx[1] + j.idx[2], v = new Uint8Array(n * 24), ib = new Uint8Array(m * 4); DEC.decodeGltfBuffer(v, n, 24, Buffer.from(j.v, 'base64'), 'ATTRIBUTES'); DEC.decodeGltfBuffer(ib, m, 4, Buffer.from(j.i, 'base64'), 'TRIANGLES'); const I = new Uint32Array(ib.buffer), d = new DataView(v.buffer), k = j.span / 65535, P = i => [0, 1, 2].map(q => j.lo[q] + d.getUint16(i * 24 + q * 2, true) * k), N = i => [0, 1, 2].map(q => d.getInt8(i * 24 + 12 + q) / 127), U = i => [d.getUint16(i * 24 + 8, true) / 65535, d.getUint16(i * 24 + 10, true) / 65535];
