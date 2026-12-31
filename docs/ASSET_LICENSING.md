@@ -14,7 +14,7 @@ Checked on 29 December 2026. This is a working register, not legal advice. Nothi
 | Changing tables | `changing-osm.json` | OpenStreetMap contributors | ODbL 1.0 | Yes | As above |
 | Planning map | `planning-map.jpg` | Drawn by `tools/bake-map-image.mjs` from the same map | ODbL 1.0 | Yes | Credit is on the picture's corner in the app |
 | Landmarks, benches, lamps, animals | `Models` | Built in code, not scanned. Made for the author's earlier game, on tools adapted from Boris Bikes | MIT, © altantutar, Terminum Labs and contributors | Yes | Notice in Credits and in [NOTICES](../NOTICES.md) |
-| People, clothes, portraits | `People`, `Faces` | Bodies, hair and clothes start from MakeHuman community assets. Faces, fabrics, dyes and movement were made for this game | CC0 for the source shapes | Yes | Nothing. Credited anyway |
+| People, clothes, portraits | `People`, `Faces` | Bodies, hair and clothes start from MakeHuman community assets. Faces, including Dad's grin and gasp, fabrics, dyes and movement were made for this game | CC0 for the source shapes | Yes | Nothing. Credited anyway |
 | Pram | `People/*.prm` | Our own design, built in code in `tools/pram` | MIT, © Andrew Jude Rajanathan | Yes | Nothing |
 | Teapot Green, the playground | `Models/green.toy` | Our own design, built in code in `tools/play/green.mjs`. An invented place, not based on a real playground | MIT, © Andrew Jude Rajanathan | Yes | Nothing |
 | Brick, stone, paving, road, grass, bark, skies | `Look` | Photographs from Poly Haven and ambientCG | CC0 | Yes | Nothing. Credited anyway |

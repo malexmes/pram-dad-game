@@ -1,6 +1,6 @@
 # Audit: what was asked for, what was done, and the proof
 
-Date: 30 December 2026. Build checked: `14ff8d8`.
+Date: 30 December 2026. Build checked: `91410d2`.
 
 **How to read this.** *Pass* means it is done and the proof is named. *Part* means some of it is done, and the gap is stated. *Yours* means only the owner can do it. Nothing is marked Pass on trust.
 
@@ -10,20 +10,20 @@ Date: 30 December 2026. Build checked: `14ff8d8`.
 
 A player inside the app plays each day from the first screen to the last, using the same thumb stick as you. The build fails if it gets stuck or the app stops.
 
-**Newest full run, `14ff8d8`**
+**Newest full run, `91410d2`**
 
 | | Result | Length | Most memory | Longest freeze while opening | Longest pause after the first street opens |
 |---|---|---|---|---|---|
-| Day 1 | Gold Dad 91 | 8.6 min | 282 MB | 3.0 s | 2.6 s |
-| Day 2 | Silver Dad 82 | 8.7 min | 239 MB | 4.2 s | 2.3 s |
-| Day 3 | Gold Dad 90 | 7.7 min | 305 MB | 3.7 s | 2.0 s |
-| Day 4 | Gold Dad 95 | 7.2 min | 336 MB | 2.7 s | 2.0 s |
-| Day 5 | Gold Dad 89 | 9.4 min | 321 MB | 2.5 s | 2.2 s |
-| Day 6 | Gold Dad 90 | 9.4 min | 244 MB | 3.2 s | 1.7 s |
-| Day 7, the playground | Silver Dad 87 | 12.9 min | 318 MB | 2.9 s | 2.1 s |
-| Side missions, small iPhone | Two done | 4.5 min | 285 MB | 3.2 s | None over 1.2 s |
-| Side missions, iPad | Two done | 4.7 min | 289 MB | 3.6 s | 1.8 s |
-| All at Once, twice | 99 and 98 | 5.8 min | 351 MB | 4.0 s | None over 1.2 s |
+| Day 1 | Gold Dad 92 | 9.6 min | 320 MB | 1.4 s | 1.5 s |
+| Day 2 | Gold Dad 92 | 10.0 min | 268 MB | 2.8 s | 2.0 s |
+| Day 3 | Gold Dad 89 | 8.6 min | 349 MB | 2.7 s | 2.4 s |
+| Day 4 | Gold Dad 97 | 8.7 min | 388 MB | 2.0 s | None over 1.2 s |
+| Day 5 | Gold Dad 91 | 11.4 min | 333 MB | 2.1 s | 1.8 s |
+| Day 6 | Gold Dad 90 | 11.3 min | 277 MB | 2.4 s | 1.4 s |
+| Day 7, the playground | Gold Dad 90 | 12.8 min | 353 MB | 2.3 s | 1.5 s |
+| Side missions, small iPhone | Two done | 4.9 min | 328 MB | 2.5 s | None over 1.2 s |
+| Side missions, iPad | Two done | 4.8 min | 319 MB | 2.0 s | None over 1.2 s |
+| All at Once, twice | 97 and 96 | 5.7 min | 352 MB | 5.7 s | None over 1.2 s |
 
 These are simulator figures, on shared test computers that are often badly overloaded. They say nothing exact about a real phone. Pauses under 1.2 seconds are not counted. The last column counts later loading screens as well as walks.
 

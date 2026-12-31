@@ -47,7 +47,10 @@ Times are GMT. "Look test" means a picture of the models, made on a computer. "I
 | 16:44 | In its first test Dad got stuck against the slide. It is solid now, there is a way round everything, and a new check looks for corners that could hold him | Tested in the iOS simulator: all ten play-throughs of `14ff8d8`, no crash |
 | 17:00 | Every day was storyboarded and scored out of ten from pictures of the real app. The honest scores were 6, 6, 5, 5, 6, 6 and 8 | Written |
 | 17:10 | The storyboard found a real fault. A counter was set back to nothing four times a second, so the poo explosion, Gary's calls and Nearly Nigel's story had never appeared in the days. They only worked in the side missions and in All at Once | Found |
-| 19:30 | Repaired, and the test player now fails when a surprise does not turn up. Every stop has a scene of its own in place of the old little games, and every day has its own last scene. One race a day, and Nearly Nigel's story moves on each time | Built, not yet seen in the app |
+| 19:30 | Repaired, and the test player now fails when a surprise does not turn up. Every stop has a scene of its own in place of the old little games, and every day has its own last scene. One race a day, and Nearly Nigel's story moves on each time | Tested in the iOS simulator |
+| 21:40 | Dad has a face now. He grins and he gasps. The river can be seen, and there are four new ways to spoil a photo | Tested in the iOS simulator |
+| 00:43, 31 December | The films showed four days still short of an 8. The dog had his back to us, two days shared a joke, and a pigeon in a photo was never drawn. The dog now keeps the bottle, the last carrot lands on Dad's head, she catches him with her leftovers, and he rocks a whole tour group to sleep | Built |
+| 02:41 | Every day watched again and scored 8, by the same person who built it. All seven days, the side missions on a small iPhone and an iPad, and All at Once finished on `91410d2`, with no crash. Not yet played on a real iPhone | Tested in the iOS simulator |
 
 ## Pictures from the app, 29 December 2026
 
