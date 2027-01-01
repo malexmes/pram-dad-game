@@ -145,7 +145,7 @@ public struct Lookout: Act {
                 who.thing, x + (stop ? 0.28 : 0.30), 1.52 + abs(sinf(t * 5)) * 0.03, -0.72, way: stop ? 0 : 0.5,
                 size: who.thing == "teddy" ? 1.5 : 2)
         ]
-        for (i, s) in [9, 16].enumerated() {
+        for (i, s) in [9].enumerated() {
             f.folk.append((s, Frame.Pose(Float(i) * 2.4 - 1.3, 0, -3.4, Float(i) - 0.4, "idle")))
         }
         f.eye = [0.05, 1.7, 4.3]
@@ -323,9 +323,9 @@ public struct Brolly: Act {
                 f.props.append(Frame.Prop("drop", px, 3.0 - u * 3.0, z, roll: -wind * 0.3, size: 1))
             }
         }
-        f.eye = [0.05, 1.6, 4.3]
-        f.aim = [-0.05, 1.16, -0.1]
-        f.lens = 45
+        f.eye = [-0.1, 1.6, 4.5]
+        f.aim = [-0.24, 1.30, -0.1]
+        f.lens = 47
         return f
     }
 }
@@ -418,9 +418,9 @@ public struct Footsteps: Act {
                     "pigeon", x, step, z, way: to + shy * 0.55,
                     tip: end.on ? abs(sinf(t * 7 + Float(i))) * 0.5 : look && i % 3 == 0 ? -0.35 : 0, size: 1.1))
         }
-        f.eye = [0.1, 2.25, 4.5]
-        f.aim = [0.02, 0.56, 0.3]
-        f.lens = 43
+        f.eye = [0.1, 2.3, 4.9]
+        f.aim = [0.02, 0.86, 0.3]
+        f.lens = 46
         return f
     }
 }

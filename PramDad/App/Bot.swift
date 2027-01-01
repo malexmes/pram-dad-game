@@ -100,6 +100,11 @@ import SwiftUI
             let t = Date().timeIntervalSinceReferenceDate
             if t - alive > 1.2 { note(String(format: "HANG %.1f s on %@", t - alive, "\(g.screen)")) }
             alive = t
+            // the surprise nobody has met yet, so that each of them is played by somebody before it is played by you
+            let wanted = [1: "awake", 2: "phone", 3: "shower", 4: "strap", 5: "toy", 6: "pigeon", 7: "phone"]
+            if let d = g.day, d.used.isEmpty, let w = wanted[d.episode] {
+                g.day?.used = Trouble.pool(.street, episode: d.episode).map(\.id).filter { $0 != w }
+            }
             let m = Bot.memory()
             peak = max(peak, m)
             if beats % 20 == 0 {

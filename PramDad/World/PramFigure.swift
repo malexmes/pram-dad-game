@@ -23,7 +23,7 @@ final class PramFigure {
     private static var kept: [String: [Piece]] = [:]
     init(look: Look, episode: Int) {
         cot = episode <= 2
-        ahead = !cot && look.ahead
+        ahead = !cot && (look.ahead || episode >= 6)
         let f = Family.at(look.dad)
         let cloth = Family.lin(Palette.pram(look))
         let rug = Family.lin(f.rug)
@@ -31,7 +31,8 @@ final class PramFigure {
         flip.simdEulerAngles.y = .pi
         root.addChildNode(flip)
         flip.addChildNode(body)
-        for p in PramFigure.read(cot ? "cot" : episode >= 6 ? "buggy" : ahead ? "ahead" : "seat") {
+        // from day five the hood is pushed back: she is tall enough to want to see everything
+        for p in PramFigure.read(cot ? "cot" : episode >= 6 ? "buggy" : (ahead ? "ahead" : "seat") + (episode == 5 ? "up" : "")) {
             guard let g = p.geometry.copy() as? SCNGeometry else { continue }
             let m = SCNMaterial()
             let c = p.dye == 1 ? cloth : p.dye == 2 ? rug : p.colour

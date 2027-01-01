@@ -12,15 +12,13 @@ final class ChaseCamera {
     weak var face: SCNNode?
     /// She is lying down, so look from higher up.
     var over = false
-    /// For people who feel sick when the view swings: it cuts instead.
+    /// For people who feel sick when the view swings.
     var calm = false
     /// Something is happening on Dad's right (1) or left (-1): stand back a little and look that way. Not for people who like a steady view.
     var aside: Float = 0
     /// Dad is running: the view opens up a little and keeps up. Not for people who like a steady view.
     var fast = false
     private var lean: Float = 0, rush: Float = 0
-    /// The next change between near and far is a cut, not a swing.
-    var jump = false
     private var peeked = false
     private var was = false, side: Float = 0.55
     private var at = SIMD3<Float>(0, 4, 8), aim = SIMD3<Float>(0, 1, 0)
@@ -83,7 +81,8 @@ final class ChaseCamera {
             rush += (more - rush) * min(1, dt * 2.2)
             node.camera?.fieldOfView = CGFloat(50 + rush * 7)
         }
-        let cut = (calm || jump) && close != was
+        // a cut, as in a film: swinging from his back to his face goes past the pavement on the way
+        let cut = close != was
         was = close
         at += (want - at) * (cut ? 1 : min(1, dt * k))
         aim += (to - aim) * (cut ? 1 : min(1, dt * (k + 2.4)))

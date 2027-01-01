@@ -53,18 +53,12 @@ final class World: NSObject {
     }
 
     /// Straight to his face, or straight back.
-    func cut(close on: Bool) {
-        chase.jump = true
-        close = on
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in self?.chase.jump = false }
-    }
+    func cut(close on: Bool) { close = on }
 
     /// Two seconds of her face, straight on, wherever she is. Then back.
     func peek(_ on: Bool) {
-        chase.jump = true
         chase.face = on ? baby.crown : nil
         pram.open = on
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in self?.chase.jump = false }
     }
     /// Who may turn up in this street, and how far his story has got.
     func cast(race: Bool, nigel: Bool, clipboards: Bool, visit: Int) { regulars.cast(race, nigel, clipboards, visit) }

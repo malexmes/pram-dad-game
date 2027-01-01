@@ -184,8 +184,8 @@ public struct Upstaged: Act {
         }
         f.props.append(Frame.Prop("trumpet", at(2) - 0.25, 1.66, -1.45, way: -1.15, tip: -0.2, size: 1.7))
         f.props.append(Frame.Prop("*corgi", at(1), end.on ? 0 : abs(sinf(t * 8)) * 0.35, -0.9, way: .pi, size: 1.2))
-        f.eye = [x * 0.30, 1.55, 3.3]
-        f.aim = [x * 0.40, 1.22, 0]
+        f.eye = [x * 0.30, 1.6, 3.5]
+        f.aim = [x * 0.40, 1.42, 0]
         f.lens = end.on ? 44 : 37
         return f
     }
