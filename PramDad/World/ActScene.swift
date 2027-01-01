@@ -256,7 +256,7 @@ final class ActScene {
         guard let bits = Bits.all[id] else { return TileReader.model(id, Surface.plain()) ?? SCNNode() }
         return solid(bits)
     }
-    static func solid(_ bits: [Bit]) -> SCNNode {
+    static func solid(_ bits: [Bits.Bit]) -> SCNNode {
         let n = SCNNode()
         for b in bits {
             let s: SCNNode
