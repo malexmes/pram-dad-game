@@ -289,10 +289,7 @@ final class GreenScene: Steered {
     }
     private let backs = ["park.png", "plane.png"].map { Surface.cutout($0, far: nil) }
     private static func sign() -> UIImage {
-        let f = UIGraphicsImageRendererFormat()
-        f.scale = 1
-        f.opaque = false
-        return UIGraphicsImageRenderer(size: CGSize(width: 1080, height: 200), format: f).image { _ in
+        Picture.draw(1080, 200, clear: true) { _ in
             let words = "Teapot Green" as NSString
             let a: [NSAttributedString.Key: Any] = [
                 .font: UIFont(name: "BowlbyOne-Regular", size: 112) ?? .systemFont(ofSize: 112),

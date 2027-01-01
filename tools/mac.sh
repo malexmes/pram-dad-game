@@ -1,7 +1,8 @@
 #!/bin/bash
 # The same game on a Mac: builds it, plays it with the test player, then plays it with a real keyboard. usage: mac.sh <part>...
 set -u; mkdir -p shots; APP=$PWD/out/Build/Products/Release-maccatalyst/PramDad.app
-[ -d "$APP" ] || { xcodebuild -project PramDad.xcodeproj -scheme PramDad -configuration Release -destination 'generic/platform=macOS,variant=Mac Catalyst' -derivedDataPath out SUPPORTS_MACCATALYST=YES TARGETED_DEVICE_FAMILY=1,2 IPHONEOS_DEPLOYMENT_TARGET=17.0 ONLY_ACTIVE_ARCH=YES ARCHS=$(uname -m) CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO build > mac.log 2>&1 || { grep -E "error:" mac.log | sort -u | head -40; tail -5 mac.log; exit 1; }; codesign -s - --force --deep "$APP"; }
+[ -d "$APP" ] || { [ -n "${CI:-}" ] || { echo "This changes the project file, so it only runs on a test copy"; exit 1; }; sed -i "" 's/TARGETED_DEVICE_FAMILY = 1;/TARGETED_DEVICE_FAMILY = "1,2"; SUPPORTS_MACCATALYST = YES; DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER = NO;/' PramDad.xcodeproj/project.pbxproj
+  xcodebuild -project PramDad.xcodeproj -scheme PramDad -configuration Release -destination 'generic/platform=macOS,variant=Mac Catalyst' -derivedDataPath out ONLY_ACTIVE_ARCH=YES ARCHS=$(uname -m) CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO build > mac.log 2>&1 || { grep -E "error:" mac.log | sort -u | head -40; tail -5 mac.log; exit 1; }; codesign -s - --force --deep "$APP"; }
 cat > keys.swift <<'S'
 import CoreGraphics
 import Foundation
@@ -28,7 +29,7 @@ for part in "$@"; do
     pgrep -x PramDad > /dev/null || { echo "THE APP STOPPED"; touch shots/STOPPED; BAD=1; break; }
     if [ "$part" = keys ] && grep -q "KEYS ready" "$L"; then
       osascript -e 'tell application "PramDad" to activate'; sleep 2
-      ./keys 3 126; ./keys 2 126 56; ./keys 1.5 126 123; screencapture -x -t jpg shots/keys-walk.jpg; ./keys 1.5 126 124; ./keys 2 13; ./keys 2 125; sleep 2; ./keys 0.1 11; sleep 5; ./keys 0.1 53; sleep 5
+      ./keys 3 126; ./keys 2 126 56; ./keys 1.5 126 123; screencapture -x -t jpg shots/keys-walk.jpg; ./keys 1.5 126 124; ./keys 2 13; ./keys 2 125; sleep 2; ./keys 0.1 53; sleep 6; ./keys 0.1 11; sleep 5
       cp "$L" shots/$part.log; grep "KEYS felt" "$L"
       for w in walk run left right back "let go" baby pause; do grep "KEYS felt" "$L" | grep -q "$w" || { echo "FAILED the keyboard: $w"; BAD=1; }; done; break
     fi

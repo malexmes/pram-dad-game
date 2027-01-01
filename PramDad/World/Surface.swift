@@ -40,12 +40,17 @@ enum Surface {
 
     /// In the order of the groups in a tile: ground and plain things, walls with windows, glass, shops, water, then three kinds of tree.
     static func city() -> [SCNMaterial] {
-        let water = plain()
-        water.diffuse.contents = UIColor(red: 0.62, green: 0.70, blue: 0.70, alpha: 1)
-        water.roughness.contents = NSNumber(value: 0.06)
-        water.shaderModifiers = [.surface: ripples]
+        let water = Surface.water(UIColor(red: 0.62, green: 0.70, blue: 0.70, alpha: 1))
         return [street(), front(.homes), front(.offices), front(.shops), water]
             + Tree.names.map { cutout($0 + ".png", far: Tree.near) }
+    }
+
+    static func water(_ colour: UIColor) -> SCNMaterial {
+        let m = plain()
+        m.diffuse.contents = colour
+        m.roughness.contents = NSNumber(value: 0.06)
+        m.shaderModifiers = [.surface: ripples]
+        return m
     }
 
     /// Tells the whole street what the day is like. `evening` lights the lamps, `wet` makes puddles, `rich` is 0 on a phone that needs a rest.
@@ -190,11 +195,26 @@ enum Surface {
         #pragma body
         float3 w = (scn_frame.inverseViewTransform * float4(_surface.position, 1.0)).xyz;
         float t = scn_frame.time;
-        float far = 1.0 / (1.0 + length(_surface.position) * 0.03);
-        float2 s = float2(sin(w.x * 2.3 + t * 1.1 + sin(w.z * 1.7)) + sin(w.x * 5.1 - w.z * 3.3 + t * 1.9) * 0.5,
-            sin(w.z * 2.9 - t * 0.9 + sin(w.x * 1.3)) + sin(w.z * 6.1 + w.x * 2.7 - t * 2.3) * 0.5);
-        float3 n = normalize(float3(s.x * 0.045 * far, 1.0, s.y * 0.045 * far));
+        float away = length(_surface.position);
+        float2 p = w.xz;
+        p += float2(sin(p.y * 0.31 + t * 0.21), sin(p.x * 0.27 - t * 0.17)) * 1.3;  // no wave runs straight for long
+        float2 s = float2(0.0);
+        float2 way = float2(1.0, 0.0);
+        float size = 0.7;
+        float tall = 1.0;
+        for (int k = 0; k < 6; k++) {
+            float seen = 1.0 / (1.0 + away * size * 0.022);  // small waves are gone before they could flicker
+            float q = dot(p, way) * size + t * sqrt(size) * 1.25 + float(k) * 1.7;
+            s += way * cos(q + 0.7 * sin(q)) * tall * seen;
+            way = float2(way.x * -0.62 - way.y * 0.785, way.x * 0.785 - way.y * 0.62);
+            size *= 1.63;
+            tall *= 0.86;
+        }
+        float near = 1.0 / (1.0 + away * 0.012);
+        float3 n = normalize(float3(s.x * 0.05 * near, 1.0, s.y * 0.05 * near));
         _surface.normal = normalize((scn_frame.viewTransform * float4(n, 0.0)).xyz);
+        float broad = sin(p.x * 0.09 + sin(p.y * 0.07)) * sin(p.y * 0.11 + 1.0);  // patches of wind
+        _surface.diffuse.rgb *= 0.94 + 0.09 * broad + 0.05 * (s.x + s.y) * near;
         """
 
     /// What the shops sell. Plain words for plain things, and nobody's name.
@@ -204,11 +224,8 @@ enum Surface {
         "MOSTLY SCONES", "CLOCKS, ROUGHLY", "FRUIT AND VEG", "UMBRELLAS", "MORE TEA", "TOYS"
     ]
     private static let signs: UIImage = {
-        let k = UIGraphicsImageRendererFormat()
-        k.scale = 1
-        k.opaque = true
-        return UIGraphicsImageRenderer(size: CGSize(width: 1024, height: 512), format: k).image { c in
-            UIColor.black.setFill()
+        Picture.draw(1024, 512) { c in
+            c.setFillColor(red: 0, green: 0, blue: 0, alpha: 1)
             c.fill(CGRect(x: 0, y: 0, width: 1024, height: 512))
             for (i, word) in wares.enumerated() {
                 var size: CGFloat = 46

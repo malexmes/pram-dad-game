@@ -21,7 +21,7 @@ struct Street { let a: Int32, b: Int32, one: Bool, width: Float, points: [SIMD2<
 struct MeshData {
     var v: [Float] = []  // 11 floats a corner
     var groups: [[UInt32]] = []
-    static let stride = 44
+    /// For small things, which may be melted together later.
     func geometry(_ materials: [SCNMaterial]) -> SCNGeometry? {
         let n = v.count / 11
         guard n > 0 else { return nil }
@@ -29,7 +29,7 @@ struct MeshData {
         func s(_ sem: SCNGeometrySource.Semantic, _ c: Int, _ o: Int) -> SCNGeometrySource {
             SCNGeometrySource(
                 data: d, semantic: sem, vectorCount: n, usesFloatComponents: true, componentsPerVector: c, bytesPerComponent: 4,
-                dataOffset: o, dataStride: MeshData.stride)
+                dataOffset: o, dataStride: 44)
         }
         var el: [SCNGeometryElement] = []
         var m: [SCNMaterial] = []
@@ -132,6 +132,12 @@ enum TileReader {
             }
             for k in m.groups[4] where Int(k) < n { t.water.append([m.v[Int(k) * 11] + ox, m.v[Int(k) * 11 + 2] + oz]) }
             for k in stride(from: 0, to: t.water.count - 2, by: 3) { t.pool.add(t.water[k], t.water[k + 1], t.water[k + 2]) }
+            // the river is one sheet under the whole city (City.river). The map's own pieces of it have gaps
+            var still: [UInt32] = []
+            for k in stride(from: 0, to: m.groups[4].count - 2, by: 3) where m.v[Int(m.groups[4][k]) * 11 + 1] > City.level + 1 {
+                still += m.groups[4][k...(k + 2)]
+            }
+            m.groups[4] = still
             t.tarmac = tarmac(m, n, ox, oz)
             t.segs.reserveCapacity(ns * 4 + np * 4)
             for k in 0..<(ns * 4) {
@@ -209,7 +215,7 @@ enum TileReader {
         m.v += trim.v
         m.groups[0] += trim.i
         t.node.position = SCNVector3(ox, 0, oz)
-        t.node.geometry = m.geometry(materials)
+        t.node.geometry = Packer.geometry(m, materials)
         t.node.castsShadow = true
         return t
     }
