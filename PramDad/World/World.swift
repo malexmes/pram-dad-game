@@ -159,6 +159,7 @@ final class World: NSObject {
         crowd.thin(max(1, ease.people - regulars.count), round: at)
         sun.light?.shadowMapSize = CGSize(width: ease.shadow, height: ease.shadow)
         view?.preferredFramesPerSecond = ease.frames
+        view?.sharpen()
         pace()
         mist()
         surfaces()

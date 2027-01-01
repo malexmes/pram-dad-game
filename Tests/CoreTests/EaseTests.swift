@@ -25,6 +25,7 @@ final class EaseTests: XCTestCase {
             XCTAssertLessThanOrEqual(b.reach, a.reach)
             XCTAssertLessThan(b.people, a.people)
             XCTAssertLessThan(b.cars, a.cars)
+            XCTAssertLessThan(b.sharp, a.sharp)
             XCTAssertLessThanOrEqual(b.frames, a.frames)
         }
         XCTAssertEqual(Ease(level: 0, saving: true).frames, 30)
