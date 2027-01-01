@@ -1,6 +1,6 @@
 # Audit: what was asked for, what was done, and the proof
 
-Date: 1 January 2027. Build checked: `daf549c`.
+Date: 1 January 2027. Build checked: `2998828`.
 
 **How to read this.** *Pass* means it is done and the proof is named. *Part* means some of it is done, and the gap is stated. *Yours* means only the owner can do it. Nothing is marked Pass on trust.
 
@@ -8,22 +8,22 @@ Date: 1 January 2027. Build checked: `daf549c`.
 
 ### The test player's results
 
-A player inside the app plays each day from the first screen to the last, using the same thumb stick as you. The build fails if it gets stuck or the app stops.
+A player inside the app plays each day from the first screen to the last, using the same thumb stick as you. The build fails if it never reaches the end or the app stops. In this run its log says STUCK once, on day 5. That was the test leaving the game for the phone's Settings: the game was paused, so nobody moved. The film shows it coming back and walking on.
 
-**Newest full run, `daf549c`**
+**Newest full run, `2998828`**
 
 | | Result | Length | Most memory | Longest freeze while opening | Longest pause after the first street opens |
 |---|---|---|---|---|---|
-| Day 1 | Gold Dad 93 | 10.1 min | 275 MB | 4.3 s | 3.2 s |
-| Day 2 | Gold Dad 88 | 10.6 min | 229 MB | 3.2 s | 1.5 s |
-| Day 3 | Gold Dad 89 | 9.0 min | 273 MB | 3.6 s | 2.9 s |
-| Day 4 | Gold Dad 96 | 9.5 min | 293 MB | 4.9 s | 1.5 s |
-| Day 5 | Gold Dad 92 | 11.9 min | 284 MB | 4.1 s | 2.2 s |
-| Day 6 | Gold Dad 91 | 11.5 min | 237 MB | 3.7 s | 1.9 s |
-| Day 7, the playground | Gold Dad 91 | 13.2 min | 279 MB | 3.3 s | 1.9 s |
-| Side missions, small iPhone | Two done | 4.8 min | 280 MB | 3.6 s | None over 1.2 s |
-| Side missions, iPad | Two done | 4.6 min | 266 MB | 2.9 s | None over 1.2 s |
-| All at Once, twice | 97 and 96 | 5.9 min | 264 MB | 5.3 s | 7.7 s |
+| Day 1 | Gold Dad 93 | 10.7 min | 261 MB | 5.2 s | 2.7 s |
+| Day 2 | Silver Dad 86 | 10.3 min | 231 MB | 5.5 s | 3.6 s |
+| Day 3 | Gold Dad 91 | 9.2 min | 268 MB | 4.6 s | 2.8 s |
+| Day 4 | Gold Dad 91 | 8.7 min | 290 MB | 4.3 s | 2.5 s |
+| Day 5 | Gold Dad 91 | 11.4 min | 284 MB | 4.8 s | 1.9 s |
+| Day 6 | Gold Dad 92 | 11.7 min | 246 MB | 3.5 s | 2.7 s |
+| Day 7, the playground | Gold Dad 90 | 13.3 min | 279 MB | 4.1 s | 1.2 s |
+| Side missions, small iPhone | Two done | 5.1 min | 257 MB | 3.7 s | 2.7 s |
+| Side missions, iPad | Two done | 4.9 min | 241 MB | 4.3 s | None over 1.2 s |
+| All at Once, twice | 97 and 96 | 5.6 min | 249 MB | 4.3 s | 3.3 s |
 
 These are simulator figures, on shared test computers that are often badly overloaded. They say nothing exact about a real phone. Pauses under 1.2 seconds are not counted. The last column counts later loading screens as well as walks.
 
