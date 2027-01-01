@@ -1,3 +1,4 @@
+import SceneKit
 import SwiftUI
 
 #if targetEnvironment(simulator) || targetEnvironment(macCatalyst)
@@ -111,6 +112,7 @@ import SwiftUI
                     g.day?.used = d.used.filter { $0 == w || $0 == star }  // that one is met, so the rest can come out again
                 }
             }
+            if beats % 80 == 0, let w = g.world { weigh(w.scene) }
             let m = Bot.memory()
             peak = max(peak, m)
             if beats % 20 == 0 {
@@ -227,6 +229,30 @@ import SwiftUI
                 next = felt.count
                 note("KEYS felt " + felt.sorted().joined(separator: ", "))
             }
+        }
+        private func weigh(_ s: SCNScene) {
+            var geo: [ObjectIdentifier: (String, Int)] = [:], pic: [ObjectIdentifier: (String, Int)] = [:], mats = Set<ObjectIdentifier>(), nodes = 0
+            func top(_ n: SCNNode) -> String { var q = n; var names: [String] = []; while let p = q.parent, p.parent != nil { names.append(q.name ?? ""); q = p }; return names.filter { !$0.isEmpty }.last ?? "?" }
+            func image(_ c: Any?, _ o: String) {
+                guard let c else { return }
+                let i: CGImage
+                if let u = c as? UIImage { guard let g = u.cgImage else { return }; i = g } else if CFGetTypeID(c as CFTypeRef) == CGImage.typeID { i = c as! CGImage } else { return }
+                pic[ObjectIdentifier(i)] = ("\(o) \(i.width)x\(i.height)", i.width * i.height * 4 * 4 / 3)
+            }
+            image(s.background.contents, "sky"); image(s.lightingEnvironment.contents, "light")
+            s.rootNode.enumerateHierarchy { n, _ in
+                nodes += 1
+                guard let g = n.geometry else { return }
+                let o = top(n)
+                var b = 0; for q in g.sources { b += q.vectorCount * q.componentsPerVector * q.bytesPerComponent }; for e in g.elements { b += e.data.count }
+                if let k = n.skinner { b += k.boneWeights.data.count + k.boneIndices.data.count }
+                if let m = n.morpher { for t in m.targets { for q in t.sources { b += q.vectorCount * q.componentsPerVector * q.bytesPerComponent } } }
+                geo[ObjectIdentifier(g)] = (o, b)
+                for m in g.materials { mats.insert(ObjectIdentifier(m)); for p in [m.diffuse, m.normal, m.roughness, m.metalness, m.emission, m.multiply, m.ambientOcclusion, m.transparent] { image(p.contents, o) } }
+            }
+            func list(_ d: [ObjectIdentifier: (String, Int)]) -> String { var t: [String: (Int, Int)] = [:]; for v in d.values { t[v.0, default: (0, 0)].0 += v.1; t[v.0, default: (0, 0)].1 += 1 }; return t.sorted { $0.value.0 > $1.value.0 }.prefix(14).map { "\($0.key) n\($0.value.1) \(String(format: "%.1f", Double($0.value.0) / 1e6))" }.joined(separator: " | ") }
+            note("WEIGHT nodes \(nodes) materials \(mats.count) shapes \(geo.values.reduce(0) { $0 + $1.1 } / 1_000_000) MB: " + list(geo))
+            note("WEIGHT pictures \(pic.values.reduce(0) { $0 + $1.1 } / 1_000_000) MB: " + list(pic))
         }
         private func cure(_ n: Need) -> Care {
             [
