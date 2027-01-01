@@ -99,15 +99,6 @@ struct City3D: UIViewRepresentable {
 }
 
 extension SCNView {
-    /// Draws no more dots than the phone can manage comfortably. Said twice, because joining a window puts the number back.
-    func sharpen() {
-        let set = { [weak self] in
-            guard let self else { return }
-            self.contentScaleFactor = min(self.window?.screen.scale ?? UIScreen.main.scale, Comfort.shared.ease.sharp)
-        }
-        set()
-        DispatchQueue.main.async(execute: set)
-    }
     /// Keeps the last picture until the next screen is up, so that there is no blank moment between the two.
     func letGoLater(_ c: Set3D.Keep? = nil, tries: Int = 40) {
         rendersContinuously = false

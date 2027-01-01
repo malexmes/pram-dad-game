@@ -1,3 +1,4 @@
+import SceneKit
 import UIKit
 import os
 
@@ -43,5 +44,17 @@ final class Comfort {
                 gigabytes: Double(phone.physicalMemory) / 1_073_741_824, free: left > 0 ? left : nil, heat: heat,
                 warned: warned > 0, cut: cut), after: seconds)
         ease = Ease(level: held ?? max(easing.level, strain.level), saving: phone.isLowPowerModeEnabled)
+    }
+}
+
+extension SCNView {
+    /// Draws no more dots than the phone can manage comfortably. Said twice, because joining a window puts the number back.
+    func sharpen() {
+        let set = { [weak self] in
+            guard let self else { return }
+            self.contentScaleFactor = min(self.window?.screen.scale ?? UIScreen.main.scale, Comfort.shared.ease.sharp)
+        }
+        set()
+        DispatchQueue.main.async(execute: set)
     }
 }
