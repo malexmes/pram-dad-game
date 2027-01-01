@@ -21,7 +21,29 @@ struct Street { let a: Int32, b: Int32, one: Bool, width: Float, points: [SIMD2<
 struct MeshData {
     var v: [Float] = []  // 11 floats a corner
     var groups: [[UInt32]] = []
-    func geometry(_ materials: [SCNMaterial]) -> SCNGeometry? { Packer.geometry(self, materials) }
+    /// For small things, which may be melted together later.
+    func geometry(_ materials: [SCNMaterial]) -> SCNGeometry? {
+        let n = v.count / 11
+        guard n > 0 else { return nil }
+        let d = v.withUnsafeBufferPointer { Data(buffer: $0) }
+        func s(_ sem: SCNGeometrySource.Semantic, _ c: Int, _ o: Int) -> SCNGeometrySource {
+            SCNGeometrySource(
+                data: d, semantic: sem, vectorCount: n, usesFloatComponents: true, componentsPerVector: c, bytesPerComponent: 4,
+                dataOffset: o, dataStride: 44)
+        }
+        var el: [SCNGeometryElement] = []
+        var m: [SCNMaterial] = []
+        for (i, g) in groups.enumerated() where !g.isEmpty {
+            el.append(
+                SCNGeometryElement(
+                    data: g.withUnsafeBufferPointer { Data(buffer: $0) }, primitiveType: .triangles, primitiveCount: g.count / 3,
+                    bytesPerIndex: 4))
+            m.append(materials[i])
+        }
+        let g = SCNGeometry(sources: [s(.vertex, 3, 0), s(.normal, 3, 12), s(.color, 3, 24), s(.texcoord, 2, 36)], elements: el)
+        g.materials = m
+        return g
+    }
 }
 /// Colours are written the way a painter sees them; the renderer wants them linear.
 let linear: [Float] = (0..<256).map {
@@ -193,7 +215,7 @@ enum TileReader {
         m.v += trim.v
         m.groups[0] += trim.i
         t.node.position = SCNVector3(ox, 0, oz)
-        t.node.geometry = m.geometry(materials)
+        t.node.geometry = Packer.geometry(m, materials)
         t.node.castsShadow = true
         return t
     }
