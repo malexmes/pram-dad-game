@@ -23,10 +23,26 @@ enum Light {
         }
     }
     static func apply(_ m: Mood, to scene: SCNScene, sun: SCNLight?) {
-        let sky = UIImage(named: m.sky)
-        scene.background.contents = sky
-        scene.lightingEnvironment.contents = sky
-        scene.lightingEnvironment.intensity = m.fill
+        // Every street opens its own copy. When two shared one, the old street took the light away with it as it went,
+        // and the new one stood in the dark for six seconds
+        let name = "sky:" + m.sky
+        if scene.rootNode.childNode(withName: name, recursively: false) == nil {
+            let sky =
+                Bundle.main.path(forResource: m.sky, ofType: nil).flatMap { UIImage(contentsOfFile: $0) } ?? UIImage(named: m.sky)
+            scene.background.contents = sky
+            scene.lightingEnvironment.contents = sky
+            scene.rootNode.childNodes.filter { $0.name?.hasPrefix("sky:") == true }.forEach { $0.removeFromParentNode() }
+            // and a little plain light that needs no picture, so that nothing can ever be black
+            let plain = SCNNode()
+            plain.name = name
+            plain.light = SCNLight()
+            plain.light?.type = .ambient
+            scene.rootNode.addChildNode(plain)
+        }
+        let plain = scene.rootNode.childNode(withName: name, recursively: false)?.light
+        plain?.intensity = 130 * m.fill
+        plain?.color = UIColor(m.fog)
+        scene.lightingEnvironment.intensity = m.fill * 0.9
         scene.fogColor = UIColor(m.fog)
         sun?.intensity = m.sun
         sun?.color = m.warm

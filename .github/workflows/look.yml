@@ -1,0 +1,16 @@
+name: Mac
+on: { push: { branches: [look] } }
+permissions: { contents: read }
+concurrency: { group: look, cancel-in-progress: true }
+jobs:
+  sim:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          xcodebuild -project PramDad.xcodeproj -target PramDad -configuration Release -sdk iphonesimulator ARCHS=arm64 CODE_SIGNING_ALLOWED=NO SYMROOT=$PWD/out build > build.log 2>&1 || { grep -E "error:" build.log | sort -u | head -40; exit 1; }
+          for d in 9; do bash tools/play.sh $d; xcrun simctl shutdown all; mv shots day-$d; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: sim, path: "day-*", retention-days: 2 }
