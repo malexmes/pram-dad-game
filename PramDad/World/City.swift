@@ -8,6 +8,8 @@ final class City {
     private static let tall: Set = ["elizabeth_tower", "st_pauls", "westminster_palace", "tower_bridge", "great_fire_monument"]
 
     private(set) var walls = Walls()
+    static let level: Float = -5.2  // the river, in metres. The ground hides it everywhere else
+    private let river = SCNNode()
     private let scene: SCNScene, grove: Grove, materials = Surface.city(), plain = Surface.stonework()
     private let queue = DispatchQueue(label: "tiles", qos: .userInitiated)
     private var tiles: [String: Tile] = [:], asked: Set<String> = [], marks: [String: SCNNode] = [:]
@@ -15,6 +17,12 @@ final class City {
     init(_ scene: SCNScene) {
         self.scene = scene
         grove = Grove(scene.rootNode)
+        let sheet = SCNPlane(width: 1700, height: 1700)
+        sheet.materials = [materials[4]]
+        river.geometry = sheet
+        river.simdEulerAngles = [-.pi / 2, 0, 0]
+        river.castsShadow = false
+        scene.rootNode.addChildNode(river)
     }
 
     func day(evening: Float, wet: Float, rich: Float) { Surface.day(materials, evening: evening, wet: wet, rich: rich) }
@@ -26,6 +34,7 @@ final class City {
         let ci = Int((at.x / 256).rounded(.down))
         let cj = Int((at.z / 256).rounded(.down))
         drop(ci, cj, all: all)
+        river.simdPosition = [(Float(ci) + 0.5) * 256, City.level, (Float(cj) + 0.5) * 256]
         var want: [(Int, Int)] = []
         for i in -reach...reach { for j in -reach...reach { want.append((ci + i, cj + j)) } }
         want.sort { abs($0.0 - ci) + abs($0.1 - cj) < abs($1.0 - ci) + abs($1.1 - cj) }

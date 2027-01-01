@@ -132,6 +132,12 @@ enum TileReader {
             }
             for k in m.groups[4] where Int(k) < n { t.water.append([m.v[Int(k) * 11] + ox, m.v[Int(k) * 11 + 2] + oz]) }
             for k in stride(from: 0, to: t.water.count - 2, by: 3) { t.pool.add(t.water[k], t.water[k + 1], t.water[k + 2]) }
+            // the river is one sheet under the whole city (City.river). The map's own pieces of it have gaps
+            var still: [UInt32] = []
+            for k in stride(from: 0, to: m.groups[4].count - 2, by: 3) where m.v[Int(m.groups[4][k]) * 11 + 1] > City.level + 1 {
+                still += m.groups[4][k...(k + 2)]
+            }
+            m.groups[4] = still
             t.tarmac = tarmac(m, n, ox, oz)
             t.segs.reserveCapacity(ns * 4 + np * 4)
             for k in 0..<(ns * 4) {

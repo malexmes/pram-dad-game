@@ -22,7 +22,7 @@ func wait(_ t: Double) { RunLoop.main.run(until: Date().addingTimeInterval(t)) }
 let streets: [(String, Double, Double, Double, Double, Weather, Bool)] = [
     ("1-borough", 2485, 358, 2460, 330, .sun, false), ("2-hampstead", -3540, -5240, -3482, -5362, .sun, false), ("3-covent", 469, -506, 520, -540, .sun, true),
     ("4-exmouth", 1146, -2068, 1180, -2078, .rain, true), ("5-museum", 204, -1294, 109, -1188, .cloud, false), ("6-stjohns", -2794, -2725, -2709, -2581, .sun, true),
-    ("7-stjames", -156, 454, -353, 542, .sun, false), ("8-river", 1845, -72, 1840, -140, .sun, false), ("9-river", 2875, 226, 2890, 150, .cloud, true)]
+    ("7-stjames", -156, 454, -353, 542, .sun, false), ("8-river", 1845, -72, 1840, -140, .sun, false), ("9-river", 1862, -75, 2050, -90, .sun, true)]
 let only = CommandLine.arguments.dropFirst()
 var look = Look()
 for (n, x, z, tx, tz, w, late) in streets where only.isEmpty || only.contains(where: n.contains) {
