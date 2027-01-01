@@ -5,6 +5,7 @@ import UIKit
 final class PramFigure {
     static let reach: Float = -0.95  // where Dad stands, so that his hands meet the handle
     let root = SCNNode(), cover = SCNNode(), body = SCNNode()
+    private let rocker = SCNNode()  // rocks on its own, so that whoever turns the pram round can't tip it over
     private var wheels: [(SCNNode, Float)] = [], roll: Float = 0, bounce: Float = 0
     let ahead: Bool, cot: Bool
     var tilt: Float = 0
@@ -29,7 +30,8 @@ final class PramFigure {
         let rug = Family.lin(f.rug)
         let flip = SCNNode()
         flip.simdEulerAngles.y = .pi
-        root.addChildNode(flip)
+        root.addChildNode(rocker)
+        rocker.addChildNode(flip)
         flip.addChildNode(body)
         // from day five the hood is pushed back: she is tall enough to want to see everything
         for p in PramFigure.read(cot ? "cot" : episode >= 6 ? "buggy" : (ahead ? "ahead" : "seat") + (episode == 5 ? "up" : "")) {
@@ -146,6 +148,6 @@ final class PramFigure {
         for w in wheels { w.0.simdEulerAngles.x = -roll / w.1 }
         bounce = max(0, bounce - dt * 2.4)
         body.simdPosition.y = sinf(bounce * 14) * bounce * 0.035 + (speed > 0.2 ? sinf(roll * 9) * 0.0025 : 0)
-        root.simdEulerAngles.x = rock + tilt
+        rocker.simdOrientation = simd_quatf(angle: rock + tilt, axis: [1, 0, 0])
     }
 }

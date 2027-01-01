@@ -102,8 +102,13 @@ import SwiftUI
             alive = t
             // the surprise nobody has met yet, so that each of them is played by somebody before it is played by you
             let wanted = [1: "awake", 2: "phone", 3: "shower", 4: "strap", 5: "toy", 6: "pigeon", 7: "phone"]
-            if let d = g.day, d.used.isEmpty, let w = wanted[d.episode] {
-                g.day?.used = Trouble.pool(.street, episode: d.episode).map(\.id).filter { $0 != w }
+            if let d = g.day, let w = wanted[d.episode] {
+                let star = Trouble.star(d.episode)?.id
+                if d.used.isEmpty {
+                    g.day?.used = Trouble.pool(.street, episode: d.episode).map(\.id).filter { $0 != w && $0 != star }
+                } else if d.used.contains(w), d.used.count > 3 {
+                    g.day?.used = d.used.filter { $0 == w || $0 == star }  // that one is met, so the rest can come out again
+                }
             }
             let m = Bot.memory()
             peak = max(peak, m)

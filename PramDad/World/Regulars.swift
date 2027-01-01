@@ -79,7 +79,7 @@ final class Regulars {
         }
         if racer.busy && nigel.idle { return nil }  // one at a time, please
         let news = nigel.tick(dt, me: at, heading: heading, speed: speed, eye: eye, city)
-        if case .puzzled = news, once != nil { once = false }
+        if case .nearly(_)? = news, once != nil { once = false }  // that was his go, whatever interrupts him afterwards
         if once == false && nigel.idle { nigel.rest(9999) }  // once in a street is funny. Twice is a nuisance
         return news
     }

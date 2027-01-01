@@ -130,7 +130,7 @@ public struct Whiff: Act {
         let way: Float = go > 0 ? .pi - 0.35 : 0.5
         let x = Acts.mix(-0.72, 0.50, go)
         let z = Acts.mix(-0.55, -3.5, go)
-        f.dad = Frame.Pose(x, 0, z, way, go > 0 && go < 1 ? "stroll" : "idle")
+        f.dad = Frame.Pose(x, 0, z, way, go > 0 && go < 1 ? "walk" : "idle")
         f.dad.speed = go > 0 && go < 1 ? 1 : 0
         f.pram = Frame.Pose(x + sinf(way) * 0.95, 0, z + cosf(way) * 0.95, way, "")
         f.riding = true

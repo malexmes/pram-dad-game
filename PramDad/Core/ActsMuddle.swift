@@ -213,9 +213,14 @@ public struct OneLeaf: Act {
         if months < 6 { f.pram = Frame.Pose(0.0, 0, 0.75, 1.2, "") }
         f.mood = end.on ? "asleep" : Int(t * 0.8) % 3 == 0 ? "amazed" : "calm"
         // a long way off for a man with one leaf
-        f.folk = [(0, Frame.Pose(0.86, 0, -1.1, end.on ? -0.3 : -0.9, end.on && (end.left ?? 9) < 2.4 ? "hello" : "lift"))]
+        f.folk = [(0, Frame.Pose(0.92, 0, -1.9, end.on ? 0.2 : -0.9, end.on && (end.left ?? 9) < 2.4 ? "hello" : "lift"))]
         f.folk[0].pose.speed = 0.02  // he only holds it: he isn't going anywhere
-        f.props = [Frame.Prop("blower", 0.64, 0.98, -0.72, way: -0.9, tip: end.on ? 0.9 : sinf(t * 20) * 0.03, size: 1.2)]
+        // off means off, and pointing at nobody
+        f.props = [
+            end.on
+                ? Frame.Prop("blower", 1.02, 0.92, -1.55, way: 1.1, tip: 0.9, size: 1.2)
+                : Frame.Prop("blower", 0.70, 0.98, -1.52, way: -0.9, tip: sinf(t * 20) * 0.03, size: 1.2)
+        ]
         if slips > 0 {
             let u = min(1, slips / 1.5)
             if !end.on || u > 0.2 {
@@ -490,9 +495,9 @@ public struct Buckles: Act {
             let wag = up[i] ? 0 : sinf(t * 9 + Float(i)) * 0.5
             f.props.append(Frame.Prop(up[i] ? "clipon" : "clipoff", where3[i].x, where3[i].y, where3[i].z, roll: wag, size: 1))
         }
-        f.eye = [0.25, 1.55, 3.3]
-        f.aim = [-0.02, 0.84, 0.05]
-        f.lens = 42
+        f.eye = [0.25, 1.65, 3.9]
+        f.aim = [-0.04, 1.0, 0.05]
+        f.lens = 43
         return f
     }
 }
