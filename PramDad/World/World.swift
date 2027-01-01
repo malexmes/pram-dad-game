@@ -90,6 +90,7 @@ final class World: NSObject {
     private let rig = SCNNode(), sun = SCNNode(), city: City, crowd: Crowd, traffic: Traffic, props: StreetSet, rain: Rain,
         regulars: Regulars
     private let episode: Int
+    private var lamps: Float = 0
     private var wet = false, covered = false  // put back after the look round
     private var ease = Ease(level: 0)
     private var glances = 0  // looks left to take before the street is shown
@@ -126,13 +127,19 @@ final class World: NSObject {
     private var spot: SIMD3<Float> { [Float(at.x), 0.12, Float(at.z)] }
 
     func weather(_ w: Weather, late: Bool = false) {
-        Light.apply(Light.mood(w, late: late), to: scene, sun: sun.light)
+        let m = Light.mood(w, late: late)
+        Light.apply(m, to: scene, sun: sun.light)
+        sun.simdEulerAngles = [-m.high, 0.75, 0]
+        lamps = m.lamps
         scene.fogDensityExponent = 1.3
         wet = w == .rain
+        surfaces()
         mist()
         rain.set(wet)
         pram.cover.isHidden = w != .rain
     }
+
+    private func surfaces() { city.day(evening: lamps, wet: wet ? 1 : 0, rich: ease.level < 2 ? 1 : 0) }
 
     /// The mist comes in with the edge of the map, so that nobody sees London being put away.
     private func mist() {
@@ -154,6 +161,8 @@ final class World: NSObject {
         view?.preferredFramesPerSecond = ease.frames
         pace()
         mist()
+        surfaces()
+        Light.polish(chase.node.camera, ease.level)
         if less && trail != nil { city.stream(at, all: true) }
         onEvent?(.eased(ease.level))
     }
@@ -376,7 +385,8 @@ final class World: NSObject {
             props.point(next)
             way = next.count > 1 ? Float(atan2(next[1].x - at.x, next[1].z - at.z)) : nil
         }
-        sun.simdPosition = [Float(at.x) + 52, 88, Float(at.z) + 56]
+        let (h, w) = (sun.simdEulerAngles.x, sun.simdEulerAngles.y)
+        sun.simdPosition = [Float(at.x) + sinf(w) * cosf(h) * 118, -sinf(h) * 118, Float(at.z) + cosf(w) * cosf(h) * 118]
         let eye = chase.node.simdPosition  // ahead of the lens, so that no drop is as big as a lamp post
         rain.follow(Spot(Double(eye.x), Double(eye.z)), chase.bearing)
     }

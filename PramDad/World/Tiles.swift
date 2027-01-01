@@ -98,7 +98,7 @@ enum TileReader {
         ["traffic_light"].compactMap(Stamp.load)
     ]
     /// Runs away from the main thread. Nothing here touches the scene that is on screen.
-    static func read(_ i: Int, _ j: Int, materials: [SCNMaterial]) -> Tile? {
+    static func read(_ i: Int, _ j: Int, materials: [SCNMaterial], full: Bool) -> Tile? {
         guard let d = Packed.open("t_\(i)_\(j)", "pdt") else { return nil }
         let t = Tile(i, j)
         let n = d.u32(4)
@@ -205,6 +205,9 @@ enum TileReader {
                 t.streets.append(Street(a: a, b: e, one: one != 0, width: w, points: p))
             }
         }
+        let trim = Trim(m.v, m.groups, at: [ox, oz], full: full)
+        m.v += trim.v
+        m.groups[0] += trim.i
         t.node.position = SCNVector3(ox, 0, oz)
         t.node.geometry = m.geometry(materials)
         t.node.castsShadow = true

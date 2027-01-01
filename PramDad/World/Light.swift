@@ -3,18 +3,23 @@ import UIKit
 
 /// Sky, sun and the light everything stands in.
 enum Light {
-    struct Mood { let sky: String, sun: CGFloat, warm: UIColor, fill: CGFloat, fog: Int, soft: CGFloat }
+    struct Mood {
+        let sky: String, sun: CGFloat, warm: UIColor, fill: CGFloat, fog: Int, soft: CGFloat, lamps: Float, high: Float
+    }
     static func mood(_ w: Weather, late: Bool) -> Mood {
-        let gold = UIColor(red: 1, green: 0.86, blue: 0.68, alpha: 1)
+        let gold = UIColor(red: 1, green: 0.79, blue: 0.55, alpha: 1)
         let day = UIColor(red: 1, green: 0.95, blue: 0.86, alpha: 1)
         let flat = UIColor(red: 0.94, green: 0.96, blue: 1, alpha: 1)
         switch w {
-        case .rain: return Mood(sky: "sky-rain.jpg", sun: 520, warm: flat, fill: 1.6, fog: 0xb4bcc1, soft: 0.22)
-        case .cloud: return Mood(sky: "sky-morning.jpg", sun: 700, warm: day, fill: 1.2, fog: 0xcfd2d3, soft: 0.4)
+        case .rain:
+            return Mood(sky: "sky-rain.jpg", sun: 520, warm: flat, fill: 1.6, fog: 0xb4bcc1, soft: 0.22, lamps: 0.45, high: 0.86)
+        case .cloud:
+            return Mood(sky: "sky-morning.jpg", sun: 700, warm: day, fill: 1.2, fog: 0xcfd2d3, soft: 0.4, lamps: 0.15, high: 0.86)
         default:
             return late
-                ? Mood(sky: "sky-golden.jpg", sun: 1250, warm: gold, fill: 1.45, fog: 0xe0cdb2, soft: 0.6)
-                : Mood(sky: "sky-noon.jpg", sun: 1250, warm: day, fill: 1.05, fog: 0xd3dbe0, soft: 0.6)
+                ? Mood(
+                    sky: "sky-golden.jpg", sun: 1500, warm: gold, fill: 1.35, fog: 0xe3c7a0, soft: 0.66, lamps: 0.7, high: 0.50)
+                : Mood(sky: "sky-noon.jpg", sun: 1250, warm: day, fill: 1.05, fog: 0xd3dbe0, soft: 0.66, lamps: 0, high: 0.80)
         }
     }
     static func apply(_ m: Mood, to scene: SCNScene, sun: SCNLight?) {
@@ -53,7 +58,21 @@ enum Light {
         c.wantsExposureAdaptation = false
         c.exposureOffset = 0.15
         c.saturation = 1.04
-        c.contrast = 0.04
+        c.contrast = 0.06
+        c.bloomThreshold = 0.92
+        c.bloomBlurRadius = 10
+        c.vignettingIntensity = 0.35
+        c.vignettingPower = 0.6
+        polish(c, Comfort.shared.ease.level)
         return c
+    }
+    /// The soft shade in corners and the glow round lamps. Only while the phone is cool and has room to spare.
+    static func polish(_ c: SCNCamera?, _ level: Int) {
+        c?.bloomIntensity = level < 2 ? 0.35 : 0
+        c?.screenSpaceAmbientOcclusionIntensity = level == 0 ? 1.1 : 0
+        c?.screenSpaceAmbientOcclusionRadius = 0.7
+        c?.screenSpaceAmbientOcclusionBias = 0.03
+        c?.screenSpaceAmbientOcclusionDepthThreshold = 0.2
+        c?.screenSpaceAmbientOcclusionNormalThreshold = 0.3
     }
 }
