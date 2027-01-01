@@ -33,7 +33,6 @@ for part in "$@"; do
       cp "$L" shots/$part.log; grep "KEYS felt" "$L"
       for w in walk run left right back "let go" baby pause; do grep "KEYS felt" "$L" | grep -q "$w" || { echo "FAILED the keyboard: $w"; BAD=1; }; done; break
     fi
-    [ $i = 14 ] && { P=$(pgrep -x PramDad); footprint $P > shots/foot-$part.txt 2>&1; vmmap -summary $P > shots/vm-$part.txt 2>&1; heap -s $P 2>/dev/null | head -60 > shots/heap-$part.txt; }
     grep -qE "FINISHED|FAILED" "$L" && break
   done
   cp "$L" shots/$part.log; tail -12 shots/$part.log; [ "$part" = keys ] || grep -q FINISHED shots/$part.log || BAD=1; grep -q FAILED shots/$part.log && BAD=1
