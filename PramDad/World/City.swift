@@ -8,7 +8,7 @@ final class City {
     private static let tall: Set = ["elizabeth_tower", "st_pauls", "westminster_palace", "tower_bridge", "great_fire_monument"]
 
     private(set) var walls = Walls()
-    private let scene: SCNScene, grove: Grove, materials = Surface.city(), plain = Surface.plain()
+    private let scene: SCNScene, grove: Grove, materials = Surface.city(), plain = Surface.stonework()
     private let queue = DispatchQueue(label: "tiles", qos: .userInitiated)
     private var tiles: [String: Tile] = [:], asked: Set<String> = [], marks: [String: SCNNode] = [:]
 
@@ -17,6 +17,7 @@ final class City {
         grove = Grove(scene.rootNode)
     }
 
+    func day(evening: Float, wet: Float, rich: Float) { Surface.day(materials, evening: evening, wet: wet, rich: rich) }
     var held: Int { tiles.count }
     var streets: [Street] { tiles.values.flatMap(\.streets) }
 
@@ -30,11 +31,11 @@ final class City {
         want.sort { abs($0.0 - ci) + abs($0.1 - cj) < abs($1.0 - ci) + abs($1.1 - cj) }
         let new = want.filter { tiles[key($0.0, $0.1)] == nil && !asked.contains(key($0.0, $0.1)) }
         new.forEach { asked.insert(key($0.0, $0.1)) }
-        let materials = materials
+        let (materials, full) = (materials, reach > 1)
         queue.async { [weak self] in
             for (i, j) in new {
                 autoreleasepool {
-                    let tile = TileReader.read(i, j, materials: materials)
+                    let tile = TileReader.read(i, j, materials: materials, full: full)
                     DispatchQueue.main.async { self?.add(tile, i, j) }
                 }
             }

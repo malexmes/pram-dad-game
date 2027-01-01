@@ -234,11 +234,7 @@ final class GreenScene: Steered {
     private func ground(_ ease: Ease) {
         func flat(_ picture: String, _ w: CGFloat, _ l: CGFloat, _ each: Float, _ p: SIMD3<Float>) {
             let g = SCNPlane(width: w, height: l)
-            let m = Surface.picture(picture, rough: 0.95)
-            // as bright as the parks on the map
-            if picture == "grass.jpg" { m.shaderModifiers = [.surface: "_surface.diffuse.rgb *= float3(2.4, 2.9, 1.7);"] }
-            m.diffuse.contentsTransform = SCNMatrix4MakeScale(Float(w) / each, Float(l) / each, 1)
-            g.firstMaterial = m
+            g.firstMaterial = Surface.sheet(picture, rough: 0.95, size: [Float(w), Float(l)], each: each)
             let n = SCNNode(geometry: g)
             n.simdPosition = p
             n.simdEulerAngles.x = -.pi / 2

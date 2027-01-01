@@ -61,12 +61,27 @@ struct Set3D: UIViewRepresentable {  // a small set with Dad in it
 
 struct City3D: UIViewRepresentable {
     let world: World
+    /// Counts the pictures that are drawn. Called on SceneKit's own thread, and nothing else touches its numbers.
+    final class Count: NSObject, SCNSceneRendererDelegate {
+        private var n = 0, since = 0.0
+        func renderer(_ r: SCNSceneRenderer, didRenderScene s: SCNScene, atTime time: TimeInterval) {
+            n += 1
+            let gone = time - since
+            guard gone >= 2 else { return }
+            let rate = Double(n) / gone
+            (n, since) = (0, time)
+            // after a pause or a loading page the first count means nothing
+            if gone < 4 { DispatchQueue.main.async { Comfort.shared.drew(rate) } }
+        }
+    }
+    func makeCoordinator() -> Count { Count() }
     func makeUIView(context: Context) -> SCNView {
         let v = SCNView()
         v.antialiasingMode = .multisampling2X
         v.preferredFramesPerSecond = Comfort.shared.ease.frames
         v.rendersContinuously = true
         v.isUserInteractionEnabled = false
+        v.delegate = context.coordinator
         return v
     }
     func updateUIView(_ v: SCNView, context: Context) {

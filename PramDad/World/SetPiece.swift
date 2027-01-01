@@ -15,10 +15,7 @@ class SetPiece {
         -> SCNNode
     {
         let p = SCNPlane(width: w, height: h)
-        let m = Surface.picture(picture, rough: rough)
-        m.diffuse.contentsTransform = SCNMatrix4MakeScale(Float(w / each), Float(h / each), 1)
-        m.multiply.contents = UIColor(tint)
-        p.firstMaterial = m
+        p.firstMaterial = Surface.sheet(picture, rough: rough, size: [Float(w), Float(h)], each: Float(each), tint: tint)
         return SCNNode(geometry: p)
     }
     func floor(_ picture: String, _ w: CGFloat, _ l: CGFloat, _ each: CGFloat, tint: Int = 0xffffff) -> SCNNode {

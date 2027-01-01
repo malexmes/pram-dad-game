@@ -49,3 +49,19 @@ public struct Easing {
         }
     }
 }
+
+/// Watches how many pictures a second the phone manages. Three poor spells in a row and the street gets plainer, and stays so until the
+/// game is next opened, so that a phone that struggles is never asked twice.
+public struct Strain {
+    public private(set) var level = 0
+    private var poor = 0
+    public init() {}
+    /// - Parameter drawn: pictures a second over the last two seconds
+    /// - Parameter wanted: how many were asked for
+    public mutating func feel(drawn: Double, wanted: Int) {
+        poor = drawn < Double(wanted) * 0.62 ? poor + 1 : 0
+        guard poor >= 3 else { return }
+        level = min(2, level + 1)
+        poor = 0
+    }
+}

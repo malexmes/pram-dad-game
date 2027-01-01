@@ -42,6 +42,20 @@ final class EaseTests: XCTestCase {
         for _ in 0..<60 { e.feel(0, after: 2) }
         XCTAssertEqual(e.level, 0)
     }
+    func testAPhoneThatStrugglesIsAskedForLessAndNotAskedAgain() {
+        var s = Strain()
+        for _ in 0..<50 { s.feel(drawn: 58, wanted: 60) }
+        XCTAssertEqual(s.level, 0)
+        for _ in 0..<2 { s.feel(drawn: 20, wanted: 60) }
+        s.feel(drawn: 55, wanted: 60)  // one good spell, so the count starts again
+        XCTAssertEqual(s.level, 0)
+        for _ in 0..<3 { s.feel(drawn: 20, wanted: 60) }
+        XCTAssertEqual(s.level, 1)
+        for _ in 0..<30 { s.feel(drawn: 10, wanted: 60) }
+        XCTAssertEqual(s.level, 2)
+        for _ in 0..<50 { s.feel(drawn: 30, wanted: 30) }
+        XCTAssertEqual(s.level, 2)
+    }
     /// A save with something missing from it must never stop the game.
     func testABrokenSaveStillPlays() {
         var d = Day(episode: 3, home: Railway.homes[0].name, seed: 5)

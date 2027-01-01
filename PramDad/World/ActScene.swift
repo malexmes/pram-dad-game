@@ -251,7 +251,12 @@ final class ActScene {
     /// A name from Core/Bits.swift, or a model.
     static func make(_ name: String) -> SCNNode {
         let id = name.replacingOccurrences(of: "*", with: "")
+        if id == "terrace" { return Terrace.row() }
+        if id == "towers" { return Terrace.station() }
         guard let bits = Bits.all[id] else { return TileReader.model(id, Surface.plain()) ?? SCNNode() }
+        return solid(bits)
+    }
+    static func solid(_ bits: [Bits.Bit]) -> SCNNode {
         let n = SCNNode()
         for b in bits {
             let s: SCNNode
@@ -310,11 +315,7 @@ final class ActScene {
     private func ground(_ b: Backdrop) {
         func flat(_ picture: String, _ side: CGFloat, _ each: Float, _ z: Float, _ y: Float) {
             let g = SCNPlane(width: side, height: side)
-            let m = Surface.picture(picture, rough: 0.95)
-            if picture == "grass.jpg" { m.shaderModifiers = [.surface: "_surface.diffuse.rgb *= float3(2.4, 2.9, 1.7);"] }
-            if b.ground == .stone { m.shaderModifiers = [.surface: "_surface.diffuse.rgb *= float3(1.18, 1.14, 1.06);"] }
-            m.diffuse.contentsTransform = SCNMatrix4MakeScale(Float(side) / each, Float(side) / each, 1)
-            g.firstMaterial = m
+            g.firstMaterial = Surface.sheet(picture, rough: 0.95, size: [Float(side), Float(side)], each: each)
             let n = SCNNode(geometry: g)
             n.simdPosition = [0, y, z]
             n.simdEulerAngles.x = -.pi / 2
