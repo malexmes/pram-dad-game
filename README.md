@@ -7,7 +7,7 @@ A native iPhone game. You're a new dad with a pram, a plan and a lot to learn. T
 | | |
 |---|---|
 | Made by | Andrew Jude Rajanathan |
-| For | iPhone, iOS 17 or later. Opens on iPad at iPhone size |
+| For | iPhone, iOS 17 or later. Opens on iPad at iPhone size, and made to open on a Mac with an M1 chip or newer, with the keyboard. Not Windows |
 | Written in | Swift, SwiftUI and SceneKit. No web view, no outside packages, no internet |
 | Costs to run | Nothing. No server, no account |
 | State | See [docs/AUDIT.md](docs/AUDIT.md) for what is proved and what is not |

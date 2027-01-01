@@ -31,6 +31,10 @@ Never paste the key into a chat, an email or a file in this project. If it is ev
 2. Apple looks at the first version before outsiders can have it. Later ones are usually quicker.
 3. Under **Testers**, choose **Create Public Link** and send that link to your friends. They need an iPhone with iOS 17 or later and Apple's free TestFlight app.
 
+## Playing it on a Mac
+
+The same app opens on a Mac with an Apple M1 chip or newer. In App Store Connect open the tester group, then its settings, and switch on testing on Apple silicon Macs. Apple's help page is at https://developer.apple.com/help/app-store-connect/test-a-beta-version/test-iphone-and-ipad-apps-on-macs-with-apple-silicon/ . Arrow keys to push, Shift to hurry, Return to press the main button, Esc to pause. It does not run on Windows or on older Intel Macs.
+
 ## Submitting it
 
 Only when you are happy, and only you can do it. Copy the words from [APP_STORE.md](APP_STORE.md), add the pictures from `docs/store`, choose the version you tested, then **Add for Review** and **Submit**.

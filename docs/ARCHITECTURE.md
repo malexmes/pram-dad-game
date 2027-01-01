@@ -40,6 +40,9 @@ App     screens, sound, saves, and the Director, which joins it all up
 | `Person`, `Body` | Skinned people with 28 bones |
 | `Family`, `DadFigure`, `BabyFigure`, `PramFigure` | The stars |
 | `ChaseCamera`, `Light`, `Rain`, `Surface`, `Trees` | How it looks |
+| `Facade`, `Paving` | Bricks, windows with rooms behind them, front doors, shop fronts, kerb stones and lawns. None of it is a picture: the graphics chip works it out for each dot, so it costs no memory and stays sharp close up |
+| `Trim`, `Terrace` | The parts that stick out: kerbs, yellow lines, ledges, awnings, drainpipes and chimneys, worked out from the map as each square opens. And the same houses for the scenes |
+| `Picture` | Draws shop signs in full colour, always, and packs the map into the graphics chip's memory once |
 | `Regulars`, `Racer` | Nearly Nigel, the fundraisers, and Doreen and Ron with the walking frame |
 | `ActScene` | Draws any scene from `Act` |
 | `GreenScene` | The playground, its children and its camera |
@@ -48,7 +51,7 @@ App     screens, sound, saves, and the Director, which joins it all up
 
 ## App: what you touch
 
-`Director` runs the day and is the only thing that changes it. Each screen has a small file. `Play` and `MiniGame` are the twelve little games. `Stick` is the thumb ring and the run button. `DirectorActs` and `ActScreen` show the scene at each stop. `DirectorTrouble` is what goes wrong and how it is put right. `DirectorWalk` is what happens between stops: giggles, races, builders' steps. `DirectorRush`, `PlayRush` and `RushScreens` are All at Once. `Sound` makes every note in code. `Bot` plays the game by itself in the simulator and is not in the version for phones.
+`Director` runs the day and is the only thing that changes it. Each screen has a small file. `Play` and `MiniGame` are the twelve little games. `Stick` is the thumb ring and the run button. `Keys` lets a keyboard do the same, on a Mac or an iPad. `DirectorActs` and `ActScreen` show the scene at each stop. `DirectorTrouble` is what goes wrong and how it is put right. `DirectorWalk` is what happens between stops: giggles, races, builders' steps. `DirectorRush`, `PlayRush` and `RushScreens` are All at Once. `Sound` makes every note in code. `Bot` plays the game by itself in the simulator and is not in the version for phones.
 
 ## Decisions
 
@@ -56,5 +59,7 @@ App     screens, sound, saves, and the Director, which joins it all up
 |---|---|---|
 | SceneKit | On every iPhone, small, native | Apple now points new games to RealityKit. SceneKit still works and is still supported. `World` is the only part that would change |
 | Squares of map, 25 at a time | London is large and a phone is not | A quick turn can show a square arriving. Fog hides it |
+| Walls worked out, not photographed | The old pictures of brick were flat and blurred close up | More work for the graphics chip. `Ease` and `Strain` make the street plainer when a phone is hot, full or slow |
+| One app for phones, iPads and Macs | The same code, tested once | A Windows computer cannot run it |
 | Save after every action, with a spare copy | A phone call must not lose a day | None known |
 | Sounds made in code. Music from four small CC0 files, read from the disk as it plays | Nothing to pay or ask for, and almost no memory | The tunes are not ours alone. Any other game may use them |
