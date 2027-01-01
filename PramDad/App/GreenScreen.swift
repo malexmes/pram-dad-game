@@ -119,6 +119,7 @@ struct Green3D: UIViewRepresentable {
         c.coordinator.scene = scene
         c.coordinator.ready = ready
         v.antialiasingMode = Comfort.shared.ease.level == 0 ? .multisampling4X : .multisampling2X
+        v.sharpen()
         v.preferredFramesPerSecond = Comfort.shared.ease.frames
         v.rendersContinuously = true
         v.isUserInteractionEnabled = false

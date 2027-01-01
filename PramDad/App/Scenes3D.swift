@@ -35,6 +35,7 @@ struct Set3D: UIViewRepresentable {  // a small set with Dad in it
         v.pointOfView = s.camera
         Comfort.shared.check(0)
         v.antialiasingMode = Comfort.shared.ease.level == 0 ? .multisampling4X : .multisampling2X
+        v.sharpen()
         v.preferredFramesPerSecond = Comfort.shared.ease.frames
         v.rendersContinuously = true
         v.isPlaying = true
@@ -78,6 +79,7 @@ struct City3D: UIViewRepresentable {
     func makeUIView(context: Context) -> SCNView {
         let v = SCNView()
         v.antialiasingMode = .multisampling2X
+        v.sharpen()
         v.preferredFramesPerSecond = Comfort.shared.ease.frames
         v.rendersContinuously = true
         v.isUserInteractionEnabled = false
@@ -90,12 +92,22 @@ struct City3D: UIViewRepresentable {
             v.pointOfView = world.chase.node
             v.isPlaying = true
             world.view = v
+            v.sharpen()
         }
     }
     static func dismantleUIView(_ v: SCNView, coordinator: Count) { v.letGoLater() }
 }
 
 extension SCNView {
+    /// Draws no more dots than the phone can manage comfortably. Said twice, because joining a window puts the number back.
+    func sharpen() {
+        let set = { [weak self] in
+            guard let self else { return }
+            self.contentScaleFactor = min(self.window?.screen.scale ?? UIScreen.main.scale, Comfort.shared.ease.sharp)
+        }
+        set()
+        DispatchQueue.main.async(execute: set)
+    }
     /// Keeps the last picture until the next screen is up, so that there is no blank moment between the two.
     func letGoLater(_ c: Set3D.Keep? = nil, tries: Int = 40) {
         rendersContinuously = false

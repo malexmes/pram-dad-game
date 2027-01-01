@@ -9,6 +9,9 @@ public struct Ease: Equatable {
     public var cars: Int { [9, 7, 5, 3][level] }
     public var trees: Int { [26, 20, 14, 8][level] }
     public var shadow: Int { [2048, 1024, 1024, 512][level] }
+    /// Dots drawn for each point of the 3D picture. A new phone has three, which is twice the work of this and hard to tell apart.
+    /// The words and buttons are always drawn at the full three.
+    public var sharp: Double { [2.25, 2, 1.75, 1.5][level] }
 
     public init(level: Int, saving: Bool = false) {
         self.level = max(0, min(3, level))
