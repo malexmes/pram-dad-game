@@ -56,12 +56,12 @@ enum Light {
         c.zFar = far
         c.wantsHDR = true
         c.wantsExposureAdaptation = false
-        c.exposureOffset = 0.15
+        c.exposureOffset = 0.38
         c.saturation = 1.04
         c.contrast = 0.06
         c.bloomThreshold = 0.92
         c.bloomBlurRadius = 10
-        c.vignettingIntensity = 0.35
+        c.vignettingIntensity = 0.22
         c.vignettingPower = 0.6
         polish(c, Comfort.shared.ease.level)
         return c
@@ -69,7 +69,7 @@ enum Light {
     /// The soft shade in corners and the glow round lamps. Only while the phone is cool and has room to spare.
     static func polish(_ c: SCNCamera?, _ level: Int) {
         c?.bloomIntensity = level < 2 ? 0.35 : 0
-        c?.screenSpaceAmbientOcclusionIntensity = level == 0 ? 1.1 : 0
+        c?.screenSpaceAmbientOcclusionIntensity = level == 0 ? 0.8 : 0
         c?.screenSpaceAmbientOcclusionRadius = 0.7
         c?.screenSpaceAmbientOcclusionBias = 0.03
         c?.screenSpaceAmbientOcclusionDepthThreshold = 0.2

@@ -31,7 +31,7 @@ enum Paving {
             float b = hash2(id + 5.0);
             float3 c = mix(float3(0.300, 0.272, 0.226), float3(0.256, 0.250, 0.236), b);
             c = mix(c, float3(0.330, 0.270, 0.190), step(0.84, hash2(id + 8.0)) * 0.7);
-            c *= 0.80 + 0.36 * a;
+            c *= 1.00 + 0.40 * a;
             float cloud = soft2(m * 0.28) * 0.6 + soft2(m * 1.9 + 7.0) * 0.4;
             c *= 0.84 + 0.30 * cloud;
             c *= mix(1.0, grain, 0.55);

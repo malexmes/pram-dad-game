@@ -8,7 +8,7 @@ final class City {
     private static let tall: Set = ["elizabeth_tower", "st_pauls", "westminster_palace", "tower_bridge", "great_fire_monument"]
 
     private(set) var walls = Walls()
-    private let scene: SCNScene, grove: Grove, materials = Surface.city(), plain = Surface.plain()
+    private let scene: SCNScene, grove: Grove, materials = Surface.city(), plain = Surface.stonework()
     private let queue = DispatchQueue(label: "tiles", qos: .userInitiated)
     private var tiles: [String: Tile] = [:], asked: Set<String> = [], marks: [String: SCNNode] = [:]
 

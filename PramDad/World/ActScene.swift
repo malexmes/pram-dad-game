@@ -252,7 +252,11 @@ final class ActScene {
     static func make(_ name: String) -> SCNNode {
         let id = name.replacingOccurrences(of: "*", with: "")
         if id == "terrace" { return Terrace.row() }
+        if id == "towers" { return Terrace.station() }
         guard let bits = Bits.all[id] else { return TileReader.model(id, Surface.plain()) ?? SCNNode() }
+        return solid(bits)
+    }
+    static func solid(_ bits: [Bit]) -> SCNNode {
         let n = SCNNode()
         for b in bits {
             let s: SCNNode

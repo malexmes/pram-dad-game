@@ -82,6 +82,7 @@ enum Surface {
         float3 w = (scn_frame.inverseViewTransform * float4(_surface.position, 1.0)).xyz;
         float3 N = normalize((scn_frame.inverseViewTransform * float4(_surface.normal, 0.0)).xyz);
         float3 look = normalize((scn_frame.inverseViewTransform * float4(_surface.position, 0.0)).xyz);
+        if (dot(look, N) > 0.0) { N = -N; }  // the map does not say which side of a wall is the front. The side you can see is
         float3 T = along(N);
         float3 B = cross(N, T);
         float2 m = float2(dot(w, T), dot(w, B));
@@ -119,6 +120,20 @@ enum Surface {
             float3 blades = otherMap.sample(tiled, m / 3.1).rgb / float3(0.064, 0.091, 0.030);
             o = street(w, N, m, tint, in.mark, near, wet, grain, blades);
             """, other: UIImage(named: "grass.jpg"))
+    }
+
+    /// Old stone with weather on it, for the landmarks. Their colours are in the models.
+    static func stonework() -> SCNMaterial {
+        summed(
+            """
+            float2 s = float2(w.x + w.z * 0.7, w.y * 0.8);
+            o.c = tint * (0.74 + 0.34 * soft2(s * 0.35) + 0.14 * soft2(s * 2.2)) * mix(1.0, grain, 0.35);
+            o.c *= mix(0.72, 1.0, smoothstep(0.0, 2.0, w.y));
+            o.n = float3(0.0, 0.0, 1.0);
+            o.rough = 0.86;
+            o.metal = 0.0;
+            o.glow = float3(0.0);
+            """, other: nil)
     }
 
     enum Lay: String { case stones, lawn, brick }
