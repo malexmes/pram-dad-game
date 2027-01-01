@@ -41,8 +41,8 @@ struct SettingsView: View {
             Card(hole: false) {
                 Text(
                     Account.offered
-                        ? "Privacy: no adverts, no tracking and no location. Everything stays on this phone, unless you choose to sign in."
-                        : "Privacy: everything stays on this phone. No account, no adverts, no tracking and no location. Pram Dad never goes online."
+                        ? "Privacy: no adverts, no tracking and no location. Everything stays on this device, unless you choose to sign in."
+                        : "Privacy: everything stays on this device. No account, no adverts, no tracking and no location. Pram Dad never goes online."
                 ).font(.text(16)).fixedSize(horizontal: false, vertical: true)
             }
             Button("Start all over again") { sure = true }.font(.text(16, bold: true)).foregroundStyle(Ink.red).frame(

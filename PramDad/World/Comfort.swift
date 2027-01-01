@@ -7,7 +7,7 @@ final class Comfort {
     private(set) var ease = Ease(level: 0)
     /// Only for tests: holds one level, so that every level is walked through before a player meets it.
     var held: Int? { didSet { check(0) } }
-    private var easing = Easing(), warned = 0.0, cut = false
+    private var easing = Easing(), strain = Strain(), warned = 0.0, cut = false
     private let mark: URL
 
     private init() {
@@ -25,6 +25,13 @@ final class Comfort {
     func opened() { FileManager.default.createFile(atPath: mark.path, contents: nil) }
     func closed() { try? FileManager.default.removeItem(at: mark) }
 
+    /// How many pictures a second the street really managed. Test computers are always slow, so there it is not listened to.
+    func drew(_ rate: Double) {
+        #if !targetEnvironment(simulator) && !targetEnvironment(macCatalyst)
+            strain.feel(drawn: rate, wanted: ease.frames)
+        #endif
+    }
+
     /// Asked every couple of seconds on the street, and before each new picture.
     func check(_ seconds: Double) {
         let phone = ProcessInfo.processInfo
@@ -35,6 +42,6 @@ final class Comfort {
             Ease.level(
                 gigabytes: Double(phone.physicalMemory) / 1_073_741_824, free: left > 0 ? left : nil, heat: heat,
                 warned: warned > 0, cut: cut), after: seconds)
-        ease = Ease(level: held ?? easing.level, saving: phone.isLowPowerModeEnabled)
+        ease = Ease(level: held ?? max(easing.level, strain.level), saving: phone.isLowPowerModeEnabled)
     }
 }

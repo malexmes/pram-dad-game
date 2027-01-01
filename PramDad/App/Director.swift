@@ -99,7 +99,7 @@ final class Director: ObservableObject {
         me = store.load()
         apply()
         bag = clock.sink { [weak self] _ in self?.tick() }
-        #if targetEnvironment(simulator)
+        #if targetEnvironment(simulator) || targetEnvironment(macCatalyst)
             if test { bot = Bot(self) }
         #endif
     }

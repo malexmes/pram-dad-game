@@ -14,6 +14,14 @@ struct GreenScreen: View {
                         Color.clear.frame(height: 200).allowsHitTesting(false)
                         Stick(world: s)
                     }
+                    WalkKeys(
+                        world: s,
+                        go: {
+                            guard p.label != nil else { return }
+                            s.help()
+                            p.label = nil
+                        }
+                    ) { g.sheet = .pause }
                     hud(s)
                 }
             }
