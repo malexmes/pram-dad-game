@@ -47,10 +47,8 @@ final class Racer {
     /// A race flag with an age on it, high enough to be seen over any shoulder.
     private static func flag(_ age: String) -> SCNNode {
         let size = CGSize(width: 128, height: 88)
-        let form = UIGraphicsImageRendererFormat()
-        form.scale = 1
-        let picture = UIGraphicsImageRenderer(size: size, format: form).image { c in
-            UIColor(red: 0.95, green: 0.50, blue: 0.10, alpha: 1).setFill()
+        let picture = Picture.draw(128, 88) { c in
+            c.setFillColor(red: 0.95, green: 0.50, blue: 0.10, alpha: 1)
             c.fill(CGRect(origin: .zero, size: size))
             let ink: [NSAttributedString.Key: Any] = [
                 .font: UIFont.systemFont(ofSize: 66, weight: .black), .foregroundColor: UIColor.white

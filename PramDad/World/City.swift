@@ -42,7 +42,9 @@ final class City {
         let new = want.filter { tiles[key($0.0, $0.1)] == nil && !asked.contains(key($0.0, $0.1)) }
         new.forEach { asked.insert(key($0.0, $0.1)) }
         let (materials, full) = (materials, reach > 1)
-        queue.async { [weak self] in
+        // after another street has gone, its memory needs a moment to be given back. Two streets at once is the most the game ever holds
+        let rest = new.count > 9 ? max(0, City.gone + 1.0 - CACurrentMediaTime()) : 0
+        queue.asyncAfter(deadline: .now() + rest) { [weak self] in
             for (i, j) in new {
                 autoreleasepool {
                     let tile = TileReader.read(i, j, materials: materials, full: full)
@@ -95,7 +97,9 @@ final class City {
         tiles.values.contains { close($0, p, Double(near) + 1) && $0.pool.holds(p, near: near) }
     }
 
+    private static var gone = 0.0
     func clear() {
+        if !tiles.isEmpty { City.gone = CACurrentMediaTime() }
         tiles.values.forEach(remove)
         tiles = [:]
         marks.values.forEach { $0.removeFromParentNode() }

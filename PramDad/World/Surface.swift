@@ -224,11 +224,8 @@ enum Surface {
         "MOSTLY SCONES", "CLOCKS, ROUGHLY", "FRUIT AND VEG", "UMBRELLAS", "MORE TEA", "TOYS"
     ]
     private static let signs: UIImage = {
-        let k = UIGraphicsImageRendererFormat()
-        k.scale = 1
-        k.opaque = true
-        return UIGraphicsImageRenderer(size: CGSize(width: 1024, height: 512), format: k).image { c in
-            UIColor.black.setFill()
+        Picture.draw(1024, 512) { c in
+            c.setFillColor(red: 0, green: 0, blue: 0, alpha: 1)
             c.fill(CGRect(x: 0, y: 0, width: 1024, height: 512))
             for (i, word) in wares.enumerated() {
                 var size: CGFloat = 46
