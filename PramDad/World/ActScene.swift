@@ -7,7 +7,7 @@ final class ActScene {
     private(set) var act: any Act, size: Float
     var hand = Hand(), paused = false, auto = false
     var onEvents: ([Acts.Event]) -> Void = { _ in }, onFrame: () -> Void = {}, onOver: () -> Void = {}
-    private let dad: DadFigure, bea: BabyFigure, pram: PramFigure, episode: Int, stains: [String]
+    private let dad: DadFigure, bea: BabyFigure, pram: PramFigure, episode: Int, stains: [String], who: String
     private var folk: [Int: Walker] = [:], things: [String: [SCNNode]] = [:]
     private var riding: Bool?, done = false, frozen = false, sick: Float = 0, since: Float = 0
     private var pulled: (face: String, left: Float) = ("", 0)
@@ -25,6 +25,7 @@ final class ActScene {
         self.episode = episode
         self.months = months
         self.stains = stains
+        who = Family.id(look.baby)
         var seen = look
         seen.ahead = true
         dad = DadFigure(look: look, kit: episode - 1, stains: stains)
@@ -221,10 +222,31 @@ final class ActScene {
     private func thing(_ name: String, _ k: Int) -> SCNNode {
         while things[name, default: []].count <= k {
             let n = ActScene.make(name)
+            if name == "screen", let p = portrait() { n.addChildNode(p) }
             scene.rootNode.addChildNode(n)
             things[name, default: []].append(n)
         }
         return things[name, default: []][k]
+    }
+    /// Her own sleeping face, as big as the screen Dad has shared by mistake.
+    private func portrait() -> SCNNode? {
+        guard let i = UIImage(named: "face_baby_\(who)_asleep.jpg") else { return nil }
+        let g = SCNPlane(width: 1.04, height: 0.78)
+        let m = SCNMaterial()
+        m.lightingModel = .lambert
+        m.diffuse.contents = i
+        // a square picture in the middle of a wide screen, with its plain edges carried on to the sides
+        let wide = Float(1.04 / 0.78)
+        var fit = SCNMatrix4MakeScale(wide, 1, 1)
+        fit.m41 = (1 - wide) / 2
+        m.diffuse.contentsTransform = fit
+        m.diffuse.wrapS = .clamp
+        m.diffuse.wrapT = .clamp
+        m.multiply.contents = UIColor(white: 0.78, alpha: 1)  // daylight would bleach it
+        g.firstMaterial = m
+        let n = SCNNode(geometry: g)
+        n.simdPosition = [0, 0.55, 0.03]
+        return n
     }
     /// A name from Core/Bits.swift, or a model.
     static func make(_ name: String) -> SCNNode {
