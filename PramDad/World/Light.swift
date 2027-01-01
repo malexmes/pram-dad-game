@@ -23,8 +23,7 @@ enum Light {
         }
     }
     static func apply(_ m: Mood, to scene: SCNScene, sun: SCNLight?) {
-        // Every street opens its own copy. When two shared one, the old street took the light away with it as it went,
-        // and the new one stood in the dark for six seconds
+        // every street opens its own copy, so that one street going can never take the light from the next
         let name = "sky:" + m.sky
         if scene.rootNode.childNode(withName: name, recursively: false) == nil {
             let sky =
@@ -82,13 +81,9 @@ enum Light {
         polish(c, Comfort.shared.ease.level)
         return c
     }
-    /// The soft shade in corners and the glow round lamps. Only while the phone is cool and has room to spare.
+    /// The glow round lamps, only while the phone is cool and has room to spare. SceneKit's own shade in corners is not used: in a second
+    /// street it began at nothing, which put out every light but the sun for eight seconds. `tools/check.py` keeps it out.
     static func polish(_ c: SCNCamera?, _ level: Int) {
         c?.bloomIntensity = level < 2 ? 0.35 : 0
-        c?.screenSpaceAmbientOcclusionIntensity = level == 0 ? 0.8 : 0
-        c?.screenSpaceAmbientOcclusionRadius = 0.7
-        c?.screenSpaceAmbientOcclusionBias = 0.03
-        c?.screenSpaceAmbientOcclusionDepthThreshold = 0.2
-        c?.screenSpaceAmbientOcclusionNormalThreshold = 0.3
     }
 }
