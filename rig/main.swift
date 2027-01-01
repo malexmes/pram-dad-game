@@ -40,8 +40,8 @@ for (n, x, z, tx, tz, w, late) in streets where only.isEmpty || only.contains(wh
         rig.add(dad.root, pram.root); dad.root.simdPosition = [0, 0, PramFigure.reach]; pram.put(baby, episode: 1); rig.simdPosition = p; rig.simdEulerAngles.y = h; s.rootNode.addChildNode(rig)
         let c = SCNNode(); c.camera = Light.camera(50, near: 0.2, far: 1500); c.simdPosition = p - f * 5.4 + [0, 2.9, 0]; c.simdLook(at: p + f * 2.5 + [0, 1.2, 0], up: [0, 1, 0], localFront: [0, 0, -1]); s.rootNode.addChildNode(c)
         shoot(s, c, n)
-        if n.hasPrefix("4") {  // the same street again, pushed close to the shops, a step at a time
-            for k in 0..<4 { let r: SIMD3<Float> = [-f.z, 0, f.x]; let o: Float = k % 2 == 0 ? 3.5 : -3.5; let along: SIMD3<Float> = f * (Float(k) * 3); let g: SIMD3<Float> = p + along + r * o; rig.simdPosition = g; let back: SIMD3<Float> = f * 5.4; let up: SIMD3<Float> = [0, 2.9, 0]; c.simdPosition = g - back + up; shoot(s, c, n + "-awning at \(k)") }
+        if n.hasPrefix("1") {  // the same street again, pushed close to the shops, a step at a time
+            for k in 0..<8 { let r: SIMD3<Float> = [-f.z, 0, f.x]; let o: Float = -7.5; let along: SIMD3<Float> = f * (Float(k) * 3 + 6); let g: SIMD3<Float> = p + along + r * o; rig.simdPosition = g; let back: SIMD3<Float> = f * 5.4; let up: SIMD3<Float> = [0, 2.9, 0]; c.simdPosition = g - back + up; shoot(s, c, n + "-awning at \(k)") }
         }
         city.clear()
     }
