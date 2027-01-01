@@ -29,7 +29,7 @@ for part in "$@"; do
     pgrep -x PramDad > /dev/null || { echo "THE APP STOPPED"; touch shots/STOPPED; BAD=1; break; }
     if [ "$part" = keys ] && grep -q "KEYS ready" "$L"; then
       osascript -e 'tell application "PramDad" to activate'; sleep 2
-      ./keys 3 126; ./keys 2 126 56; ./keys 1.5 126 123; screencapture -x -t jpg shots/keys-walk.jpg; ./keys 1.5 126 124; ./keys 2 13; ./keys 2 125; sleep 2; ./keys 0.1 11; sleep 5; ./keys 0.1 53; sleep 5
+      ./keys 3 126; ./keys 2 126 56; ./keys 1.5 126 123; screencapture -x -t jpg shots/keys-walk.jpg; ./keys 1.5 126 124; ./keys 2 13; ./keys 2 125; sleep 2; ./keys 0.1 53; sleep 6; ./keys 0.1 11; sleep 5
       cp "$L" shots/$part.log; grep "KEYS felt" "$L"
       for w in walk run left right back "let go" baby pause; do grep "KEYS felt" "$L" | grep -q "$w" || { echo "FAILED the keyboard: $w"; BAD=1; }; done; break
     fi
