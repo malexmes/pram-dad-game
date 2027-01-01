@@ -12,6 +12,9 @@ struct StreetView: View {
                         Color.clear.frame(height: 200).allowsHitTesting(false)
                         Stick(world: w)
                     }
+                    WalkKeys(world: w, go: { if g.day != nil { g.openCare() } }, baby: { if g.day != nil { g.openCare() } }) {
+                        g.sheet = .pause
+                    }
                     hud
                     RunButton(world: w, tiny: g.day.map { $0.episode < 3 } ?? (g.rush == nil)).padding(.trailing, 24).padding(
                         .bottom, 146

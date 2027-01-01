@@ -24,8 +24,9 @@ struct ActScreen: View {
             Text(p.glass.hint).font(.biro(27)).multilineTextAlignment(.center).padding(.horizontal, 20).padding(.vertical, 14)
                 .frame(maxWidth: .infinity).background(RoundedRectangle(cornerRadius: 18).fill(Ink.paper.opacity(0.95)))
                 .padding(.horizontal, 18).padding(.bottom, 44)
-        }.contentShape(Rectangle()).onTapGesture { s.skip() }.accessibilityElement(children: .combine).accessibilityHint(
-            "Tap to go on")
+        }.background(Keys(press: { if $0 == .go { s.skip() } })).contentShape(Rectangle()).onTapGesture { s.skip() }
+            .accessibilityElement(children: .combine).accessibilityHint(
+                "Tap to go on")
     }
 
     // MARK: something to do
@@ -40,6 +41,7 @@ struct ActScreen: View {
                         if k.slide { p.x = s.hand.x }
                     }.onEnded { _ in s.hand.down = false })
             }.ignoresSafeArea()
+            if g.sheet == nil { keys(s) }
             if k.lens { Lens(still: k.still, note: k.note) }
             GeometryReader { box in
                 ForEach(k.spots.indices, id: \.self) { i in
@@ -64,6 +66,25 @@ struct ActScreen: View {
             }.padding(.horizontal, 16).padding(.top, 6).padding(.bottom, 18).animation(.spring(duration: 0.3), value: g.bubble)
             if k.white { Color.white.ignoresSafeArea().allowsHitTesting(false) }
         }
+    }
+    /// Left and right slide, space holds or presses, and numbers choose.
+    private func keys(_ s: ActScene) -> some View {
+        Keys(
+            press: { key in
+                let k = p.glass
+                switch key {
+                case .pause: g.sheet = .pause
+                case .go: if !k.slide, k.hold == nil, max(k.buttons.count, k.spots.count) == 1 { s.tap(0) }
+                case .number(let i): if i < max(k.buttons.count, k.spots.count) { s.tap(i) }
+                default: break
+                }
+            }, held: { s.hand.down = $0.contains(.go) },
+            tick: { k, dt in
+                guard p.glass.slide else { return }
+                s.hand.x = min(1, max(0, s.hand.x + ((k.contains(.right) ? 1 : 0) - (k.contains(.left) ? 1 : 0)) * dt * 1.1))
+                p.x = s.hand.x
+            }
+        ).accessibilityHidden(true)
     }
     private func top(_ k: ActPlay.Glass) -> some View {
         HStack(alignment: .top, spacing: 10) {

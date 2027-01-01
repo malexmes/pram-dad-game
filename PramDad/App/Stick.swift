@@ -56,7 +56,11 @@ private struct Tip: View {
                 Image(systemName: "arrow.turn.up.right").font(.system(size: 20, weight: .bold))
             }
             Image(systemName: "arrow.down").font(.system(size: 20, weight: .bold))
-            Text("Thumb anywhere. Up to walk, back to reverse.").font(.text(16, bold: true)).multilineTextAlignment(.center)
+            Text(
+                Key.desk
+                    ? "Arrow keys to walk. Shift to hurry. Or drag with the mouse."
+                    : "Thumb anywhere. Up to walk, back to reverse."
+            ).font(.text(16, bold: true)).multilineTextAlignment(.center)
         }.foregroundStyle(Ink.ink).padding(14).background(RoundedRectangle(cornerRadius: 18).fill(Ink.paper.opacity(0.9))).frame(
             maxWidth: 210)
     }

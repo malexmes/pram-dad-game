@@ -92,7 +92,7 @@ struct City3D: UIViewRepresentable {
             world.view = v
         }
     }
-    static func dismantleUIView(_ v: SCNView, coordinator: ()) { v.letGoLater() }
+    static func dismantleUIView(_ v: SCNView, coordinator: Count) { v.letGoLater() }
 }
 
 extension SCNView {

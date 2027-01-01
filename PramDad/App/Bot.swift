@@ -1,13 +1,13 @@
 import SwiftUI
 
-#if targetEnvironment(simulator)
+#if targetEnvironment(simulator) || targetEnvironment(macCatalyst)
 
     /// Plays the game by itself, as a person would, so that every build can be watched and measured. It only runs when a test asks for it.
     final class Bot {
         unowned let g: Director
         private let born = Date()
         private var wait = 8, log: FileHandle?, peak = 0.0, beats = 0
-        let only: [Int], fast: Bool, tour: Bool, rush: Bool, races: Bool
+        let only: [Int], fast: Bool, tour: Bool, rush: Bool, races: Bool, keys: Bool
         private let rounds: Int  // of All at Once
         private var stage = "", over = 0, rest = 0, next = 0, later = 0, rushes = 0, blank = 0
         init(_ d: Director) {
@@ -20,6 +20,7 @@ import SwiftUI
             rounds = asked.contains(10) ? 8 : 2  // or eight times, on every setting from the richest street to the lightest
             races = asked.contains(11)  // walking races, one after another, for a film
             if races { Racer.soon = 3 }
+            keys = d.args.contains("-keys")  // somebody outside is going to use the keyboard
             fast = d.args.contains("-fast")
             let u = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("bot.log")
             FileManager.default.createFile(atPath: u.path, contents: nil)
@@ -130,6 +131,7 @@ import SwiftUI
                 if w.damp > 3 { note("FAILED she is walking beside the water") }
                 if w.inCar { note("FAILED the pram is in a car") }
                 if races { return race(w) }
+                if keys { return listen(w) }
                 w.steer()
                 w.dash = beats % 160 > 90  // some of the way at a run
                 if beats % 200 < 7 && w.went > 8 { w.stick = CGPoint(x: 0.15, y: 1) }  // and a little in reverse
@@ -209,6 +211,23 @@ import SwiftUI
                 wait = 6
             }
         }
+        /// Keeps its hands off and says what the keyboard is doing. It is happy once every key has worked.
+        private var felt: Set<String> = []
+        private func listen(_ w: World) {
+            if beats % 8 == 0 {
+                note(String(format: "KEYS ready, %.1f m, turned %.2f, %.1f a second", w.went, w.heading, w.speed))
+            }
+            if w.stick.y < -0.5, w.speed > 0.5 { felt.insert("walk") }
+            if w.stick.y > 0.5, w.speed < -0.1 { felt.insert("back") }
+            if w.stick.x < -0.5 { felt.insert("left") }
+            if w.stick.x > 0.5 { felt.insert("right") }
+            if w.dash { felt.insert("run") }
+            if felt.contains("walk"), w.stick == .zero, !w.dash, w.speed == 0 { felt.insert("let go") }
+            if felt.count != next {
+                next = felt.count
+                note("KEYS felt " + felt.sorted().joined(separator: ", "))
+            }
+        }
         private func cure(_ n: Need) -> Care {
             [
                 .food: .feed, .cleanliness: .change, .rest: .rock, .fun: .play, .happiness: .play, .warmth: .layers,
@@ -230,9 +249,13 @@ import SwiftUI
                     e.easy = true
                     g.sheet = .play(e)
                 case .encore(_, let enough): enough()
-                case .care: if let d = g.day { g.care(cure(d.worst)) }
+                case .care:
+                    if keys { note("KEYS felt baby") }
+                    if let d = g.day { g.care(cure(d.worst)) }
                 case .cafe: g.order(0)
-                case .pause: g.sheet = nil
+                case .pause:
+                    if keys { note("KEYS felt pause") }
+                    g.sheet = nil
                 case .job(let n): g.job(n)
                 case .errand(let e): g.play(e)
                 case .moment(let m): g.deal(m, choice: rushes)

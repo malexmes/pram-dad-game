@@ -27,7 +27,7 @@ final class Comfort {
 
     /// How many pictures a second the street really managed. Test computers are always slow, so there it is not listened to.
     func drew(_ rate: Double) {
-        #if !targetEnvironment(simulator)
+        #if !targetEnvironment(simulator) && !targetEnvironment(macCatalyst)
             strain.feel(drawn: rate, wanted: ease.frames)
         #endif
     }
