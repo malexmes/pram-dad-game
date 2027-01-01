@@ -26,7 +26,8 @@ App     screens, sound, saves, and the Director, which joins it all up
 | `Laughs` | Work calls, more of Nearly Nigel, and what is said in the walking race |
 | `Words` | Everything Dad and the baby say |
 | `Act`, `Acts...`, `Finale` | The scene at each stop and the last scene of each day: who stands where, what they say, what the thumb does. Every one ends by itself, and a test proves it |
-| `Bits` | Small things made of boxes, balls and rods: a bottle, a carrot, a pigeon in a paper hat |
+| `ActsPoo`, `ActsNigel`, `ActsWork`, `ActsMuddle` | The surprises on the walks: the poo explosion, Nearly Nigel, Gary's calls and everything else. They play over the waiting street, and the walk carries on from the same spot |
+| `Bits`, `BitsTrouble` | Small things made of boxes, balls and rods: a bottle, a carrot, a pigeon in a paper hat |
 | `Green`, `GreenWords` | Teapot Green: who runs where, what needs a hand, and the jokes |
 
 ## World: what you see

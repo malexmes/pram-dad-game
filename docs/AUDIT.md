@@ -1,6 +1,6 @@
 # Audit: what was asked for, what was done, and the proof
 
-Date: 30 December 2026. Build checked: `91410d2`.
+Date: 1 January 2027. Build checked: `b85443a`.
 
 **How to read this.** *Pass* means it is done and the proof is named. *Part* means some of it is done, and the gap is stated. *Yours* means only the owner can do it. Nothing is marked Pass on trust.
 
@@ -10,24 +10,24 @@ Date: 30 December 2026. Build checked: `91410d2`.
 
 A player inside the app plays each day from the first screen to the last, using the same thumb stick as you. The build fails if it gets stuck or the app stops.
 
-**Newest full run, `91410d2`**
+**Newest full run, `b85443a`**
 
 | | Result | Length | Most memory | Longest freeze while opening | Longest pause after the first street opens |
 |---|---|---|---|---|---|
-| Day 1 | Gold Dad 92 | 9.6 min | 320 MB | 1.4 s | 1.5 s |
-| Day 2 | Gold Dad 92 | 10.0 min | 268 MB | 2.8 s | 2.0 s |
-| Day 3 | Gold Dad 89 | 8.6 min | 349 MB | 2.7 s | 2.4 s |
-| Day 4 | Gold Dad 97 | 8.7 min | 388 MB | 2.0 s | None over 1.2 s |
-| Day 5 | Gold Dad 91 | 11.4 min | 333 MB | 2.1 s | 1.8 s |
-| Day 6 | Gold Dad 90 | 11.3 min | 277 MB | 2.4 s | 1.4 s |
-| Day 7, the playground | Gold Dad 90 | 12.8 min | 353 MB | 2.3 s | 1.5 s |
-| Side missions, small iPhone | Two done | 4.9 min | 328 MB | 2.5 s | None over 1.2 s |
-| Side missions, iPad | Two done | 4.8 min | 319 MB | 2.0 s | None over 1.2 s |
-| All at Once, twice | 97 and 96 | 5.7 min | 352 MB | 5.7 s | None over 1.2 s |
+| Day 1 | Gold Dad 90 | 9.6 min | 331 MB | 3.1 s | 2.4 s |
+| Day 2 | Silver Dad 83 | 10.2 min | 270 MB | 2.4 s | 3.0 s |
+| Day 3 | Gold Dad 91 | 8.9 min | 332 MB | 2.9 s | 1.7 s |
+| Day 4 | Gold Dad 93 | 9.0 min | 399 MB | 1.8 s | 1.4 s |
+| Day 5 | Gold Dad 91 | 12.0 min | 366 MB | 3.4 s | 2.5 s |
+| Day 6 | Gold Dad 92 | 11.7 min | 283 MB | 2.1 s | 1.7 s |
+| Day 7, the playground | Gold Dad 92 | 12.8 min | 368 MB | 2.8 s | 1.5 s |
+| Side missions, small iPhone | Two done | 4.8 min | 325 MB | 2.7 s | None over 1.2 s |
+| Side missions, iPad | Two done | 4.8 min | 299 MB | 2.9 s | None over 1.2 s |
+| All at Once, twice | 97 and 96 | 6.3 min | 298 MB | 2.2 s | 5.5 s |
 
 These are simulator figures, on shared test computers that are often badly overloaded. They say nothing exact about a real phone. Pauses under 1.2 seconds are not counted. The last column counts later loading screens as well as walks.
 
-**How often it has stopped.** Twice on older builds, both times while opening. iOS once closed day 4 as it opened, and it has opened every time since that was changed. On 29 December at 05:50 an older build stopped 11 seconds after opening, on an overloaded test computer. Apple's sound service did not answer for nine seconds, and iOS closes an app when that happens. The sound now has its own queue and starts after the title picture. Since that change eleven versions have been played 89 times from the first screen to the last, and none has stopped. The first version of day 7 did not finish its test: Dad got stuck against the slide. The app stayed open, and the slide was fixed before the run above. That is a good sign and not proof. To show 99.9%, about 3,000 sessions without a stop are needed, and only Apple's own reports from real phones can give that.
+**How often it has stopped.** Twice on older builds, both times while opening. iOS once closed day 4 as it opened, and it has opened every time since that was changed. On 29 December at 05:50 an older build stopped 11 seconds after opening, on an overloaded test computer. Apple's sound service did not answer for nine seconds, and iOS closes an app when that happens. The sound now has its own queue and starts after the title picture. Since that change fifteen versions have been played 129 times from the first screen to the last, and none has stopped. The first version of day 7 did not finish its test: Dad got stuck against the slide. The app stayed open, and the slide was fixed before the run above. That is a good sign and not proof. To show 99.9%, about 3,000 sessions without a stop are needed, and only Apple's own reports from real phones can give that.
 
 **Still open: the first seconds.** In the simulator the screen freezes for a few seconds just after the app opens, while iOS draws the first 3D picture. Once, on a very overloaded computer, it lasted 82 seconds. The game did about 3 seconds of work in that time, so it was waiting. The first change took most of the freeze off the opening screen and moved it to the next one. A second change was aimed at that. It averaged 4.2 seconds over nine launches with it and 3.6 seconds over nine without it, so there is no proof that it helped. The test computers vary too much to say more. Look for it on your phone.
 

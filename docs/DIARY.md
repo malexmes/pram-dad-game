@@ -51,6 +51,11 @@ Times are GMT. "Look test" means a picture of the models, made on a computer. "I
 | 21:40 | Dad has a face now. He grins and he gasps. The river can be seen, and there are four new ways to spoil a photo | Tested in the iOS simulator |
 | 00:43, 31 December | The films showed four days still short of an 8. The dog had his back to us, two days shared a joke, and a pigeon in a photo was never drawn. The dog now keeps the bottle, the last carrot lands on Dad's head, she catches him with her leftovers, and he rocks a whole tour group to sleep | Built |
 | 02:41 | Every day watched again and scored 8, by the same person who built it. All seven days, the side missions on a small iPhone and an iPad, and All at Once finished on `91410d2`, with no crash. Not yet played on a real iPhone | Tested in the iOS simulator |
+| 01:56, 1 January 2027 | The surprises on the walks are acted scenes now, like the stops. There are sixteen: three ways to deal with the poo explosion, Gary's calls, Nearly Nigel, pigeons, a leaf blower, buckles and more. The street waits where you left it | Tested in the iOS simulator |
+| 03:44 | Her face shows above the hood from day 5. The test player now plays every surprise on purpose | Built |
+| 05:41 | The films showed faults. The pram and the baby disappeared under the pavement when Dad turned round in the queue. Nigel tried twice in one street. The leaf blower pointed too near the pram. All are fixed. The test player had also been skipping some surprises, and that is fixed too | Tested in the iOS simulator |
+| 07:44 | The photo Dad shares by mistake is now her own portrait, whichever family you choose | Tested in the iOS simulator |
+| 09:45 | Every surprise has been seen working on film. All seven days, the side missions on a small iPhone and an iPad, and All at Once finished on `b85443a`, with no crash and 399 MB at most. Not yet played on a real iPhone | Tested in the iOS simulator |
 
 ## Pictures from the app, 29 December 2026
 
