@@ -1,7 +1,8 @@
 #!/bin/bash
 # The same game on a Mac: builds it, plays it with the test player, then plays it with a real keyboard. usage: mac.sh <part>...
 set -u; mkdir -p shots; APP=$PWD/out/Build/Products/Release-maccatalyst/PramDad.app
-[ -d "$APP" ] || { xcodebuild -project PramDad.xcodeproj -scheme PramDad -configuration Release -destination 'generic/platform=macOS,variant=Mac Catalyst' -derivedDataPath out SUPPORTS_MACCATALYST=YES TARGETED_DEVICE_FAMILY=1,2 IPHONEOS_DEPLOYMENT_TARGET=17.0 ONLY_ACTIVE_ARCH=YES ARCHS=$(uname -m) CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO build > mac.log 2>&1 || { grep -E "error:" mac.log | sort -u | head -40; tail -5 mac.log; exit 1; }; codesign -s - --force --deep "$APP"; }
+[ -d "$APP" ] || { cp -r PramDad.xcodeproj Mac.xcodeproj; sed -i "" 's/TARGETED_DEVICE_FAMILY = 1;/TARGETED_DEVICE_FAMILY = "1,2"; SUPPORTS_MACCATALYST = YES; DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER = NO;/' Mac.xcodeproj/project.pbxproj
+  xcodebuild -project Mac.xcodeproj -scheme PramDad -configuration Release -destination 'generic/platform=macOS,variant=Mac Catalyst' -derivedDataPath out ONLY_ACTIVE_ARCH=YES ARCHS=$(uname -m) CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO build > mac.log 2>&1 || { grep -E "error:" mac.log | sort -u | head -40; tail -5 mac.log; exit 1; }; codesign -s - --force --deep "$APP"; }
 cat > keys.swift <<'S'
 import CoreGraphics
 import Foundation
