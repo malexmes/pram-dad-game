@@ -62,6 +62,7 @@ enum Surface {
 
     // MARK: the sums in Facade and Paving, for the graphics chip
 
+    /// Passes the map's colours and marks along. An awning folds politely back to its wall as the camera gets near, or it would hide Dad.
     private static let mark = """
         #pragma varyings
         float3 tint;
@@ -69,6 +70,11 @@ enum Surface {
         #pragma body
         out.tint = _geometry.color.rgb;
         out.mark = _geometry.texcoords[0];
+        if (_geometry.texcoords[0].y > 3.2 && _geometry.texcoords[0].y < 3.3) {
+            float3 eye = (scn_node.modelViewTransform * float4(_geometry.position.xyz, 1.0)).xyz;
+            float shut = 1.0 - smoothstep(6.0, 9.0, length(eye));
+            _geometry.position.xz -= normalize(_geometry.normal.xz + float2(0.00001, 0.0)) * shut;
+        }
         """
     private static let start = """
         #pragma arguments

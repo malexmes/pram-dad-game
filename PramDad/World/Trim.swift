@@ -26,11 +26,14 @@ struct Trim {
     // MARK: pieces
 
     /// A flat piece with four corners, in order round its edge.
+    /// The first `folds` corners are the loose edge of an awning. See `Surface.mark`.
     private mutating func quad(
-        _ p: [SIMD3<Float>], _ n: SIMD3<Float>, _ c: SIMD3<Float>, _ stuff: Stuff, _ u: [Float] = [0, 0, 0, 0]
+        _ p: [SIMD3<Float>], _ n: SIMD3<Float>, _ c: SIMD3<Float>, _ stuff: Stuff, _ u: [Float] = [0, 0, 0, 0], folds: Int = 0
     ) {
         let b = UInt32(first + v.count / 11)
-        for (k, q) in p.enumerated() { v += [q.x, q.y, q.z, n.x, n.y, n.z, c.x, c.y, c.z, u[k], stuff.rawValue] }
+        for (k, q) in p.enumerated() {
+            v += [q.x, q.y, q.z, n.x, n.y, n.z, c.x, c.y, c.z, u[k], stuff.rawValue + (k < folds ? 0.25 : 0)]
+        }
         i += [b, b + 1, b + 2, b, b + 2, b + 3]
     }
     /// A box with no bottom. Ironwork stands against a wall, so its back and top are left out. `a` along, `n` out, both flat and one metre long.
@@ -132,11 +135,8 @@ struct Trim {
             let (high, low, foot) = (SIMD3<Float>(0, -0.86, 0), SIMD3<Float>(0, -1.28, 0) + n * 1.05, SIMD3<Float>(0, -0.20, 0))
             let w = wide - 0.44
             let tilt = n * 0.37 + [0, 0.93, 0]
-            quad([s + low, e + low, e + high, s + high], tilt, paint, .canvas, [0, w, w, 0])
-            quad([s + low + foot, e + low + foot, e + low, s + low], n, paint, .canvas, [0, w, w, 0])
-            for p in [s, e] {
-                post(p + low + n * -0.03 + [0, -0.02, 0], d, n, [0.03, 0.03, 0.03], [0.05, 0.05, 0.05], .iron)
-            }
+            quad([s + low, e + low, e + high, s + high], tilt, paint, .canvas, [0, w, w, 0], folds: 2)
+            quad([s + low + foot, e + low + foot, e + low, s + low], n, paint, .canvas, [0, w, w, 0], folds: 4)
         }
     }
 
