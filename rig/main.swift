@@ -9,6 +9,7 @@ for f in ["CabinCondensed-Bold", "CabinCondensed-Medium", "BowlbyOne-Regular", "
 }
 guard let gpu = MTLCreateSystemDefaultDevice() else { print("no gpu"); exit(1) }
 print("gpu", gpu.name, UIScreen.main.scale)
+do { _ = try gpu.makeLibrary(source: "#include <metal_stdlib>\nusing namespace metal;\n" + Facade.sums + "\n" + Paving.sums, options: nil); print("sums compile") } catch { print("SUMS", String(describing: error).prefix(4000)) }
 let size = CGSize(width: 590, height: 1278)
 func shoot(_ s: SCNScene, _ cam: SCNNode, _ name: String) {
     let r = SCNRenderer(device: gpu, options: nil); r.scene = s; r.pointOfView = cam
