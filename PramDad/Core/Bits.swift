@@ -53,7 +53,8 @@ public enum Bits {
         }
         return b
     }
-    public static let all: [String: [Bit]] = [
+    public static let all = small.merging(more) { a, _ in a }
+    private static let small: [String: [Bit]] = [
         "pigeon": bird(0x9aa5b1, 0x7d8b9a, 0x3a3f46, 0xd8574a, up: false, neck: 0x3f8f7c),
         "pigeonup": bird(0x9aa5b1, 0x7d8b9a, 0x3a3f46, 0xd8574a, up: true, neck: 0x3f8f7c),
         "gull": bird(0xf6f5f0, 0xf6f5f0, 0xf0a51e, 0xf0a51e, up: false),

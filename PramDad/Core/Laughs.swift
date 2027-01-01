@@ -17,7 +17,7 @@ extension Trouble {
                         "You said \"let's take that offline\" with a sock on your shoulder. They've asked you to lead the project. You don't know what the project is.",
                     bad: "They heard all of it. Gary said the rattle was the clearest point anybody's made since March."),
                 Choice(
-                    "baby", "Let her answer it", game: .catching, min: 10, [.fun: 12, .happiness: 6], mood: 1, kind: true,
+                    "baby", "Let her answer it", min: 10, [.fun: 12, .happiness: 6], mood: 1, kind: true,
                     good:
                         "\"Ba,\" she said. There was a pause. \"She's right, you know,\" said Gary. The meeting's been cancelled.",
                     bad: "She hung up on Gary. You've wanted to do that for six years. You've never been prouder."),
@@ -36,7 +36,7 @@ extension Trouble {
                 Choice(
                     "nod", "Nod wisely and hold that button", game: .mute, min: 9, [.fun: 10], mood: 3,
                     good:
-                        "You nodded eleven times. You've agreed to something in Leeds. Nobody mentioned the carrot. Three of them have sent you a carrot.",
+                        "You've agreed to something in Leeds. Nobody mentioned the carrot. Three of them have since sent you a carrot.",
                     bad: "She did her own closing remarks. They were loud, and they were mostly B. She got a round of applause."),
                 Choice(
                     "swap", "Point the camera at her", min: 3, [.happiness: 16, .fun: 12], mood: 4, kind: true,
@@ -63,7 +63,7 @@ extension Trouble {
                         "She presented the last bit herself. She threw the phone. It was the strongest finish of any talk this year."
                 ),
                 Choice(
-                    "stop", "Find the button that stops it", game: .dash, min: 3, [.fun: 8], mood: 2,
+                    "stop", "Find the button that stops it", min: 3, [.fun: 8], mood: 2,
                     good: "Found it! They clapped. Then somebody asked if they could have the one with the hat.",
                     bad:
                         "You pressed them all. You've raised your hand, sent a heart and left your own meeting. It went well after that."
@@ -90,9 +90,9 @@ extension Trouble {
                 Choice(
                     "grip", "Say thank you, and hold on to the phone", game: .grip, min: 2, [.fun: 14], mood: 3,
                     good:
-                        "He had another go while you were saying thank you. He's got your thumb. You shook hands on it. It seemed the polite thing.",
+                        "He's got a dummy, a banana, a sock and your thumb. You shook hands on it. It seemed the polite thing.",
                     bad:
-                        "He had another go, and dropped his own phone in your pram. You gave it back. He said he'd never felt so seen."
+                        "He got his own scarf, twice. You helped him out of it. He said you'd got kind hands."
                 ),
                 Choice(
                     "keep", "\"No, no. You keep it\"", min: 1, [.fun: 8], mood: 2,
@@ -114,7 +114,7 @@ extension Trouble {
                 Choice(
                     "grip", "One last go, for old times' sake", game: .grip, min: 2, [.fun: 18], mood: 4, kind: true,
                     good:
-                        "You held the phone out. He missed. You both had a bit of a cry. He's still got it. He's still never got it.",
+                        "He missed, three times, beautifully. You both had a bit of a cry. He's still got it. He's still never got it.",
                     bad:
                         "He got it! He actually got it! It was a rice cake. He screamed anyway. He's having it framed."
                 ),

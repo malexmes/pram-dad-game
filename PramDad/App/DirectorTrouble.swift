@@ -27,9 +27,11 @@ extension Director {
             if c.id == "cover" { self.world?.pram.cover.isHidden = false }
             self.save()
             if s.id == "works" { self.pastTheWorks(c) }
-            self.over(s.id == "poo" ? "Dealt with" : s.title, line, q > 0.45)
+            self.over(s.id == "poo" ? "Dealt with" : s.title, line, q > 0.45) { [weak self] in self?.backToTheStreet() }
         }
-        if let g = c.game {
+        if case .street = screen, c.game != nil, acted("\(s.id).\(c.id)") {
+            muddle("\(s.id).\(c.id)", title: c.label, done: end)
+        } else if let g = c.game {
             sheet = .play(Trial(game: g, title: c.label, carry: s.id == "steps" || s.id == "works", done: end))
         } else {
             end(1)

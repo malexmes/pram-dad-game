@@ -86,6 +86,12 @@ public enum Words {
         "Dad is just closing his eyes for one sec", "Checking the bag. Checking it again. Smelling the bag.",
         "She was asleep. Then you opened a crisp packet in Leeds.", "Warming up the rain, in case it's needed."
     ]
+    /// While a scene for something that went wrong is being set up.
+    public static let brakes = [
+        "Brake on. Deep breath.", "Pulling in. Brake on. Looking calm.", "Don't panic. Panic later. Book it in.",
+        "You've read about this. It was a leaflet.", "Sleeves up. Sleeves further up.", "This is fine. This is completely fine.",
+        "Somebody should film this. Nobody film this."
+    ]
     public static let quiet = ["Nearly home.", "Lights on. Kettle on.", "One more street."]
     public static let fundraiser = [
         "Hiya! Love the pram! No? Have a gorgeous day!", "Have you got two min... No. You've got a baby. Go!",

@@ -40,27 +40,31 @@ extension Director {
     /// Has this stop got a scene of its own?
     func acted(_ stop: String) -> Bool { Acts.at(stop, months: 5, easy: false, seed: 1) != nil }
 
-    /// The street is put away first, so that there is only ever one big picture in memory.
-    func act(_ stop: String, title: String, easy: Bool = false, done: @escaping (Double) -> Void) {
+    /// A stop puts the street away first, so that there is only ever one big picture in memory. When something goes wrong on the way, the
+    /// street stands still underneath instead, and the walk carries on from the same spot.
+    func act(
+        _ stop: String, title: String, easy: Bool = false, inStreet: Bool = false, done: @escaping (Double) -> Void
+    ) {
         let e = min(Story.episodes.count, max(1, day?.episode ?? episode))
         let months = Story.episode(e).months
         guard let a = Acts.at(stop, months: months, easy: easy, seed: dice.next()) else { return done(1) }
-        close()
+        if inStreet { world?.stop() } else { close() }
         let last = stop.hasPrefix("end")
-        let p = ActPlay(title: title, line: fresh(last ? Words.quiet : Words.waits), last: last)
+        let p = ActPlay(title: title, line: fresh(last ? Words.quiet : inStreet ? Words.brakes : Words.waits), last: last)
         p.done = { [weak self] q in
             guard let self else { return }
             if q < 0.4 && !easy && !last {
-                self.sheet = .encore({ self.act(stop, title: title, easy: true, done: done) }, { done(q) })
+                self.sheet = .encore({ self.act(stop, title: title, easy: true, inStreet: inStreet, done: done) }, { done(q) })
             } else {
                 done(q)
             }
         }
         play = p
-        screen = .act
+        if !inStreet { screen = .act }
         sheet = nil
+        bubble = nil
         if last { Sound.shared.tune("lullaby") }
-        bot?.saw("ACT \(stop)\(easy ? " again" : "")")
+        bot?.saw("\(inStreet ? "TURN" : "ACT") \(stop)\(easy ? " again" : "")")
         let look = me.look
         let stains = day?.stains ?? spilt
         let test = bot != nil
@@ -78,7 +82,7 @@ extension Director {
                     if s.act.frame.stains > 0 {
                         self.day?.stains += [String](repeating: "carrot", count: min(4, s.act.frame.stains))
                     }
-                    self.bot?.saw("ACT over \(stop) \(Int(s.act.quality * 100))")
+                    self.bot?.saw("\(inStreet ? "TURN" : "ACT") over \(stop) \(Int(s.act.quality * 100))")
                     p.done(s.act.quality)
                 }
                 p.scene = s
@@ -89,6 +93,19 @@ extension Director {
     func shutAct() {
         play?.scene?.stop()
         play = nil
+    }
+    /// Something went wrong in the street, and this is how it is put right. The street is waiting where it was left.
+    func muddle(_ id: String, title: String, done: @escaping (Double) -> Void) {
+        guard case .street = screen, world != nil, acted(id) else { return done(1) }
+        act(id, title: title, inStreet: true, done: done)
+    }
+    func backToTheStreet() {
+        guard play != nil, case .street = screen else { return }
+        shutAct()
+        bubble = nil
+        peeked = Date()
+        world?.stick = .zero
+        world?.run()
     }
     private func happened(_ all: [Acts.Event], _ months: Double) {
         for e in all {

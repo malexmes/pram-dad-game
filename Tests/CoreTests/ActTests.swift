@@ -7,6 +7,7 @@ final class ActTests: XCTestCase {
     private var stops: [(String, Double)] {
         Story.episodes.flatMap { e in e.stops.map { ($0.id, e.months) } } + Story.errands.map { ($0.id, 2.0) }
             + (1...7).map { ("end\($0)", Story.episode($0).months) }
+            + Acts.troubles.flatMap { id in [2.0, 8, 30].map { (id, $0) } }
     }
     private func models() -> Set<String> {
         let u = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
@@ -48,6 +49,15 @@ final class ActTests: XCTestCase {
     func testEveryDayHasItsScenes() {
         let old: Set = ["green", "lincolns", "tower", "towerbridge", "potters", "serpentine"]
         for (id, m) in stops where !old.contains(id) { XCTAssertNotNil(Acts.at(id, months: m, easy: false, seed: 1), id) }
+    }
+    /// Whatever the player can choose in the street that used to be a small drawn game is a scene now, and every scene can be reached.
+    func testEverySurpriseIsActed() {
+        var all = Trouble.pool(.street, episode: 1)
+        for e in 2...7 { all += Trouble.pool(.street, episode: e) }
+        all += [Trouble.poo(table: 100, episode: 1), Trouble.clipboard]
+        let asked = Set(all.flatMap { s in s.choices.filter { $0.game != nil }.map { "\(s.id).\($0.id)" } })
+        XCTAssertEqual(asked, Set(Acts.troubles))
+        for id in asked { XCTAssertNotNil(Acts.at(id, months: 8, easy: false, seed: 1), id) }
     }
     func testEveryDayIsDifferent() {
         for e in Story.episodes {

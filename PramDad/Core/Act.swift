@@ -97,7 +97,9 @@ public enum Acts {
         case "ponds": Sock()
         case "southken": Sandwich()
         case "roundhall": Potty(easy: easy)
-        default: stop.hasPrefix("end") ? Finale(Int(stop.dropFirst(3)) ?? 1) : nil
+        default:
+            stop.hasPrefix("end")
+                ? Finale(Int(stop.dropFirst(3)) ?? 1) : trouble(stop, months: months, easy: easy, seed: seed)
         }
     }
     /// Where the camera stands on a phone: a little further back than an act asks for, and looking a little higher, so that nobody's face is

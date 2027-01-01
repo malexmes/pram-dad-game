@@ -28,6 +28,8 @@ struct Root: View {
             case .act: if let p = g.play { ActScreen(p: p).id(ObjectIdentifier(p)) }
             case .green: if let p = g.green { GreenScreen(p: p) }
             }
+            // something has gone wrong in the street, which is waiting underneath
+            if case .street = g.screen, let p = g.play { ActScreen(p: p).id(ObjectIdentifier(p)) }
             SheetView()
         }.background(Ink.sand.ignoresSafeArea()).foregroundStyle(Ink.ink).dynamicTypeSize(...DynamicTypeSize.xLarge)
     }

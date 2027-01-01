@@ -63,7 +63,7 @@ public enum Trouble {
                     bad: "You made it! So did most of it. She's clean and happy, and you've got a spare shirt. Somewhere."),
                 Choice(
                     "bench", "Lay the mat somewhere flat", game: .nappy, min: 7, [.cleanliness: 62, .comfort: 18], mood: 2,
-                    needs: .nappies, good: "One hand on her, all done in four minutes. A jogger saluted.",
+                    needs: .nappies, good: "One wipe. Then thirteen more. A pigeon had to lie down. A jogger saluted.",
                     bad: "It went everywhere. You both got the giggles. You've found some behind your ear."),
                 Choice(
                     "parent", "Ask another parent", game: .ask, min: 9, [.cleanliness: 66, .comfort: 24], mood: 9, kind: true,
@@ -152,12 +152,13 @@ public enum Trouble {
                 ),
                 Choice(
                     "chase", "Pick it up and find a clean one", game: .grip, min: 3, [.comfort: 18], mood: 1,
-                    good: "That one's in the bag for a wash. You found a clean one, two raisins and your passport.",
+                    good:
+                        "You found a clean one, and your passport. The pigeon's keeping the other one. He's sleeping much better.",
                     bad:
                         "It took some rummaging, but you found a clean one. You also found last year's sun cream. You said hello to it."
                 ),
                 Choice(
-                    "sing", "Sing instead", game: .rock, min: 3, [.comfort: 14, .fun: 8], mood: 2,
+                    "sing", "Sing instead", min: 3, [.comfort: 14, .fun: 8], mood: 2,
                     good: "All five verses, with actions. Somebody dropped 20p in the hood.",
                     bad: "You only know two words of this song. She loved both of them. You sang them nineteen times.")
             ]),
@@ -182,8 +183,8 @@ public enum Trouble {
             to: 5,
             choices: [
                 Choice(
-                    "rock", "Rock her gently", game: .rock, min: 6, [.rest: 30], mood: 2,
-                    good: "Fast asleep again. You've been swaying so long that you're doing it without the pram.",
+                    "rock", "Catch the leaf", game: .rock, min: 6, [.rest: 30], mood: 2,
+                    good: "Fast asleep again. The leaf's in your pocket. You're going to keep it for ever.",
                     bad: "One eye's closed. The other one's on patrol. That counts as half asleep."),
                 Choice(
                     "walk", "Keep strolling, nice and steady", min: 9, [.rest: 22, .comfort: 5], mood: 0,
@@ -195,14 +196,15 @@ public enum Trouble {
             hint: "Something small hit the pavement.", hurt: [.happiness: 26, .fun: 12], place: .street, from: 2, to: 7,
             choices: [
                 Choice(
-                    "back", "Go back for it", game: .dash, min: 8, [.happiness: 34, .fun: 10], mood: 4,
-                    good: "Found him! Some kind person had sat him on a wall, looking out over London. He'd had a lovely time.",
-                    bad: "Found him, in a puddle. He'll be as good as new after a wash. He won't talk about it."),
+                    "back", "Look for him", game: .dash, min: 8, [.happiness: 34, .fun: 10], mood: 4,
+                    good:
+                        "Found him! He'd been sitting on a wall, looking out over London. He's made more friends today than you have.",
+                    bad: "Found him, in the end. You've also met a loaf, a pear and a hat. They were all very nice about it."),
                 Choice(
                     "other", "Offer the reserve toy", min: 2, [.happiness: 18], mood: 1, needs: .toy,
                     good: "She looked at the understudy for a long time. Then she gave him the part."),
                 Choice(
-                    "spoon", "Offer a wooden spoon", game: .catching, min: 3, [.happiness: 26, .fun: 14], mood: 2,
+                    "spoon", "Offer a wooden spoon", min: 3, [.happiness: 26, .fun: 14], mood: 2,
                     good: "Best toy ever! You've spent hundreds on toys. The spoon was 80p.",
                     bad: "Best toy ever! She drops it, you pick it up. She's training you, and you're doing very well.")
             ]),
@@ -220,7 +222,7 @@ public enum Trouble {
                 Choice(
                     "brolly", "Brake on, umbrella up", game: .grip, min: 4, [.warmth: 18, .fun: 8], mood: 1,
                     good:
-                        "Brake on first, then the umbrella. It opened first time. You looked round to see if anybody had noticed.",
+                        "She's bone dry. You're soaked from the knees down, and from the knees up. The rain has stopped, out of respect.",
                     bad: "It turned inside out. She'd like you to do that again. She's nice and dry."),
                 Choice(
                     "shelter", "Shelter in a doorway", min: 11, [.warmth: 20, .happiness: 4], mood: 3, kind: true,
@@ -275,7 +277,7 @@ public enum Trouble {
             id: "no", title: "A very big no",
             text: "\"No.\" To what? To pavements. To sleeves. To Tuesday. She isn't cross. She's just working through the list.",
             hint: "Somebody's got big feelings, and very small shoes.", hurt: [.happiness: 26, .comfort: 8], place: .street,
-            from: 5, to: 7,
+            from: 5, to: 5,
             choices: [
                 Choice(
                     "two", "Offer two choices, both yours", min: 3, [.happiness: 26], mood: 4,
@@ -403,7 +405,7 @@ public enum Trouble {
             ),
             Choice(
                 "baby", "Let her do the talking", game: .catching, min: 4, [.fun: 20, .happiness: 12], mood: 6, kind: true,
-                good: "She talked for four minutes without a breath. They've given her a sticker, a tabard and Thursdays.",
+                good: "She talked for four minutes without a breath. They've signed up for two raisins a month.",
                 bad: "She looked them both in the eye and blew a raspberry. They hear that a lot. Hers was the nicest.")
         ])
     public static func pool(_ place: Spanner.Place, episode: Int) -> [Spanner] {

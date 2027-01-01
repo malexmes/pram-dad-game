@@ -148,6 +148,7 @@ final class ActScene {
             w.root.isHidden = p.pose.hidden
             stand(w.root, p.pose)
             w.act = p.pose.clip
+            w.pace = p.pose.speed > 0 ? p.pose.speed : w.own
             if (i + Int(sick * 60)) % 2 == 0 || dt > 0.1 { w.move(dt * (dt > 0.1 ? 1 : 2)) }
         }
         sick += dt

@@ -84,12 +84,14 @@ import SwiftUI
             want("BIG", 1, 1, "the big one, once")
             if [2, 3, 4, 5, 6].contains(n) { want("STAR", 1, 1, "Gary or Nigel, as promised") }
             want("ACT", n == 7 ? 6 : 8, 20, "scenes, and their endings")
+            want("TURN", 2, 24, "scenes for what goes wrong, and their endings")
             want("NIGEL", 0, 2, "Nearly Nigel, twice at most")
             want("RACE", 0, 3, "one race at most")
             if n == 7 { want("TEAPOT", 1, 1, "she sees the teapot first") }
             count = [:]
         }
         private var walking: Bool {
+            if g.play != nil { return false }
             if case .street = g.screen { return true }
             return g.screen == .wander && (g.errand != nil || g.rush != nil)
         }
@@ -148,7 +150,7 @@ import SwiftUI
                 }
                 return
             }
-            if g.screen == .act {
+            if g.play != nil {
                 acting += 1
                 if acting == 400 { note("FAILED a scene has not ended") }
             } else {
@@ -209,7 +211,9 @@ import SwiftUI
                 case .hint, .play: wait = 1
                 case .spanner(let q):
                     let ok = q.choices.filter { g.day?.has($0.needs) ?? true }
-                    g.choose(q, ok.first { $0.game != nil } ?? ok[0])
+                    // a different way out each time, so that every scene is seen sooner or later
+                    let fun = ok.filter { $0.game != nil && g.acted("\(q.id).\($0.id)") }
+                    g.choose(q, fun.isEmpty ? ok.first { $0.game != nil } ?? ok[0] : fun[(only.first ?? 0) % fun.count])
                 case .outcome: g.dismiss()
                 case .again(let t, _):
                     var e = t

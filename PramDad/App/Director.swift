@@ -128,7 +128,7 @@ final class Director: ObservableObject {
         Sound.shared.start()
         tell { $0.woke() }
         if screen == .title { Sound.shared.tune("street") }
-        world?.run()
+        if play == nil { world?.run() }
         if green?.seen == true { green?.scene?.run() }
         if play?.seen == true { play?.scene?.run() }
     }
@@ -476,7 +476,7 @@ final class Director: ObservableObject {
     private func tick() {
         bot?.tick()
         greenTick()
-        guard let w = world, w.ready else { return }
+        guard play == nil, let w = world, w.ready else { return }
         beat += 1
         if later != nil { offTheRoad() }
         sinceTalk += 1

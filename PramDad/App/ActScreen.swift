@@ -13,7 +13,7 @@ struct ActScreen: View {
                     if p.last { ending(s) } else { stage(s) }
                 }
             }
-            if !p.seen { Loading(line: p.line, title: p.last ? "Home time" : "Here we are") }
+            if !p.seen { Loading(line: p.line, title: p.last ? "Home time" : p.title) }
         }
     }
 
