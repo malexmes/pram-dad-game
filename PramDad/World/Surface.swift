@@ -40,12 +40,17 @@ enum Surface {
 
     /// In the order of the groups in a tile: ground and plain things, walls with windows, glass, shops, water, then three kinds of tree.
     static func city() -> [SCNMaterial] {
-        let water = plain()
-        water.diffuse.contents = UIColor(red: 0.62, green: 0.70, blue: 0.70, alpha: 1)
-        water.roughness.contents = NSNumber(value: 0.06)
-        water.shaderModifiers = [.surface: ripples]
+        let water = Surface.water(UIColor(red: 0.62, green: 0.70, blue: 0.70, alpha: 1))
         return [street(), front(.homes), front(.offices), front(.shops), water]
             + Tree.names.map { cutout($0 + ".png", far: Tree.near) }
+    }
+
+    static func water(_ colour: UIColor) -> SCNMaterial {
+        let m = plain()
+        m.diffuse.contents = colour
+        m.roughness.contents = NSNumber(value: 0.06)
+        m.shaderModifiers = [.surface: ripples]
+        return m
     }
 
     /// Tells the whole street what the day is like. `evening` lights the lamps, `wet` makes puddles, `rich` is 0 on a phone that needs a rest.

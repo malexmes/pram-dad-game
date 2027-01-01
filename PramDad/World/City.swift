@@ -1,4 +1,5 @@
 import SceneKit
+import UIKit
 
 /// The map round Dad: a ring of small tiles, the landmarks near them and the trees. Everything else is let go, so memory stays flat.
 final class City {
@@ -18,7 +19,7 @@ final class City {
         self.scene = scene
         grove = Grove(scene.rootNode)
         let sheet = SCNPlane(width: 1700, height: 1700)
-        sheet.materials = [materials[4]]
+        sheet.materials = [Surface.water(UIColor(red: 0.37, green: 0.44, blue: 0.40, alpha: 1))]
         river.geometry = sheet
         river.simdEulerAngles = [-.pi / 2, 0, 0]
         river.castsShadow = false
