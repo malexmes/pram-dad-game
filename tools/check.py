@@ -18,6 +18,7 @@ text = dict(code); text.update({p: p.read_text() for p in RES.glob("*.json")}); 
 rule("No company, product or operator names in the words or the data", find(BRANDS, text))
 rule("No em dashes in the words", find("\u2014", code))
 rule("Pictures for the street are always full colour", find(r"UIGraphicsImageRenderer", {p: t for p, t in code.items() if p.parent.name == "World"}))
+rule("No shade that can put the lights out", find(r"screenSpaceAmbientOcclusion", code))
 rule("No unkind words", find(r"\b(stupid|idiot|ugly|hate|kill|damn|hell|bloody|crap|fat|dumb|drunk|beer|wine|pint|cigarette|gamble|casino)\b", {p: t for p, t in code.items() if p.parent.name == "Core"}))
 
 # 2. nothing that should not be in the app

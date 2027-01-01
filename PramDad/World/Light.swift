@@ -23,10 +23,25 @@ enum Light {
         }
     }
     static func apply(_ m: Mood, to scene: SCNScene, sun: SCNLight?) {
-        let sky = UIImage(named: m.sky)
-        scene.background.contents = sky
-        scene.lightingEnvironment.contents = sky
-        scene.lightingEnvironment.intensity = m.fill
+        // every street opens its own copy, so that one street going can never take the light from the next
+        let name = "sky:" + m.sky
+        if scene.rootNode.childNode(withName: name, recursively: false) == nil {
+            let sky =
+                Bundle.main.path(forResource: m.sky, ofType: nil).flatMap { UIImage(contentsOfFile: $0) } ?? UIImage(named: m.sky)
+            scene.background.contents = sky
+            scene.lightingEnvironment.contents = sky
+            scene.rootNode.childNodes.filter { $0.name?.hasPrefix("sky:") == true }.forEach { $0.removeFromParentNode() }
+            // and a little plain light that needs no picture, so that nothing can ever be black
+            let plain = SCNNode()
+            plain.name = name
+            plain.light = SCNLight()
+            plain.light?.type = .ambient
+            scene.rootNode.addChildNode(plain)
+        }
+        let plain = scene.rootNode.childNode(withName: name, recursively: false)?.light
+        plain?.intensity = 130 * m.fill
+        plain?.color = UIColor(m.fog)
+        scene.lightingEnvironment.intensity = m.fill * 0.9
         scene.fogColor = UIColor(m.fog)
         sun?.intensity = m.sun
         sun?.color = m.warm
@@ -66,13 +81,9 @@ enum Light {
         polish(c, Comfort.shared.ease.level)
         return c
     }
-    /// The soft shade in corners and the glow round lamps. Only while the phone is cool and has room to spare.
+    /// The glow round lamps, only while the phone is cool and has room to spare. SceneKit's own shade in corners is not used: in a second
+    /// street it began at nothing, which put out every light but the sun for eight seconds. `tools/check.py` keeps it out.
     static func polish(_ c: SCNCamera?, _ level: Int) {
         c?.bloomIntensity = level < 2 ? 0.35 : 0
-        c?.screenSpaceAmbientOcclusionIntensity = level == 0 ? 0.8 : 0
-        c?.screenSpaceAmbientOcclusionRadius = 0.7
-        c?.screenSpaceAmbientOcclusionBias = 0.03
-        c?.screenSpaceAmbientOcclusionDepthThreshold = 0.2
-        c?.screenSpaceAmbientOcclusionNormalThreshold = 0.3
     }
 }
