@@ -6,7 +6,17 @@ import UIKit
 /// The words in `sums` are plain enough to be run by the preview on a computer as well (tools/look).
 enum Facade {
     static let sums = """
-        struct Front { float3 c; float3 n; float3 glow; float rough; float metal; };
+        float unused2(float x) { return x; }
+
+        struct Front
+        {
+            float3 c;
+            float3 n;
+            float3 glow;
+            float rough;
+            float metal;
+        };
+
         float hash2(float2 p) {
             float3 q = fract(float3(p.x, p.y, p.x) * 0.1031);
             q += dot(q, q.yzx + 33.33);

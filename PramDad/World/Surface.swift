@@ -105,7 +105,7 @@ enum Surface {
         let grain = SCNMaterialProperty(contents: UIImage(named: "road.jpg") ?? UIImage())
         tile(grain)
         m.setValue(grain, forKey: "grainMap")
-        let more = SCNMaterialProperty(contents: other ?? UIImage())
+        let more = SCNMaterialProperty(contents: other ?? UIImage(named: "road.jpg") ?? UIImage())
         tile(more)
         m.setValue(more, forKey: "otherMap")
         day([m], evening: 0, wet: 0, rich: 1)
